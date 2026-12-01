@@ -126,8 +126,7 @@ details.more .stats{margin-top:12px}
 .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:24px 0 0;counter-reset:step}
 .steps3>li{border-top:4px solid var(--band);padding-top:14px;margin:0;counter-increment:step}
 .steps3 h3::before{content:counter(step) ". ";color:var(--mute)}
-.steps3 .st{margin-top:12px;font-size:14px;color:var(--mute)}
-.steps3 .st .chip{margin-right:6px}
+.steps3 .st{font-size:14px;color:var(--mute);margin-bottom:2px}
 
 /* map */
 .mapgrid{margin-top:24px;display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"ctrl map" "detail map" "legend map";grid-template-rows:auto auto 1fr;gap:16px clamp(20px,3vw,36px);align-items:start}
@@ -388,17 +387,19 @@ footer p{max-width:none}
 <li>
 <h3>Find</h3>
 <p>Predict, house by house, which homes are on private wells. A machine-learning model learns from public county data (parcels, year built, lot size, home type, building outlines, distance to the nearest public water service area) and EPA's block-level estimate.</p>
-<p class="st"><span class="chip wip">In progress</span>Data for all <span data-t="homes">117,114</span> homes is built. A first model is trained on presumed well labels from public water-connection records (see Method). Confirming it needs real well locations from county well permits or UNC's NCWELL well-test data.</p>
+<a class="go" href="#evidence">Map</a>
 </li>
 <li>
 <h3>Rank</h3>
 <p>Score likely-well homes by risk, using flood zones, home age, home type, septic density and nearby well-test results, so free testing goes first where problems are most likely.</p>
-<p class="st"><span class="chip wip">In progress</span>A simple score using home age, home type and flood zone is built. Septic density and test results are planned.</p>
+<p class="st">A simple score using home age, home type and flood zone is built. Septic density and test results are planned.</p>
+<a class="go" href="#outreach">Where to test first</a>
 </li>
 <li>
 <h3>Follow through</h3>
 <p>The health department gets a private, ranked list for mailers, door-knocking and free testing. Each household that tests positive gets a plan and is tracked to a clean retest. The measure is the share of positive homes with safe water within 30 days.</p>
-<p class="st"><span class="chip plan">Planned</span>The tracker on this page is a demo with made-up households. No health department uses WellCheck yet.</p>
+<p class="st">The tracker on this page is a demo with made-up households. No health department uses WellCheck yet.</p>
+<a class="go" href="#tracker">Follow-up tracker</a>
 </li>
 </ol>
 </div>
@@ -515,7 +516,7 @@ footer p{max-width:none}
 <p class="note" style="margin:12px 0 0">Priority = each likely-well home counts 1, plus 1 for each risk factor it carries (built before 1980, manufactured home, FEMA 100-year flood zone). The total is multiplied by 1.5 where EPA's map labels the block public water, because outreach planned from block-level maps would skip the well homes in those blocks. On this public page the score is computed from the published counts only, with a hidden risk-factor count treated as 2.5.</p>
 </div>
 <div class="grid2" style="margin-top:16px">
-<div class="card">
+<div class="card" id="tracker">
 <h3>Follow-up tracker <span class="chip demo">Demo</span></h3>
 <p class="small">Made-up households, not real homes. Each positive household is tracked until a clean retest. Select "Next step" to move a case along.</p>
 <p class="small">Bars, left to right: flagged, contacted, tested, result (orange: positive; green: clean), disinfected, clean retest.</p>
