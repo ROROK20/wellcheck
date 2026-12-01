@@ -194,6 +194,8 @@ select{min-height:44px;padding:0 10px;border-radius:8px;border:1px solid #9aa6b1
 .card{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:clamp(16px,2vw,22px)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pa{column-gap:clamp(24px,4vw,56px);row-gap:28px}
+details.more .grid2{margin-top:12px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
 caption{text-align:left;font-weight:750;font-size:18px;padding-bottom:8px}
@@ -576,43 +578,6 @@ footer p{max-width:none}
 </div>
 </section>
 
-<section class="band" id="method" aria-labelledby="method-h">
-<div class="wrap">
-<h2 id="method-h">How the numbers are made</h2>
-<div class="grid2">
-<div>
-<h3>Data (all public)</h3>
-<ul>
-<li>Gaston County GIS: parcels with tax fields, address points and 2021 building outlines.<sup><a href="#s10" aria-label="Source 10">10</a></sup></li>
-<li>US Census: TIGER/Line 2024 census blocks.<sup><a href="#s11" aria-label="Source 11">11</a></sup></li>
-<li>FEMA: National Flood Hazard Layer for Gaston County.<sup><a href="#s12" aria-label="Source 12">12</a></sup></li>
-<li>EPA: 2020 block-level well estimates<sup><a href="#s8" aria-label="Source 8">8</a></sup> and community water system service areas, version 3.<sup><a href="#s9" aria-label="Source 9">9</a></sup></li>
-</ul>
-<p>Each home (an existing residential address point) is placed inside or outside the service areas, joined to its census block and flood zone, and sorted into one of four groups. The code is public in the <a href="https://github.com/ROROK20/wellcheck">project repository</a>.</p>
-<table class="groups" id="groups">
-<caption class="small" style="font-size:15px">How the current rule sorts <span data-t="homes">117,114</span> homes</caption>
-<thead><tr><th scope="col">Group</th><th scope="col" class="n">Homes</th></tr></thead>
-<tbody>
-<tr><th scope="row">Likely on a well: outside every service area, unincorporated</th><td class="n" data-t="lw">24,781</td></tr>
-<tr><th scope="row">Town map gap: inside town limits, outside mapped service areas</th><td class="n" data-t="gap">12,995</td></tr>
-<tr><th scope="row">Edge: inside a service area, within 500 feet of its edge</th><td class="n" data-t="edge">14,757</td></tr>
-<tr><th scope="row">Likely public water: the rest</th><td class="n" data-t="public">64,581</td></tr>
-</tbody>
-</table>
-</div>
-<div>
-<h3>How the model will be tested</h3>
-<ol>
-<li><b>Labels.</b> Real well locations from Gaston County well permits or UNC's NCWELL well-test records. If neither comes through, ask a sample of households, with review approval, whether they use a well.</li>
-<li><b>Model.</b> A gradient-boosting classifier on each home's features: inside or outside a service area, distance to its edge, lot size, year built, home type, building value, buildings on the parcel and block density.</li>
-<li><b>Spatial cross-validation.</b> Hold out whole areas of the county, not random homes, so nearby neighbors can't leak answers into the test.</li>
-<li><b>Baselines.</b> Compare precision and recall with EPA's block-level estimate and with the simple "outside the service area" rule. If WellCheck doesn't beat both, this page will say so.</li>
-</ol>
-</div>
-</div>
-</div>
-</section>
-
 <section class="band alt" id="status" aria-labelledby="status-h">
 <div class="wrap">
 <h2 id="status-h">What's built, what's in progress, what's planned</h2>
@@ -649,8 +614,49 @@ footer p{max-width:none}
 </div>
 </section>
 
-<section class="band" id="privacy" aria-labelledby="privacy-h">
+<section class="band" id="method" aria-labelledby="method-h">
 <div class="wrap">
+<h2 id="method-h">How the numbers are made</h2>
+<details class="more">
+<summary>Data, groups and test plan</summary>
+<div class="grid2">
+<div>
+<h3>Data (all public)</h3>
+<ul>
+<li>Gaston County GIS: parcels with tax fields, address points and 2021 building outlines.<sup><a href="#s10" aria-label="Source 10">10</a></sup></li>
+<li>US Census: TIGER/Line 2024 census blocks.<sup><a href="#s11" aria-label="Source 11">11</a></sup></li>
+<li>FEMA: National Flood Hazard Layer for Gaston County.<sup><a href="#s12" aria-label="Source 12">12</a></sup></li>
+<li>EPA: 2020 block-level well estimates<sup><a href="#s8" aria-label="Source 8">8</a></sup> and community water system service areas, version 3.<sup><a href="#s9" aria-label="Source 9">9</a></sup></li>
+</ul>
+<p>Each home (an existing residential address point) is placed inside or outside the service areas, joined to its census block and flood zone, and sorted into one of four groups. The code is public in the <a href="https://github.com/ROROK20/wellcheck">project repository</a>.</p>
+<table class="groups" id="groups">
+<caption class="small" style="font-size:15px">How the current rule sorts <span data-t="homes">117,114</span> homes</caption>
+<thead><tr><th scope="col">Group</th><th scope="col" class="n">Homes</th></tr></thead>
+<tbody>
+<tr><th scope="row">Likely on a well: outside every service area, unincorporated</th><td class="n" data-t="lw">24,781</td></tr>
+<tr><th scope="row">Town map gap: inside town limits, outside mapped service areas</th><td class="n" data-t="gap">12,995</td></tr>
+<tr><th scope="row">Edge: inside a service area, within 500 feet of its edge</th><td class="n" data-t="edge">14,757</td></tr>
+<tr><th scope="row">Likely public water: the rest</th><td class="n" data-t="public">64,581</td></tr>
+</tbody>
+</table>
+</div>
+<div>
+<h3>How the model will be tested</h3>
+<ol>
+<li><b>Labels.</b> Real well locations from Gaston County well permits or UNC's NCWELL well-test records. If neither comes through, ask a sample of households, with review approval, whether they use a well.</li>
+<li><b>Model.</b> A gradient-boosting classifier on each home's features: inside or outside a service area, distance to its edge, lot size, year built, home type, building value, buildings on the parcel and block density.</li>
+<li><b>Spatial cross-validation.</b> Hold out whole areas of the county, not random homes, so nearby neighbors can't leak answers into the test.</li>
+<li><b>Baselines.</b> Compare precision and recall with EPA's block-level estimate and with the simple "outside the service area" rule. If WellCheck doesn't beat both, this page will say so.</li>
+</ol>
+</div>
+</div>
+</details>
+</div>
+</section>
+
+<div class="band alt">
+<div class="wrap grid2 pa">
+<section id="privacy" aria-labelledby="privacy-h">
 <h2 id="privacy-h">Privacy</h2>
 <ul>
 <li>This public site shows census blocks and neighborhoods only. Counts from 1 to 4 are blanked in the public data file, along with any other number in the block that could be used to work one out (for example, a block total). A script checks that no hidden count can be recovered.</li>
@@ -658,16 +664,14 @@ footer p{max-width:none}
 <li>The households in the follow-up tracker are made up.</li>
 <li>This site sets no cookies, runs no analytics and loads nothing from other servers.</li>
 </ul>
-</div>
 </section>
-
-<section class="band alt" id="about" aria-labelledby="about-h">
-<div class="wrap">
+<section id="about" aria-labelledby="about-h">
 <h2 id="about-h">About</h2>
 <p>WellCheck is a solo project by Rohan Khiani, a student at the North Carolina School of Science and Mathematics (NCSSM) in Durham. His home is in Charlotte, next to Gaston County, where the project starts. It was built for Samsung Solve for Tomorrow 2026–27.</p>
 <p>The data pipeline and this site are open source in the <a href="https://github.com/ROROK20/wellcheck">GitHub repository</a>. Corrections are welcome there as issues.</p>
-</div>
 </section>
+</div>
+</div>
 
 <section class="band" id="sources" aria-labelledby="sources-h">
 <div class="wrap">
