@@ -3,160 +3,480 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WellCheck Gaston prototype</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap">
+<title>WellCheck: finding homes on untested private wells in Gaston County, NC</title>
+<meta name="description" content="A student project that uses public property data, and a machine-learning model now being built, to find homes on untested private wells in Gaston County, North Carolina, rank them by risk, and follow households to safe water. Prototype; data as of Nov 30, 2026.">
+<meta name="author" content="Rohan Khiani">
+<meta name="theme-color" content="#0b3a57">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://rorok20.github.io/wellcheck/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WellCheck">
+<meta property="og:title" content="WellCheck: finding homes on untested private wells">
+<meta property="og:description" content="In Gaston County, NC, 9,837 likely-well homes sit in census blocks split by the edge of a public water service area, where block-level maps can't tell which houses are on wells. A student prototype; data as of Nov 30, 2026.">
+<meta property="og:url" content="https://rorok20.github.io/wellcheck/">
+<meta property="og:image" content="https://rorok20.github.io/wellcheck/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of Gaston County census blocks colored by where block-level well maps fall short, next to the headline: Finding the homes on untested private wells.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WellCheck: finding homes on untested private wells">
+<meta name="twitter:description" content="9,837 likely-well homes in Gaston County, NC sit in census blocks split by the edge of a public water service area. A student prototype; data as of Nov 30, 2026.">
+<meta name="twitter:image" content="https://rorok20.github.io/wellcheck/og.png">
+<meta name="twitter:image:alt" content="Map of Gaston County census blocks colored by where block-level well maps fall short, next to the headline: Finding the homes on untested private wells.">
 <style>
-/* VOICE work: a county health tool, newspaper-graphics calm, plain and exact
-   IDEA the health department's field survey map with its case file beside it
-   PICTURE the county's census blocks, coloured by where block-level maps fall short, hover for each block
-   COLOUR white ground, ink, deep groundwater blue band; orange for split blocks, blue for disagreement, aqua for map gaps
-   TYPE Public Sans 800 titles + Public Sans text
-   LAYOUT laptop: figures and controls left, map right; phone: title, map, figures, controls stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1418);--ink:light-dark(#11181f,#e8edf1);--mute:light-dark(#55616c,#a3afb9);--rule:light-dark(#dde3e8,#2a343c);--panel:light-dark(#f4f7f9,#161e24);--band:light-dark(#0b3a57,#0a2536);--blue:#257de0;--orange:#f47230;--aqua:#00b894;--wells:light-dark(#b5b5b5,#6b737a);--public:light-dark(#e9ecef,#232b31);--focus:#f47230}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
-a{color:var(--blue)}
-h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
-h1{font-size:clamp(28px,3.4vw,40px);font-weight:800}
-h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:10px}
-h3{font-size:18px;font-weight:800;margin-bottom:6px}
-p{margin:0 0 12px;max-width:68ch}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-header{background:var(--band);color:#fff;padding:14px max(5vw,16px)}
-header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
-.brand{font-weight:800;font-size:20px;letter-spacing:-.01em}
-nav{display:flex;flex-wrap:wrap;gap:4px}
-nav a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:600;font-size:15px}
-nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.14);outline:none}
-.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);grid-template-areas:"head map" "ctrl map";grid-template-rows:auto 1fr;gap:0 clamp(20px,3vw,40px);align-items:start}
-.head{grid-area:head}.ctrl{grid-area:ctrl}.mapcol{grid-area:map}
-.lede{color:var(--mute);margin-top:12px}
-.figs.wrap{}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin-top:24px;border-top:1px solid var(--rule)}
-.fig-row{display:grid;gap:4px;padding:14px 0}
-.fig-row b{font-size:clamp(24px,2.6vw,30px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
-.fig-row span{color:var(--mute);font-size:15px}
-.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
-button,.btn{font:600 15px/1 "Public Sans",system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--mute)}
-button:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.legend{display:grid;gap:8px;font-size:14px}
-.legend div{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:start}
-.sw{width:18px;height:18px;border-radius:4px;margin-top:2px}
-.ramp{height:12px;border-radius:6px;background:linear-gradient(90deg,#dbe9fb,#a9c9f3,#6fa3e8,#2f73d6,#13469a)}
-.ramp-l{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
-.mapbox{position:relative;background:var(--panel);border-radius:12px;padding:10px}
-#map{display:block;width:100%;height:auto;touch-action:manipulation}
-#map path.b{stroke:var(--panel);stroke-width:.35;cursor:pointer}
-#map path.b:hover,#map path.b.hl{stroke:var(--ink);stroke-width:1.4}
-#map .cws{fill:none;stroke:var(--ink);stroke-width:.6;stroke-opacity:.75;pointer-events:none}
-#map .cty{fill:var(--public);stroke:var(--mute);stroke-width:1;pointer-events:none}
-#map text{font:600 11px "Public Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px;pointer-events:none}
-.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.14);width:min(270px,80%);display:none;z-index:2}
-.tip b{display:block;font-size:15px}
-.tip dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:6px 0 0}
-.tip dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.small{font-size:13px;color:var(--mute)}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.card{background:var(--panel);border-radius:12px;padding:20px}
+/* WellCheck public site. Light only, system fonts, no third-party requests.
+   Colours: ink on white; deep groundwater blue band; map categories chosen to stay
+   distinct under deuteranopia, protanopia and tritanopia (split orange, disagree blue,
+   map-gap magenta, two neutrals). Text colours meet WCAG AA on every background used. */
+:root{color-scheme:light;
+--bg:#fff;--ink:#14202b;--mute:#4f5b66;--rule:#d9e0e6;--panel:#f3f6f8;--band:#0b3a57;--link:#0a58a8;--focus:#c2410c;
+--split:#e66100;--disagree:#1f68c1;--gap:#c4489a;--wells:#a9b0b7;--public:#e6eaee;--empty:#fbfcfd;
+--r0:#dbe9fb;--r1:#a9c9f3;--r2:#6fa3e8;--r3:#2f73d6;--r4:#13469a;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:16px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:hidden}
+a{color:var(--link);text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:2px}
+h1,h2,h3{line-height:1.15;letter-spacing:-.015em;margin:0;text-wrap:balance;font-weight:750}
+h1{font-size:clamp(26px,4vw,44px);line-height:1.1;letter-spacing:-.025em}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+h3{font-size:18px;margin-bottom:8px;letter-spacing:-.005em}
+p{margin:0 0 14px;max-width:68ch}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:6px}
+sup{line-height:0;font-size:.72em;font-weight:600;white-space:nowrap}
+sup a{text-decoration:none;padding:0 1px}
+sup a:hover{text-decoration:underline}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(36px,6vw,72px) 0}
+.alt{background:var(--panel)}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.lede{font-size:clamp(17px,1.6vw,19px);color:var(--ink);max-width:62ch}
+.small{font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);max-width:80ch}
+.skip{position:absolute;left:8px;top:-60px;background:#fff;color:var(--ink);padding:10px 14px;border-radius:6px;z-index:10;font-weight:600}
+.skip:focus{top:8px}
+
+/* header */
+.top{background:var(--band);color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:750;font-size:19px;letter-spacing:-.01em;min-height:44px}
+.brand svg{flex:none}
+.top nav ul{display:flex;flex-wrap:wrap;gap:2px;list-style:none;margin:0;padding:0}
+.top nav a{display:flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;padding:0 10px;border-radius:6px;font-weight:600;font-size:15px;white-space:nowrap}
+.top nav a:hover{background:rgba(255,255,255,.14)}
+.top :focus-visible{outline-color:#fff}
+
+/* hero */
+.hero{padding:clamp(32px,5vw,64px) 0 clamp(32px,5vw,56px);border-bottom:1px solid var(--rule)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"intro stat" "lede stat" "where stat";grid-template-rows:auto auto 1fr;gap:0 clamp(24px,4vw,56px);align-items:start}
+.intro{grid-area:intro}.hero-lede{grid-area:lede}.where{grid-area:where}.stat{grid-area:stat}
+.hero h1{margin-bottom:18px}
+.stat{background:var(--panel);border-radius:14px;padding:clamp(18px,2.4vw,28px);border-top:6px solid var(--split)}
+.stat-n{display:block;font-size:clamp(52px,7vw,80px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-bottom:10px}
+.stat p{font-size:17px;max-width:none}
+.stat figure{margin:14px 0 0}
+.stat figure svg{display:block;width:100%;height:auto;max-width:420px}
+.stat figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:8px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+.where{margin-top:22px;border-top:1px solid var(--rule);padding-top:16px}
+.where h2{font-size:15px;letter-spacing:0;margin-bottom:10px}
+.where ul{list-style:none;padding:0;margin:0 0 10px}
+.where li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:baseline;margin-bottom:8px;font-size:15px}
+
+/* status chips: dark text on light fill, all above 4.5:1 */
+.chip{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:3px 8px;border-radius:999px;white-space:nowrap;text-align:center;line-height:1.4}
+.chip.built{background:#dcefe8;color:#0b5546}
+.chip.wip{background:#fbe9d6;color:#7a3a00}
+.chip.plan{background:#e6eaef;color:#36424d}
+.chip.demo{background:#14202b;color:#fff}
+
+/* problem */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0 8px;padding:0;list-style:none}
+.stats li{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:18px 18px 14px;margin:0}
+.stats b{display:block;font-size:clamp(30px,3.4vw,40px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.stats p{margin:0;font-size:15.5px}
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:28px;align-items:start}
+
+/* steps */
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:24px 0 0;counter-reset:step}
+.steps3>li{border-top:4px solid var(--band);padding-top:14px;margin:0;counter-increment:step}
+.steps3 h3::before{content:counter(step) ". ";color:var(--mute)}
+.steps3 .st{margin-top:12px;font-size:14px;color:var(--mute)}
+.steps3 .st .chip{margin-right:6px}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin:20px 0 26px;border-top:1px solid var(--rule);padding:0;list-style:none}
+.figs li{display:grid;align-content:start;gap:4px;padding:14px 0;margin:0}
+.figs b{font-size:clamp(26px,2.8vw,34px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.figs span{color:var(--mute);font-size:15px;line-height:1.45}
+
+/* map */
+.mapgrid{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"ctrl map" "detail map" "legend map";grid-template-rows:auto auto 1fr;gap:16px clamp(20px,3vw,36px);align-items:start}
+.ctrl{grid-area:ctrl}.mapcol{grid-area:map;position:sticky;top:12px}.detail{grid-area:detail}.legend{grid-area:legend}
+.seg button{flex:1 1 auto}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+button,select{font:600 15px/1.2 var(--sans);color:var(--ink)}
+button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #9aa6b1;background:var(--bg);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{cursor:default;color:var(--mute);border-color:var(--rule)}
+select{min-height:44px;padding:0 10px;border-radius:8px;border:1px solid #9aa6b1;background:var(--bg);max-width:100%}
+.zoomrow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.zoomrow label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.mapbox{position:relative;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:8px;overflow:hidden}
+#map{display:block;width:100%;height:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#map .cty{fill:var(--empty);stroke:#7d8894;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+#map .b{stroke:#fff;stroke-width:.5;vector-effect:non-scaling-stroke;cursor:pointer}
+#map.v-cat .c-split{fill:var(--split)}#map.v-cat .c-disagree{fill:var(--disagree)}#map.v-cat .c-gap{fill:var(--gap)}
+#map.v-cat .c-agree_wells{fill:var(--wells)}#map.v-cat .c-agree_public{fill:var(--public)}
+#map.v-pri .qn{fill:var(--public)}#map.v-pri .q0{fill:var(--r0)}#map.v-pri .q1{fill:var(--r1)}#map.v-pri .q2{fill:var(--r2)}#map.v-pri .q3{fill:var(--r3)}#map.v-pri .q4{fill:var(--r4)}
+#map .cws{fill:none;stroke:var(--ink);stroke-width:.8;stroke-opacity:.7;vector-effect:non-scaling-stroke;pointer-events:none}
+#map .ov{fill:none;pointer-events:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;display:none}
+#map .ov.on{display:inline}
+#map #hov{stroke:var(--ink);stroke-width:1.6}
+#map #selh{stroke:#fff;stroke-width:5}
+#map #sel{stroke:var(--ink);stroke-width:2.4}
+#map text{font-weight:650;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-linejoin:round;pointer-events:none}
+.mapmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mute)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.14);width:max-content;max-width:240px;display:none;z-index:2}
+.tip b{display:block}
+.detail{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:16px;min-height:120px}
+.detail h3{font-size:17px;margin-bottom:2px}
+.detail h3:focus{outline:none}
+.detail h3:focus-visible{outline:3px solid var(--focus)}
+.detail dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;margin:10px 0 0;font-size:15px}
+.detail dd{margin:0;text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+.detail .cat{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;margin:10px 0 0;line-height:1.45}
+.detail .cat .dot{margin-top:4px;box-shadow:inset 0 0 0 1px rgba(20,32,43,.28)}
+.detail .back{display:inline-block;margin-top:10px;font-size:14px}
+.legend{font-size:14px}
+.legend h3{font-size:15px}
+.legend ul{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.legend li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:start;margin:0;line-height:1.4}
+.legend .dot{width:18px;height:18px;border-radius:4px;margin-top:1px;box-shadow:inset 0 0 0 1px rgba(20,32,43,.28)}
+.legend .line{width:18px;height:0;border-top:2px solid var(--ink);opacity:.7;margin-top:9px}
+.ramp{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--r0),var(--r1),var(--r2),var(--r3),var(--r4))}
+.ramp-l{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:2px}
+.three{margin:28px 0 0;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:clamp(14px,2vw,22px)}
+.three th[scope=row]{font-weight:400}
+.three td.n{font-weight:750;font-size:18px}
+.three .rowsub{font-weight:400}
+.three .bar{width:32%;vertical-align:middle}
+.three .bar i{display:block;height:12px;border-radius:6px;background:var(--wells)}
+.three tr:nth-child(2) .bar i{background:var(--band)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.finds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:28px 0 12px}
+.finds li{border-left:3px solid var(--rule);padding-left:12px;margin:0;font-size:15.5px}
+.finds b{font-variant-numeric:tabular-nums}
+
+/* outreach demo */
+.demo-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
+.demo-head h2{margin:0}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:clamp(16px,2vw,22px)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
+caption{text-align:left;font-weight:750;font-size:18px;padding-bottom:8px}
+.capsub{display:block;font-size:14px;font-weight:400;color:var(--mute)}
 th,td{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
-th{font-size:13px;color:var(--mute);font-weight:600}
+thead th{font-size:13px;color:var(--mute);font-weight:650;vertical-align:bottom}
+tbody th{font-weight:400}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tbody tr{cursor:pointer}
 tbody tr:hover{background:var(--panel)}
-.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
-.p-pub{background:color-mix(in srgb,var(--blue) 18%,transparent)}
-.p-pri{background:color-mix(in srgb,var(--wells) 40%,transparent)}
+.rowbtn{all:unset;box-sizing:border-box;font-weight:700;color:var(--link);text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:24px}
+.rowbtn:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:2px}
+.rowsub{display:block;font-size:13px;color:var(--mute)}
+.show-s{display:none}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}
+.p-pub{background:#dde9f8}.p-pri{background:#e6e8ea}
 .case{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--rule);align-items:center}
-.steps{display:flex;gap:4px;margin-top:6px}
-.steps i{flex:1;height:8px;border-radius:4px;background:var(--rule)}
-.steps i.on{background:var(--blue)}
-.steps i.bad{background:var(--orange)}
-.steps i.ok{background:var(--aqua)}
-.meter{height:14px;border-radius:7px;background:var(--rule);overflow:hidden;margin:8px 0 4px}
-.meter i{display:block;height:100%;background:var(--aqua)}
-.big{font-size:clamp(34px,4vw,48px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.check label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:8px 0;cursor:pointer;align-items:start}
-.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue)}
-.verdict{margin-top:10px;padding:12px 14px;border-radius:8px;background:var(--bg);font-weight:600}
+.bars{display:flex;gap:4px;margin:6px 0 4px}
+.bars i{flex:1;height:8px;border-radius:4px;background:var(--rule)}
+.bars i.on{background:var(--disagree)}.bars i.bad{background:var(--split)}.bars i.ok{background:#0e8a6f}
+.meter{height:12px;border-radius:6px;background:var(--rule);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:#0e8a6f}
+@media (prefers-reduced-motion:no-preference){.meter i{transition:width .4s ease}}
+.big{font-size:clamp(34px,4vw,46px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 ol.do{padding-left:22px;margin:0}
 ol.do li{margin-bottom:10px}
+
+/* families */
+.check label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:8px 0;cursor:pointer;align-items:start}
+.check input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--link)}
+.verdict{margin-top:10px;padding:12px 14px;border-radius:8px;background:var(--panel);font-weight:650}
 .q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
-select{font:16px "Public Sans",system-ui,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
-.prog{border-left:4px solid var(--blue);padding:8px 0 8px 12px;margin-bottom:10px;background:var(--bg);border-radius:0 8px 8px 0}
-.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s}
-.pipe div{border-top:4px solid var(--blue);padding-top:10px}
-.pipe div:nth-child(4){border-color:var(--aqua)}
-footer{border-top:1px solid var(--rule)}
-@media(max-width:900px){.first{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "map" "ctrl";gap:16px}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}nav{flex-wrap:nowrap;overflow-x:auto;width:100%}nav a{flex:none}}
-@media(max-width:420px){.figs{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:no-preference){.meter i{transition:width .5s ease}}
+.q select{font-weight:400;font-size:16px}
+.prog{border-left:4px solid var(--disagree);padding:8px 0 8px 12px;margin-bottom:10px}
+.prog b{display:block}
+.prog span{font-size:14.5px}
+
+/* method + status */
+.groups{font-size:15px}
+.slot{border:2px dashed #9aa6b1;border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
+.slot h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.status3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.status3 section{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.status3 h3{display:flex;align-items:center;gap:8px}
+.status3 ul{padding-left:18px;margin:0;font-size:15.5px}
+.notyet{margin-top:18px;border-left:4px solid var(--split);background:var(--bg);padding:14px 16px;border-radius:0 10px 10px 0}
+.notyet p{margin:0}
+.src{font-size:14.5px;padding-left:28px}
+.src li{margin-bottom:8px;scroll-margin-top:20px}
+.src li:target{background:#fff4d6;outline:2px solid #e8c547;border-radius:4px}
+footer{border-top:1px solid var(--rule);padding:28px 0 40px;font-size:14px;color:var(--mute)}
+footer p{max-width:none}
+
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "stat" "lede" "where";grid-template-rows:none;gap:0}
+  .stat{margin:4px 0 24px}
+  .why{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps3,.status3,.grid3{grid-template-columns:minmax(0,1fr)}
+  .figs,.finds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mapgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"ctrl" "map" "detail" "note" "legend";grid-template-rows:none}
+  .mapcol{display:contents}
+  .mapbox{grid-area:map}
+  #map-alt{grid-area:note;margin:0 2px!important}
+  .legend ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .top nav ul{flex-wrap:nowrap}
+  .top nav{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -10px}
+  .top nav::-webkit-scrollbar{display:none}
+  table{font-size:14px}th,td{padding:8px 5px}
+  thead th.n{white-space:normal}
+  .card{padding:14px}
+  .hide-s{display:none}.show-s{display:block}
+}
+@media (max-width:520px){
+  .stats,.figs,.finds,.legend ul{grid-template-columns:minmax(0,1fr)}
+  .where li{grid-template-columns:minmax(0,1fr);gap:2px}
+  .where li .chip{justify-self:start}
+  .q{grid-template-columns:minmax(0,1fr)}
+}
+@media print{
+  .top nav,.skip,.seg,.zoomrow,#reset,.case button,.tip{display:none!important}
+  .band,.hero{padding:18px 0}
+  .alt{background:none}
+  a{color:var(--ink)}
+}
 </style>
 </head>
 <body>
-<header><div class="wrap"><span class="brand">WellCheck</span>
-<nav aria-label="Sections"><a href="#map-sec">Map</a><a href="#outreach">Health department</a><a href="#families">Families</a><a href="#method">How it works</a></nav></div></header>
-
-<section class="band" id="map-sec"><div class="wrap first">
-<div class="head">
-<h1>Four in ten of Gaston's likely well homes sit in blocks a water line splits</h1>
-<p class="lede">Block-level maps give every home in a census block the same label. WellCheck places each of Gaston County's homes inside or outside public water service areas, so outreach can reach the right houses.</p>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top">
+<div class="wrap">
+<a class="brand" href="#top" aria-label="WellCheck, back to top"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fff"/><path d="M16 6c-4.2 5.6-7 9.4-7 12.8a7 7 0 0 0 14 0C23 15.4 20.2 11.6 16 6z" fill="#0b3a57"/><circle cx="20.5" cy="22.5" r="3.2" fill="#e66100"/></svg>WellCheck</a>
+<nav aria-label="Sections"><ul>
+<li><a href="#problem">Problem</a></li><li><a href="#how">How it works</a></li><li><a href="#evidence">Map</a></li><li><a href="#outreach">Health department</a></li><li><a href="#families">Families</a></li><li><a href="#method">Method</a></li><li><a href="#status">Status</a></li><li><a href="#about">About</a></li>
+</ul></nav>
 </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top" aria-labelledby="h1">
+<div class="wrap hero-grid">
+<div class="intro">
+<p class="kicker">Gaston County, North Carolina · Student prototype · Nov 30, 2026</p>
+<h1 id="h1">WellCheck uses AI and public property data to find homes on untested private wells and get them safe water.</h1>
+</div>
+<p class="lede hero-lede">About one in four North Carolina households relies on a private well for drinking water,<sup><a href="#s1" aria-label="Source 1">1</a></sup> and after a new well's first test, no further test is required.<sup><a href="#s2" aria-label="Source 2">2</a></sup> Nobody has a complete list of which homes those are.<sup><a href="#s3" aria-label="Source 3">3</a></sup> WellCheck is built to find them house by house in Gaston County, rank them by risk for free testing, and follow each household that tests positive until its water is safe.</p>
+<div class="where">
+<h2>Where it stands on Nov 30, 2026</h2>
+<ul>
+<li><span class="chip built">Built</span><span>A house-level table of <span data-t="homes">117,114</span> Gaston County homes from public data, compared with EPA's estimate, and this block-level site.</span></li>
+<li><span class="chip wip">In progress</span><span>Getting real well locations to train and test the model. Until then there is no accuracy claim.</span></li>
+<li><span class="chip plan">Planned</span><span>Model results, a risk layer, and a pilot with the health department if it agrees to one.</span></li>
+</ul>
+<a href="#status">Full status and roadmap</a>
+</div>
+<aside class="stat" aria-labelledby="stat-h">
+<h2 class="kicker" id="stat-h">The key finding so far</h2>
+<span class="stat-n" data-t="lw_in_split">9,837</span>
+<p>likely-well homes in Gaston County, about <span data-pct="lw_in_split/lw">4 in 10</span> of them, sit in <span data-t="split_blocks">282</span> census blocks that the edge of a public water service area runs through. A block-level map gives every home in a block the same label, so in these blocks it can't be right for every home.</p>
+<figure>
+<svg viewBox="0 0 360 190" role="img" aria-label="Illustration of one census block crossed by the edge of a public water service area. Six homes sit inside the service area and four sit outside it, so one label for the whole block is wrong for some of them.">
+<defs><symbol id="house" viewBox="0 0 14 14"><path d="M1 6.5 7 1l6 5.5V13H1z"/></symbol></defs>
+<path d="M14 26 338 14 348 172 22 182Z" fill="#fff" stroke="#4f5b66" stroke-width="1.5"/>
+<path d="M14 26 182 20C196 70 160 120 196 179L22 182Z" fill="#1f68c1" fill-opacity=".12"/>
+<path d="M182 20C196 70 160 120 196 179" fill="none" stroke="#1f68c1" stroke-width="2.5" stroke-dasharray="7 5"/>
+<g fill="#1f68c1"><use href="#house" x="40" y="44" width="18" height="18"/><use href="#house" x="92" y="58" width="18" height="18"/><use href="#house" x="138" y="40" width="18" height="18"/><use href="#house" x="52" y="118" width="18" height="18"/><use href="#house" x="104" y="134" width="18" height="18"/><use href="#house" x="148" y="104" width="18" height="18"/></g>
+<g fill="#e66100"><use href="#house" x="222" y="46" width="18" height="18"/><use href="#house" x="290" y="66" width="18" height="18"/><use href="#house" x="236" y="122" width="18" height="18"/><use href="#house" x="300" y="138" width="18" height="18"/></g>
+<text x="190" y="12" font-size="13" fill="#14202b" font-family="system-ui,sans-serif" text-anchor="middle">edge of a public water service area</text>
+</svg>
+<div class="key" aria-hidden="true"><span><i class="dot" style="background:#1f68c1"></i>inside: likely public water</span><span><i class="dot" style="background:#e66100"></i>outside: likely on a well</span></div>
+<figcaption>Illustration, not real homes. Count: WellCheck analysis of public county, Census and EPA data.<sup><a href="#s8" aria-label="Source 8">8</a>–<a href="#s12" aria-label="Source 12">12</a></sup></figcaption>
+</figure>
+</aside>
+</div>
+</section>
+
+<section class="band alt" id="problem" aria-labelledby="problem-h">
+<div class="wrap">
+<p class="kicker">The problem</p>
+<h2 id="problem-h">Health departments can't reach well owners they can't find</h2>
+<p class="lede">A 2017 statewide summit on private wells in North Carolina listed four barriers to safe water. The first: there is no database of private well locations, and neither the counties nor the state has a complete list of well owners' addresses.<sup><a href="#s3" aria-label="Source 3">3</a></sup></p>
+<ul class="stats">
+<li><b>1 in 4</b><p>North Carolina households rely on a private well, more than in any other state.<sup><a href="#s1" aria-label="Source 1">1</a></sup> The state health department puts the number of North Carolinians who rely on groundwater for drinking water at about 2.4 million.<sup><a href="#s2" aria-label="Source 2">2</a></sup></p></li>
+<li><b>Once</b><p>A new well must be tested within 30 days of completion. After that, no further test is required; testing is up to the owner.<sup><a href="#s2" aria-label="Source 2">2</a></sup></p></li>
+<li><b>Over 40%</b><p>of about 600 wells tested in western North Carolina after Hurricane Helene showed E. coli or coliform bacteria.<sup><a href="#s4" aria-label="Source 4">4</a></sup></p></li>
+<li><b>25%</b><p>of North Carolina's private well users live near public waterlines.<sup><a href="#s5" aria-label="Source 5">5</a></sup> Near a service-area edge, one census block can hold both homes on wells and homes on public water.</p></li>
+<li><b>36%</b><p>of 171 well households in underbounded neighborhoods of Wake County, places left outside town limits and town water, had microbial contaminants in their water.<sup><a href="#s6" aria-label="Source 6">6</a></sup></p></li>
+<li><b>10×</b><p>White, higher-income well users had 10 times greater odds of having tested their wells than low-income, Black, Indigenous and other households of color.<sup><a href="#s1" aria-label="Source 1">1</a>,<a href="#s7" aria-label="Source 7">7</a></sup></p></li>
+</ul>
+<div class="why">
+<div>
+<h3>Why a block-level map isn't enough</h3>
+<p>The best public estimate of who uses wells is EPA's 2020 model, which estimates well users for each census block.<sup><a href="#s8" aria-label="Source 8">8</a></sup> It works well for county totals. But outreach happens at doors, not blocks, and where the edge of a public water service area runs through a block, a single label puts some well homes on the "public water" side.</p>
+<p>Gaston County's own published estimate hit the same wall. Without a map of well locations, the county "assumed all housing units within municipalities are connected to municipal water" and noted that "the inability to produce these maps made the process more challenging."<sup><a href="#s19" aria-label="Source 19">19</a></sup></p>
+</div>
+<div>
+<h3>What changes if the list exists</h3>
+<p>A health department with a ranked list of likely-well homes can send mailers, knock on doors and hold free testing events where they'll find the most untested and contaminated wells, then make sure every positive household gets to safe water.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="how" aria-labelledby="how-h">
+<div class="wrap">
+<p class="kicker">What WellCheck does</p>
+<h2 id="how-h">Find the wells, rank the risk, follow through to safe water</h2>
+<ol class="steps3">
+<li>
+<h3>Find</h3>
+<p>Predict, house by house, which homes are on private wells. A machine-learning model will learn from public county data (parcels, year built, lot size, home type, building outlines, distance to the nearest public water service area) and EPA's block-level estimate.</p>
+<p class="st"><span class="chip wip">In progress</span>Data for all <span data-t="homes">117,114</span> homes is built. The model isn't trained yet: it needs real well locations from county well permits or UNC's NCWELL well-test data.</p>
+</li>
+<li>
+<h3>Rank</h3>
+<p>Score likely-well homes by risk, using flood zones, home age, home type, septic density and nearby well-test results, so free testing goes first where problems are most likely.</p>
+<p class="st"><span class="chip wip">In progress</span>A simple score using home age, home type and flood zone is built. Septic density and test results are planned.</p>
+</li>
+<li>
+<h3>Follow through</h3>
+<p>The health department gets a private, ranked list for mailers, door-knocking and free testing. Each household that tests positive gets a plan and is tracked to a clean retest. The measure is the share of positive homes with safe water within 30 days.</p>
+<p class="st"><span class="chip plan">Planned</span>The tracker on this page is a demo with made-up households. No health department uses WellCheck yet.</p>
+</li>
+</ol>
+</div>
+</section>
+
+<section class="band alt" id="evidence" aria-labelledby="evidence-h">
+<div class="wrap">
+<p class="kicker">Evidence so far · Data as of Nov 30, 2026</p>
+<h2 id="evidence-h">What public data already shows in Gaston County</h2>
+<p>Before any model, WellCheck applied a simple rule to every home: a home is "likely on a well" if it sits outside every public water service area in unincorporated Gaston County. Then it compared the result with EPA's estimate, block by block. These are estimates from public data and haven't yet been checked against real well records.</p>
+<ul class="figs" id="figs">
+<li><b data-t="homes">117,114</b><span>homes (residential address points) mapped from public county data</span></li>
+<li><b data-t="lw">24,781</b><span>likely on a well (<span data-pct1="lw/homes">21.2%</span>): outside every public water service area, in unincorporated Gaston</span></li>
+<li><b data-t="epa_wells">20,518</b><span>EPA's estimate of well households (<span data-pct1="epa_wells/epa_hu">20.9%</span> of <span data-t="epa_hu">98,136</span> housing units). The county totals agree.<sup><a href="#s8" aria-label="Source 8">8</a></sup></span></li>
+<li><b data-t="lw_in_split">9,837</b><span>likely-well homes (<span data-pct0="lw_in_split/lw">40%</span>) in <span data-t="split_blocks">282</span> blocks split by a service-area edge, where block maps must be wrong for some homes</span></li>
+</ul>
+
+<div class="mapgrid">
 <div class="ctrl">
-<div class="seg" style="margin-top:18px" role="group" aria-label="Map view">
-<button id="v-cat" aria-pressed="true">Where maps fall short</button>
-<button id="v-pri" aria-pressed="false">Outreach priority</button>
+<div class="seg" role="group" aria-label="Map colors">
+<button type="button" id="v-cat" aria-pressed="true">Where block maps fall short</button>
+<button type="button" id="v-pri" aria-pressed="false">Outreach priority</button>
+</div>
+<div class="zoomrow">
+<label for="zoom">Zoom to<select id="zoom"><option value="">Whole county</option></select></label>
+<button type="button" id="zoom-reset" hidden>Show whole county</button>
+</div>
+</div>
+<div class="mapcol">
+<div class="mapbox" id="mapbox">
+<svg id="map" class="v-cat" viewBox="-8 -8 1016 658.2" role="img" aria-labelledby="map-label" aria-describedby="map-alt"><title id="map-label">Map of Gaston County census blocks, colored by how house-level data compares with EPA's block-level well map</title></svg>
+<div class="mapmsg" id="mapmsg">Loading the map…</div>
+<div class="tip" id="tip" aria-hidden="true"></div>
+</div>
+<p class="note" id="map-alt" style="margin:8px 2px 0">Tap or click a block to see its counts; hover for a quick look. Outlined areas are public water service areas (EPA, version 3).<sup><a href="#s9" aria-label="Source 9">9</a></sup> Counts are per census block, and counts from 1 to 4 show as "&lt;5". Using a keyboard or screen reader? The <a href="#pri">outreach table</a> lists the top 12 blocks, each with a button that shows its counts here.</p>
+</div>
+<div class="detail" id="detail" aria-live="polite">
+<h3 tabindex="-1" id="det-h">No block selected</h3>
+<p class="small" style="margin:6px 0 0">Select a block on the map, or a neighborhood in the outreach table, to see its counts.</p>
 </div>
 <div class="legend" id="legend"></div>
-<p class="small" style="margin-top:14px">Prototype, Nov 30, 2026. These are estimates from public data and haven't yet been checked against real well records. Counts are per census block, and counts under 5 are hidden.</p>
 </div>
-<div class="mapcol"><div class="mapbox" id="mapbox"><svg id="map" role="img" aria-label="Map of Gaston County census blocks"></svg><div class="tip" id="tip" role="status"></div></div>
-<p class="small" style="margin:8px 2px 0">Hover over or tap a block. Outlined areas are public water service areas (EPA, version 3).</p></div>
-</div>
-<div class="wrap figs" id="figs" aria-live="polite"><div class="fig-row"><b>…</b><span>Loading map data</span></div></div></section>
 
-<section class="band" id="outreach" style="background:var(--panel)"><div class="wrap">
-<h2>For the health department: where to knock first</h2>
-<p>Neighborhoods are ranked by likely well homes and their risk factors. Click a row to find it on the map. House-level lists stay private with the health department; this public page shows census blocks only.</p>
-<div class="card" style="background:var(--bg)">
-<h3>Top outreach areas</h3>
-<div class="scroll"><table id="pri"><thead><tr><th>Neighborhood</th><th class="n">Likely-well homes</th><th class="n hide-s">Built before 1980</th><th class="n hide-s">Manufactured</th><th class="n hide-s">In flood zone</th><th>EPA map says</th><th class="n">Priority</th></tr></thead><tbody></tbody></table></div>
-<p class="small" style="margin-top:10px">Priority = each likely-well home counts 1, plus 1 for each risk factor it carries (built before 1980, manufactured home, FEMA 100-year flood zone). The total is multiplied by 1.5 where EPA's map labels the block public water, because agencies there assume city water. These weights are a starting point, to be tuned with real test results.</p>
+<div class="three">
+<table>
+<caption>Three estimates of Gaston County homes on private wells</caption>
+<thead><tr><th scope="col">Estimate</th><th scope="col" class="n">Homes</th><th scope="col" class="hide-s"><span class="sr">Relative size</span></th></tr></thead>
+<tbody>
+<tr><th scope="row"><b>County method</b><span class="rowsub">65,701 residents on private wells, divided by the paper's 2.58 people per housing unit. Assumes every home inside town limits is on city water.<sup><a href="#s19" aria-label="Source 19">19</a></sup></span></th><td class="n">about 25,500<span class="rowsub">derived</span></td><td class="hide-s bar"><i style="width:100%"></i></td></tr>
+<tr><th scope="row"><b>WellCheck's current rule</b><span class="rowsub">Address points outside every public water service area in unincorporated Gaston, Nov 30, 2026.</span></th><td class="n" data-t="lw">24,781</td><td class="hide-s bar"><i style="width:97.3%"></i></td></tr>
+<tr><th scope="row"><b>EPA's 2020 block model</b><span class="rowsub">Estimated well households, summed over census blocks.<sup><a href="#s8" aria-label="Source 8">8</a></sup></span></th><td class="n" data-t="epa_wells">20,518</td><td class="hide-s bar"><i style="width:80.6%"></i></td></tr>
+</tbody>
+</table>
+<p class="note" style="margin:10px 0 0">The county totals land close together, so the methods don't really differ on how many homes. They differ on which homes. The county method stops at town limits and EPA's at census blocks. WellCheck places each home, and the model will have to prove those placements against real well records.</p>
 </div>
-<div class="grid2" style="margin-top:20px">
-<div class="card" style="background:var(--bg)">
-<h3>Follow-up tracker</h3>
-<p class="small">Demo households, not real homes. Each household is tracked until a clean retest. Click "Next step" to move a case along.</p>
-<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="big" id="rate">0%</span><span>of positive homes reached safe water within 30 days</span></div>
-<div class="meter"><i id="rate-bar" style="width:0%"></i></div>
+
+<ul class="finds">
+<li><b data-t="gap">12,995</b> homes inside town limits fall outside EPA's mapped service areas. Most are likely gaps in the map rather than wells: Cramerton has no service area in EPA's file at all.</li>
+<li>Likely-well homes sit on bigger lots: a median of <b>1.17 acres</b>, against 0.36 acres for likely-public homes.</li>
+<li>About <b>30%</b> of likely-well homes are manufactured homes.</li>
+<li>Only <b>91</b> likely-well homes are in a FEMA 100-year flood zone.<sup><a href="#s12" aria-label="Source 12">12</a></sup></li>
+</ul>
+<p class="note">Source for this section: WellCheck analysis, Nov 30, 2026, of public data from Gaston County GIS, the US Census, FEMA and EPA.<sup><a href="#s8" aria-label="Source 8">8</a>–<a href="#s12" aria-label="Source 12">12</a></sup></p>
+</div>
+</section>
+
+<section class="band" id="outreach" aria-labelledby="outreach-h">
+<div class="wrap">
+<div class="demo-head"><h2 id="outreach-h">For the health department: where to test first</h2><span class="chip demo">Demo</span></div>
+<p>This is a demo of the tool WellCheck would give Gaston County Environmental Health. The real version would list individual houses and stay private with the department; this public version shows census blocks only. No health department uses it yet, and the priority weights are a starting point, to be fitted to real test results.</p>
+<div class="card">
+<div class="scroll">
+<table id="pri">
+<caption>Top 12 census blocks by prototype outreach priority<span class="capsub">Select a neighborhood to see it on the map.</span></caption>
+<thead><tr><th scope="col">Neighborhood</th><th scope="col" class="n">Likely-well homes</th><th scope="col" class="n hide-s">Built before 1980</th><th scope="col" class="n hide-s">Manufactured</th><th scope="col" class="n hide-s">In flood zone</th><th scope="col" class="hide-s">EPA map says</th><th scope="col" class="n">Priority</th></tr></thead>
+<tbody><tr><td colspan="7" class="small">Loading…</td></tr></tbody>
+</table>
+</div>
+<p class="note" style="margin:12px 0 0">Priority = each likely-well home counts 1, plus 1 for each risk factor it carries (built before 1980, manufactured home, FEMA 100-year flood zone). The total is multiplied by 1.5 where EPA's map labels the block public water, because outreach planned from block-level maps would skip the well homes in those blocks. On this public page the score is computed from the published counts only, with a hidden risk-factor count treated as 2.5.</p>
+</div>
+<div class="grid2" style="margin-top:16px">
+<div class="card">
+<h3>Follow-up tracker <span class="chip demo">Demo</span></h3>
+<p class="small">Made-up households, not real homes. Each positive household is tracked until a clean retest. Select "Next step" to move a case along.</p>
+<p class="small">Bars, left to right: flagged, contacted, tested, result (orange: positive; green: clean), disinfected, clean retest.</p>
+<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="big" id="rate">0%</span><span>of positive demo homes reached safe water within 30 days</span></div>
+<div class="meter" aria-hidden="true"><i id="rate-bar" style="width:0%"></i></div>
 <div id="cases"></div>
-<button id="reset" style="margin-top:12px">Reset demo</button>
+<button type="button" id="reset" style="margin-top:12px">Reset demo</button>
 </div>
-<div class="card" style="background:var(--bg)">
-<h3>What the health department gets</h3>
+<div class="card">
+<h3>What the health department would get</h3>
 <ol class="do">
 <li><b>A private house-level list</b> of likely-well homes, ranked, for mailers, door-knocking and free testing events. It never appears on this public page.</li>
 <li><b>Neighborhood targets</b> like the table above, to plan testing events where they'll find the most untested wells.</li>
-<li><b>A follow-up tracker</b> that keeps every positive household moving to a clean retest, and reports the 30-day safe-water rate.</li>
+<li><b>A follow-up tracker</b> that keeps every positive household moving to a clean retest and reports the 30-day safe-water rate.</li>
 <li><b>A method any county can rerun</b> with its own public parcel data and well permits.</li>
 </ol>
-<p class="small" style="margin-top:12px">The house-level list and tracker would be shared only with the health department once it agrees to a pilot. The tracker here uses demo households.</p>
+<p class="small" style="margin-top:12px">The house-level list and tracker would be shared only with the health department, and only if it agrees to a pilot.</p>
 </div>
 </div>
-</div></section>
+</div>
+</section>
 
-<section class="band" id="families"><div class="wrap">
-<h2>For families: am I on a well, and what do I do?</h2>
+<section class="band alt" id="families" aria-labelledby="families-h">
+<div class="wrap">
+<p class="kicker">Household guide</p>
+<h2 id="families-h">For families: am I on a well, and what do I do?</h2>
 <p>Many people don't know their water comes from a well, especially renters and new owners. These three steps are the household side of WellCheck.</p>
 <div class="grid3">
 <div class="card check">
@@ -167,167 +487,366 @@ footer{border-top:1px solid var(--rule)}
 <label><input type="checkbox" class="sig"><span>There's a pressure tank where water enters the house (basement, crawl space or closet)</span></label>
 <label><input type="checkbox" class="sig"><span>Your water stops when the power goes out</span></label>
 <label><input type="checkbox" class="sig"><span>Your lease or closing papers mention a well or septic system</span></label>
-<div class="verdict" id="verdict">Check any that apply.</div>
+<div class="verdict" id="verdict" aria-live="polite">Check any that apply.</div>
 </div>
 <div class="card">
 <h3>2. My test found bacteria</h3>
 <ol class="do">
-<li><b>Today:</b> drink, cook, brush teeth and mix baby formula with bottled water, or water brought to a rolling boil for 1 minute.</li>
-<li><b>Call Gaston County Environmental Health</b> at (704) 853-5200 to go over your result.</li>
-<li><b>Disinfect the well</b> (shock chlorination). After a flood, NC DHHS strongly recommends having the health department or a certified well contractor do it. It kills bacteria but doesn't remove chemicals like nitrate or lead.</li>
-<li><b>Retest</b> once the chlorine is flushed out, on the timing the health department gives you.</li>
-<li><b>Still positive?</b> The well probably needs repair, such as a new cap or casing. A certified contractor can inspect it, and step 3 can help pay.</li>
+<li><b>Today:</b> drink, cook, brush teeth and mix baby formula with bottled water, or with water brought to a rolling boil for at least 1 minute.<sup><a href="#s14" aria-label="Source 14">14</a></sup> If the well was flooded, NC DHHS advises boiling for 5 minutes.<sup><a href="#s13" aria-label="Source 13">13</a></sup></li>
+<li><b>Call Gaston County Environmental Health</b> at <a href="tel:+17048535200">(704) 853-5200</a> to go over your result.</li>
+<li><b>Disinfect the well</b> (shock chlorination). After a flood, NC DHHS strongly recommends having the health department or a certified well contractor do it.<sup><a href="#s13" aria-label="Source 13">13</a></sup> It kills bacteria but doesn't remove chemicals like nitrate or lead.<sup><a href="#s14" aria-label="Source 14">14</a></sup></li>
+<li><b>Retest</b> once the chlorine is flushed out, usually 5 to 10 days later,<sup><a href="#s14" aria-label="Source 14">14</a></sup> or on the timing the health department gives you.</li>
+<li><b>Still positive?</b> The well probably needs repair, such as a new cap or casing, or a treatment system such as ultraviolet (UV) disinfection.<sup><a href="#s15" aria-label="Source 15">15</a></sup> A certified contractor can inspect it, and step 3 can help pay.</li>
 </ol>
 </div>
 <div class="card">
 <h3>3. Help paying for repairs</h3>
+<p class="small">Based on USDA,<sup><a href="#s16" aria-label="Source 16">16</a></sup> NC DEQ<sup><a href="#s17" aria-label="Source 17">17</a></sup> and FEMA<sup><a href="#s18" aria-label="Source 18">18</a></sup> program pages.</p>
 <div class="q"><label for="q-own">Do you own the home?</label><select id="q-own"><option value="y">Yes</option><option value="n">No, I rent</option></select></div>
 <div class="q"><label for="q-age">Is anyone 62 or older?</label><select id="q-age"><option value="n">No</option><option value="y">Yes</option></select></div>
 <div class="q"><label for="q-inc">Lower household income?</label><select id="q-inc"><option value="y">Yes</option><option value="n">No</option></select></div>
 <div class="q"><label for="q-type">What was found?</label><select id="q-type"><option value="b">Bacteria</option><option value="c">A chemical, like arsenic or PFAS</option></select></div>
 <div class="q"><label for="q-dis">Damage from a declared disaster?</label><select id="q-dis"><option value="n">No</option><option value="y">Yes</option></select></div>
-<div id="fund" style="margin-top:10px"></div>
+<div id="fund" style="margin-top:10px" aria-live="polite"></div>
 </div>
 </div>
-</div></section>
+<p class="note" style="margin-top:14px">This is general information, not medical or legal advice. For your own water, get a test and talk to the health department.</p>
+</div>
+</section>
 
-<section class="band" id="method" style="background:var(--panel)"><div class="wrap">
-<h2>How WellCheck works, and what it can't do yet</h2>
-<div class="pipe">
-<div><h3>Find</h3><p>Place every home inside or outside public water service areas, then train a model on real well records to predict, house by house, who is on a well.</p></div>
-<div><h3>Compare</h3><p>Test on parts of the county the model never saw, against EPA's block-level estimate and a simple "outside the water line" rule.</p></div>
-<div><h3>Rank</h3><p>Score likely-well homes by flood exposure, home age, home type and septic density, so free testing goes where it finds the most problems.</p></div>
-<div><h3>Follow through</h3><p>Give every household that tests positive a plan, then track it to a clean retest. The measure is the 30-day safe-water rate.</p></div>
-</div>
-<div class="grid2" style="margin-top:20px">
+<section class="band" id="method" aria-labelledby="method-h">
+<div class="wrap">
+<p class="kicker">Method, validation plan and limits</p>
+<h2 id="method-h">How the numbers are made, and how the model will be judged</h2>
+<div class="grid2">
 <div>
-<h3>Where it stands</h3>
-<div class="prog"><b>Done:</b> 117,114 homes mapped from public data (Gaston County GIS, US Census, FEMA, EPA).</div>
-<div class="prog"><b>Done:</b> the first comparison with EPA. The county totals agree (about 21%), but 282 blocks split across a water line.</div>
-<div class="prog" style="border-color:var(--orange)"><b>Waiting:</b> real well locations, requested from Gaston County Environmental Health and UNC's NCWELL team. The model is trained and judged only after these arrive.</div>
+<h3>Data (all public)</h3>
+<ul>
+<li>Gaston County GIS: parcels with tax fields, address points and 2021 building outlines.<sup><a href="#s10" aria-label="Source 10">10</a></sup></li>
+<li>US Census: TIGER/Line 2024 census blocks.<sup><a href="#s11" aria-label="Source 11">11</a></sup></li>
+<li>FEMA: National Flood Hazard Layer for Gaston County.<sup><a href="#s12" aria-label="Source 12">12</a></sup></li>
+<li>EPA: 2020 block-level well estimates<sup><a href="#s8" aria-label="Source 8">8</a></sup> and community water system service areas, version 3.<sup><a href="#s9" aria-label="Source 9">9</a></sup></li>
+</ul>
+<p>Each home (an existing residential address point) is placed inside or outside the service areas, joined to its census block and flood zone, and sorted into one of four groups. The code is public in the <a href="https://github.com/ROROK20/wellcheck">project repository</a>.</p>
+<table class="groups" id="groups">
+<caption class="small" style="font-size:15px">How the current rule sorts <span data-t="homes">117,114</span> homes</caption>
+<thead><tr><th scope="col">Group</th><th scope="col" class="n">Homes</th></tr></thead>
+<tbody>
+<tr><th scope="row">Likely on a well: outside every service area, unincorporated</th><td class="n" data-t="lw">24,781</td></tr>
+<tr><th scope="row">Town map gap: inside town limits, outside mapped service areas</th><td class="n" data-t="gap">12,995</td></tr>
+<tr><th scope="row">Edge: inside a service area, within 500 feet of its edge</th><td class="n" data-t="edge">14,757</td></tr>
+<tr><th scope="row">Likely public water: the rest</th><td class="n" data-t="public">64,581</td></tr>
+</tbody>
+</table>
 </div>
 <div>
+<h3>How the model will be tested</h3>
+<ol>
+<li><b>Labels.</b> Real well locations from Gaston County well permits or UNC's NCWELL well-test records. If neither comes through, ask a sample of households, with review approval, whether they use a well.</li>
+<li><b>Model.</b> A gradient-boosting classifier on each home's features: inside or outside a service area, distance to its edge, lot size, year built, home type, building value, buildings on the parcel and block density.</li>
+<li><b>Spatial cross-validation.</b> Hold out whole areas of the county, not random homes, so nearby neighbors can't leak answers into the test.</li>
+<li><b>Baselines.</b> Compare precision and recall with EPA's block-level estimate and with the simple "outside the service area" rule. If WellCheck doesn't beat both, this page will say so.</li>
+</ol>
+</div>
+</div>
+
+<!-- MODEL RESULTS SLOT. Empty by default. Fill ONLY with results measured on real well labels:
+     precision and recall from spatial cross-validation, next to EPA's block-level estimate and the
+     "outside the service area" rule, with the label source, label count and date. When filling,
+     set data-state="filled", replace the paragraph inside .slot-empty, and keep any result where
+     WellCheck does worse. Do not put house-level or address-level data here. -->
+<section class="slot" id="model-results" data-state="empty" aria-labelledby="mr-h">
+<h3 id="mr-h">Model results <span class="chip plan">Not available yet</span></h3>
+<div class="slot-empty">
+<p style="margin:0">No results yet. The model hasn't been trained, because real well locations haven't arrived. Once it is tested, this box will show precision and recall on held-out areas next to EPA's block-level estimate and the "outside the service area" rule, including any result where WellCheck does worse.</p>
+</div>
+</section>
+
 <h3>Limits</h3>
-<p>Nothing here has been checked against real well records yet. EPA's service-area maps have gaps: Cramerton has no mapped service area, so its homes appear in aqua as a gap, not as wells. Being inside a service area doesn't always mean being connected. Address points aren't households: there are 117,114 residential addresses, against 98,136 housing units in the 2020 census.</p>
-<p><b>Privacy:</b> house-level predictions are shared only with the health department. This page shows census blocks and hides counts under 5.</p>
+<ul>
+<li>Nothing here has been checked against real well records yet, so none of the "likely on a well" counts is a measured accuracy.</li>
+<li>EPA's service-area maps have gaps. Cramerton has no mapped service area, so its homes show as a map gap, not as wells.</li>
+<li>Like the county's own method, the current rule never counts a home inside town limits as a likely well: town homes outside EPA's mapped service areas are treated as a map gap. Wells inside town limits are a known blind spot that the trained model has to test.</li>
+<li>Being inside a service area doesn't always mean being connected to it, and being outside doesn't prove a home has a well.</li>
+<li>Address points aren't households: there are <span data-t="homes">117,114</span> residential addresses, against <span data-t="epa_hu">98,136</span> housing units in EPA's 2020 block data.</li>
+<li>The priority score uses placeholder weights. Only a small number of likely-well homes are in a FEMA flood zone, so flooding barely moves it in Gaston.</li>
+</ul>
 </div>
-</div>
-<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Sources</summary>
-<ul class="small">
-<li><a href="https://github.com/USEPA/ord_water_source_2020">EPA ORD water source 2020: block-level well estimates</a></li>
-<li><a href="https://github.com/USEPA/ORD_SAB_Model">EPA community water system service area boundaries, version 3</a></li>
-<li><a href="https://gis.gastoncountync.gov/portal/apps/sites/#/gisdatadownload">Gaston County GIS: parcels, address points, building outlines</a></li>
-<li><a href="https://msc.fema.gov/portal/advanceSearch">FEMA National Flood Hazard Layer, Gaston County</a></li>
-<li><a href="https://www.ncdhhs.gov/assistance/disaster-preparation/how-keep-wells-safe-and-after-flood">NC DHHS: keeping wells safe before and after a flood</a></li>
-<li><a href="https://testyourwell.nc.gov/oee/docs/TotalColiformBacteriaEcoliAndPrivateWells.pdf">NC DHHS: total coliform bacteria, E. coli and private wells</a></li>
-<li><a href="https://ask.ifas.ufl.edu/en/publication/SS700">UF/IFAS: shock chlorination treats bacteria, not nitrate or lead</a></li>
-<li><a href="https://www.rd.usda.gov/programs-services/single-family-housing-programs/single-family-housing-repair-loans-grants">USDA Section 504 home repair loans and grants</a></li>
-<li><a href="https://www.deq.nc.gov/pfas-treatment-assistance-program">NC DEQ Bernard Allen Emergency Drinking Water Fund</a></li>
-</ul></details>
-</div></section>
+</section>
 
-<footer class="band"><div class="wrap small">WellCheck prototype by Rohan Khiani, NC School of Science and Mathematics. Built for Samsung Solve for Tomorrow 2026–27. Estimates only; for your own water, get a test.</div></footer>
+<section class="band alt" id="status" aria-labelledby="status-h">
+<div class="wrap">
+<p class="kicker">Status and roadmap · As of Nov 30, 2026</p>
+<h2 id="status-h">What's built, what's in progress, what's planned</h2>
+<div class="status3">
+<section aria-labelledby="st-b">
+<h3 id="st-b"><span class="chip built">Built</span></h3>
+<ul>
+<li>A house-level table of <span data-t="homes">117,114</span> Gaston County homes from public county, Census, FEMA and EPA data. It stays private.</li>
+<li>The first comparison with EPA: county totals agree (about 21%), <span data-t="split_blocks">282</span> blocks are split by a service-area edge, and <span data-t="gap">12,995</span> town homes fall in map gaps.</li>
+<li>This public, block-level site, with counts under 5 hidden.</li>
+<li>Family guides: the well checklist, steps after a positive test, and the funding finder.</li>
+<li>The health-department tool, as a demo with made-up households.</li>
+</ul>
+</section>
+<section aria-labelledby="st-p">
+<h3 id="st-p"><span class="chip wip">In progress</span></h3>
+<ul>
+<li>Real well locations for training and testing. Gaston County Environmental Health and UNC's NCWELL team have been contacted about well permits and well-test records; neither has shared data yet.</li>
+<li>The model's training and test code. It can't produce results until real well locations arrive.</li>
+</ul>
+</section>
+<section aria-labelledby="st-l">
+<h3 id="st-l"><span class="chip plan">Planned</span></h3>
+<ul>
+<li>Train and test the model, and publish precision and recall against EPA and the simple rule, whatever they show.</li>
+<li>The risk layer: septic density and nearby well-test results.</li>
+<li>Interviews with well owners, renters and environmental health staff, with review approval.</li>
+<li>A pilot, if the health department agrees: free testing for top-ranked homes and for a random sample of well homes, comparing how many positives each finds.</li>
+<li>Follow-up tracking for positive households and the 30-day safe-water rate.</li>
+<li>An open toolkit so other North Carolina counties can find their own hidden wells.</li>
+</ul>
+</section>
+</div>
+<div class="notyet">
+<p><b>Not done yet, in plain terms:</b> there are no real well labels, so there is no accuracy claim. There is no health-department pilot. There are no partners; the county and UNC have been contacted, nothing more.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="privacy" aria-labelledby="privacy-h">
+<div class="wrap">
+<h2 id="privacy-h">Privacy</h2>
+<ul>
+<li>This public site shows census blocks and neighborhoods only. Counts from 1 to 4 are blanked in the public data file, along with any other number in the block that could be used to work one out (for example, a block total). A script checks that no hidden count can be recovered.</li>
+<li>House-level predictions go only to the health department. They are not on this site or in the public code repository.</li>
+<li>The households in the follow-up tracker are made up.</li>
+<li>This site sets no cookies, runs no analytics and loads nothing from other servers.</li>
+</ul>
+</div>
+</section>
+
+<section class="band alt" id="about" aria-labelledby="about-h">
+<div class="wrap">
+<h2 id="about-h">About</h2>
+<p>WellCheck is a solo project by Rohan Khiani, a student at the North Carolina School of Science and Mathematics (NCSSM) in Durham. His home is in Charlotte, next to Gaston County, where the project starts. It was built for Samsung Solve for Tomorrow 2026–27.</p>
+<p>The data pipeline and this site are open source in the <a href="https://github.com/ROROK20/wellcheck">GitHub repository</a>. Corrections are welcome there as issues.</p>
+</div>
+</section>
+
+<section class="band" id="sources" aria-labelledby="sources-h">
+<div class="wrap">
+<h2 id="sources-h">Sources</h2>
+<ol class="src">
+<li id="s1">UNC-Chapel Hill via Phys.org, "<a href="https://phys.org/news/2023-08-disparities-low-income-bipoc-households-nc.html">Study identifies disparities in testing and treating well water among low-income, BIPOC households in NC</a>," Aug 4, 2023, on George et al., <i>Environmental Justice</i> (2023). One in four households on wells; 10 times greater odds of testing.</li>
+<li id="s2">NC DHHS, Occupational and Environmental Epidemiology, "<a href="https://epi.dph.ncdhhs.gov/oee/wellwater/figures.html">Private Wells: Facts and Figures</a>." About 2.4 million North Carolinians rely on groundwater; new wells tested within 30 days, no other required tests.</li>
+<li id="s3">MacDonald Gibson and others, "<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5744693/">Strategies to Improve Private-Well Water Quality: A North Carolina Perspective</a>," <i>Environmental Health Perspectives</i>, 2017. Summit findings: no database of private well locations.</li>
+<li id="s4">Environmental Health News, "<a href="https://www.ehn.org/hurricane-aftermath-leaves-north-carolina-wells-contaminated-2669488259.html">Hurricane aftermath leaves North Carolina wells contaminated</a>," Oct 28, 2024, summarizing reporting by The New York Times.</li>
+<li id="s5">UNC Environmental Spotlight, "<a href="https://environmentblog.web.unc.edu/2023/04/addressing-drinking-water-accessibility-across-north-carolina/">Addressing Drinking Water Accessibility Across North Carolina</a>," Apr 27, 2023.</li>
+<li id="s6">Lockhart, Wood and MacDonald Gibson, "<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7357192/">Impacts of Exclusion From Municipal Water Service on Water Availability: A Case Study</a>," <i>New Solutions</i> 30(2), 2020, citing Stillo and MacDonald Gibson: 35.6% of 171 households.</li>
+<li id="s7">WFAE, "<a href="https://www.wfae.org/race-equity/2023-08-02/people-of-color-in-nc-face-higher-risks-from-contaminated-well-water-new-study-says">People of color in NC face higher risks from contaminated well water, new study says</a>," Aug 2, 2023.</li>
+<li id="s8">US EPA Office of Research and Development, <a href="https://github.com/USEPA/ord_water_source_2020">2020 block-level estimates of well users</a> (ord_water_source_2020).</li>
+<li id="s9">US EPA, <a href="https://github.com/USEPA/ORD_SAB_Model">community water system service area boundaries, version 3</a> (ORD_SAB_Model).</li>
+<li id="s10">Gaston County GIS, <a href="https://gis.gastoncountync.gov/portal/apps/sites/#/gisdatadownload">data downloads</a>: parcels, address points, building outlines.</li>
+<li id="s11">US Census Bureau, <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html">TIGER/Line shapefiles</a>, 2024 census blocks for North Carolina.</li>
+<li id="s12">FEMA, <a href="https://msc.fema.gov/portal/advanceSearch">National Flood Hazard Layer</a>, Gaston County (NFHL_37071C).</li>
+<li id="s13">NC DHHS, "<a href="https://www.ncdhhs.gov/assistance/disaster-preparation/how-keep-wells-safe-and-after-flood">How to keep wells safe before and after a flood</a>."</li>
+<li id="s14">UF/IFAS Extension, "<a href="https://ask.ifas.ufl.edu/publication/SS700">Private Wells 101: Bacterial Contamination and Shock Chlorination</a>" (SL487/SS700). Boil at least one minute; shock chlorination doesn't reduce nitrate or lead.</li>
+<li id="s15">NC DHHS, "<a href="https://epi.dph.ncdhhs.gov/oee/docs/TotalColiformBacteriaEcoliAndPrivateWells.pdf">Total Coliform Bacteria, E. coli and Private Wells</a>" (PDF).</li>
+<li id="s16">USDA Rural Development, <a href="https://www.rd.usda.gov/programs-services/single-family-housing-programs/single-family-housing-repair-loans-grants">Section 504 home repair loans and grants</a>.</li>
+<li id="s17">NC DEQ, <a href="https://www.deq.nc.gov/pfas-treatment-system-assistance-program">Bernard Allen Emergency Drinking Water Fund</a> (PFAS treatment system assistance).</li>
+<li id="s18">FEMA, <a href="https://www.disasterassistance.gov/">DisasterAssistance.gov</a>.</li>
+<li id="s19">Walker, Bliss and Dutra, National Environmental Health Association, "<a href="https://www.neha.org/PDFs/Estimating%20Private%20Wells%20and%20Populations_Christopher%20Walker.pdf">Estimating Private Wells and Populations: Standardizing Practice for State and Local Jurisdictions</a>," white paper (PDF dated April 2025), Appendix B, A.1 Gaston County, North Carolina.</li>
+</ol>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<p>WellCheck, a student prototype by Rohan Khiani, NCSSM. Built for Samsung Solve for Tomorrow 2026–27. Data as of Nov 30, 2026. Estimates only: for your own water, get a test. <a href="#top">Back to top</a></p>
+</div>
+</footer>
+
+<noscript><div style="position:fixed;bottom:0;left:0;right:0;background:#14202b;color:#fff;padding:10px 16px;font:15px/1.4 system-ui,sans-serif">The map and interactive tools need JavaScript. The key numbers, method, status and sources on this page work without it.</div></noscript>
 
 <script>
+"use strict";
 {
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const fmt = n => n.toLocaleString("en-US");
-const sup = n => n == null ? "<5" : fmt(n); /* blocks.json already blanks counts of 1-4 to null */
+const sup = n => n == null ? "hidden" : fmt(n); /* blocks.json blanks counts of 1-4, plus any number that would reveal one (pipeline/suppress.py) */
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const hoverable = matchMedia("(hover: hover) and (pointer: fine)");
 const CAT = {
-  split: ["var(--orange)", "Split: homes on both sides of a service-area line"],
-  disagree: ["var(--blue)", "EPA's block label disagrees with house-level data"],
-  gap: ["var(--aqua)", "Town homes outside mapped service areas (a map gap)"],
-  agree_wells: ["var(--wells)", "Agree: mostly wells"],
-  agree_public: ["var(--public)", "Agree: public water"]
+  split: ["var(--split)", "Split: homes on both sides of a service-area edge", "A service-area edge runs through this block, so one block-level label can't fit every home."],
+  disagree: ["var(--disagree)", "EPA's block label disagrees with house-level data", "EPA's block label points one way, but most homes here fall on the other side of a service-area edge."],
+  gap: ["var(--gap)", "Town homes outside mapped service areas (a map gap)", "Most homes here are inside town limits but outside EPA's mapped service areas: likely a gap in the map, not wells."],
+  agree_wells: ["var(--wells)", "Agree: mostly wells", "EPA's label and house-level data agree: mostly wells."],
+  agree_public: ["var(--public)", "Agree: public water", "EPA's label and house-level data agree: public water."]
 };
-const RAMP = ["#dbe9fb","#a9c9f3","#6fa3e8","#2f73d6","#13469a"];
-let D = null, B = [], view = "cat", pinned = null, q = [];
+const EPA = {Public: "Public water", Private: "Private wells", NONE: "No label"};
+const TOWN = {"Gaston County": "Gaston County", County: "Gaston County", Gaston: "Gaston County", Mcadenville: "McAdenville"};
+const town = t => TOWN[t] || t || "Gaston County";
+const nameOf = b => b.nbhd || "Census block " + b.id;
 
+let D = null, B = [], view = "cat", sel = null, q = [], FULL = null, VB = null, labels = [];
+const svg = $("#map");
+
+/* totals into static text: one source of truth (blocks.json) */
+const fillTotals = t => {
+  const T = {...t, public: t.homes - t.lw - t.gap - t.edge};
+  const put = (el, v) => { if (el.textContent !== v) el.textContent = v; }; /* untouched text keeps its first paint */
+  for (const el of $$("[data-t]")) if (T[el.dataset.t] != null) put(el, fmt(T[el.dataset.t]));
+  const ratio = s => { const [a, b] = s.split("/"); return T[a] / T[b]; };
+  for (const el of $$("[data-pct1]")) put(el, (100 * ratio(el.dataset.pct1)).toFixed(1) + "%");
+  for (const el of $$("[data-pct0]")) put(el, Math.round(100 * ratio(el.dataset.pct0)) + "%");
+  for (const el of $$("[data-pct]")) put(el, Math.round(10 * ratio(el.dataset.pct)) + " in 10");
+};
+
+/* legend */
 const legend = () => {
   if (view === "cat") {
-    $("#legend").innerHTML = Object.entries(CAT).map(([k, [c, l]]) => `<div><i class="sw" style="background:${c}"></i><span>${l}</span></div>`).join("");
+    $("#legend").innerHTML = `<h3>Block colors</h3><ul>${Object.values(CAT).map(([c, l]) => `<li><i class="dot" style="background:${c}"></i><span>${l}</span></li>`).join("")}<li><i class="dot" style="background:var(--empty);border:1px solid #7d8894"></i><span>Blank: no homes in the block</span></li><li><i class="line"></i><span>Edge of a public water service area</span></li></ul>`;
   } else {
-    $("#legend").innerHTML = `<div style="display:block"><div class="ramp"></div><div class="ramp-l"><span>Lower priority</span><span>Higher</span></div></div><p class="small" style="margin:6px 0 0">Blocks with no likely-well homes stay grey.</p>`;
+    $("#legend").innerHTML = `<h3>Outreach priority (prototype)</h3><div class="ramp" aria-hidden="true"></div><div class="ramp-l"><span>Lower</span><span>Higher</span></div><p class="small" style="margin:8px 0 0">Five equal-size groups of blocks by priority score. Blocks with fewer than 5 likely-well homes, or with that count hidden, get the lightest blue; blocks with none stay grey.</p>`;
   }
 };
-const fill = b => {
-  if (view === "cat") return CAT[b.cat] ? CAT[b.cat][0] : "var(--public)";
-  if (b.lw === 0) return "var(--public)";
-  if (b.score == null) return RAMP[0];
+
+/* map drawing: colors come from classes, so switching views is one class flip */
+const quint = b => {
+  if (b.lw === 0) return "qn";
+  if (b.score == null) return "q0";
   let i = 0; while (i < q.length && b.score > q[i]) i++;
-  return RAMP[i];
+  return "q" + i;
 };
-const paint = () => { for (const p of document.querySelectorAll("#map path.b")) p.style.fill = fill(B[+p.dataset.i]); legend(); };
-
-const tipHtml = b => `<b>${esc(b.nbhd || "Census block " + b.id)}</b><span class="small">${esc(b.town)} · block ${esc(b.id)}</span>
-<dl><dt>Homes</dt><dd>${sup(b.homes)}</dd><dt>Likely on a well</dt><dd>${sup(b.lw)}</dd><dt>Inside a service area</dt><dd>${sup(b.inside)}</dd>${b.gap ? `<dt>Map gap (town)</dt><dd>${sup(b.gap)}</dd>` : ""}<dt>EPA estimate, wells</dt><dd>${sup(b.epa)}</dd><dt>EPA label</dt><dd>${esc(b.epaClass || "n/a")}</dd>${view === "pri" ? `<dt>Priority</dt><dd>${b.score == null ? (b.lw === 0 ? "none" : "low") : fmt(Math.round(b.score))}</dd>` : ""}</dl>`;
-const showTip = (b, x, y) => {
-  const t = $("#tip"), box = $("#mapbox").getBoundingClientRect();
-  t.innerHTML = tipHtml(b); t.style.display = "block";
-  let left = x - box.left + 14, top = y - box.top + 14;
-  if (left + t.offsetWidth > box.width - 6) left = Math.max(6, x - box.left - t.offsetWidth - 14);
-  if (top + t.offsetHeight > box.height - 6) top = Math.max(6, y - box.top - t.offsetHeight - 14);
-  t.style.left = left + "px"; t.style.top = top + "px";
-};
-const hideTip = () => { if (pinned === null) $("#tip").style.display = "none"; };
-
-const highlight = i => {
-  document.querySelectorAll("#map path.hl").forEach(p => p.classList.remove("hl"));
-  const p = document.querySelector(`#map path[data-i="${i}"]`);
-  if (!p) return;
-  p.classList.add("hl"); p.parentNode.appendChild(p);
-  const r = p.getBoundingClientRect(); pinned = i;
-  $("#map-sec").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
-  setTimeout(() => { const r2 = p.getBoundingClientRect(); showTip(B[i], r2.left + r2.width / 2, r2.top + r2.height / 2); }, 450);
-};
-
 const draw = () => {
-  const s = $("#map");
-  s.setAttribute("viewBox", `-8 -8 ${D.w + 16} ${D.h + 16}`);
-  const paths = B.map((b, i) => `<path class="b" data-i="${i}" d="${b.d}"/>`).join("");
-  const labels = D.towns.map(([n, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle">${esc(n)}</text>`).join("");
-  s.innerHTML = `<path class="cty" d="${D.county}"/>${paths}<path class="cws" d="${D.cws}"/>${labels}`;
-  paint();
+  const W = D.w + 16, H = D.h + 16;
+  FULL = [-8, -8, W, H];
+  const paths = B.map((b, i) => `<path class="b c-${b.cat} ${quint(b)}" data-i="${i}" d="${b.d}"/>`).join("");
+  labels = D.towns.map(([n, x, y, c]) => ({n: town(n), x, y, c})).sort((a, b) => b.c - a.c);
+  const texts = labels.map((t, k) => `<text data-k="${k}" x="${t.x}" y="${t.y}" text-anchor="middle">${esc(t.n)}</text>`).join("");
+  svg.innerHTML = `<title id="map-label">Map of Gaston County census blocks, colored by how house-level data compares with EPA's block-level well map</title><path class="cty" d="${D.county}"/><g id="blocks">${paths}</g><path class="cws" d="${D.cws}"/><path id="hov" class="ov"/><path id="selh" class="ov"/><path id="sel" class="ov"/><g id="labels">${texts}</g>`;
+  labels.forEach((t, k) => { t.el = svg.querySelector(`text[data-k="${k}"]`); });
+  setVB(FULL);
+  $("#mapmsg").remove();
+  const opts = labels.map(t => t.n).filter((n, i, a) => a.indexOf(n) === i && n !== "Gaston County").sort();
+  $("#zoom").insertAdjacentHTML("beforeend", opts.map(n => `<option>${esc(n)}</option>`).join(""));
 };
 
-const figs = t => {
-  const pct = (a, b) => (100 * a / b).toFixed(1) + "%";
-  $("#figs").innerHTML = [
-    [fmt(t.homes), "homes mapped from public county data"],
-    [fmt(t.lw), `likely on a well (${pct(t.lw, t.homes)}), outside every public water service area in unincorporated Gaston`],
-    [fmt(t.epa_wells), `EPA's estimate of well households (${pct(t.epa_wells, t.epa_hu)} of housing units): the county totals agree`],
-    [fmt(t.lw_in_split), `likely-well homes (${Math.round(100 * t.lw_in_split / t.lw)}%) in ${fmt(t.split_blocks)} blocks split by a water line, where block maps must be wrong for some`]
-  ].map(([b, s]) => `<div class="fig-row"><b>${b}</b><span>${s}</span></div>`).join("");
+/* viewBox, zoom and label placement */
+const setVB = v => {
+  VB = v.map(n => +n.toFixed(2));
+  svg.setAttribute("viewBox", VB.join(" "));
+  $("#zoom-reset").hidden = VB[2] >= FULL[2] - 0.5;
+  relabel();
 };
-
-const table = () => {
-  const top = B.map((b, i) => [b, i]).filter(([b]) => b.lw >= 5).sort((a, b) => b[0].score - a[0].score).slice(0, 12);
-  $("#pri tbody").innerHTML = top.map(([b, i]) => `<tr tabindex="0" data-i="${i}"><td><b>${esc(b.nbhd || "Block " + b.id)}</b> <span class="small hide-s">· block ${esc(b.id)}</span></td><td class="n">${sup(b.lw)}</td><td class="n hide-s">${sup(b.pre1980)}</td><td class="n hide-s">${sup(b.manuf)}</td><td class="n hide-s">${sup(b.flood)}</td><td><span class="pill ${b.epaClass === "Public" ? "p-pub" : "p-pri"}">${b.epaClass === "Public" ? "City water" : "Wells"}</span></td><td class="n"><b>${fmt(Math.round(b.score))}</b></td></tr>`).join("");
-  for (const tr of document.querySelectorAll("#pri tbody tr")) {
-    const go = () => { if (view !== "pri") setView("pri"); highlight(+tr.dataset.i); };
-    tr.addEventListener("click", go);
-    tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+const zoomTo = (cx, cy, w) => {
+  const [X, Y, W, H] = FULL;
+  w = Math.min(W, Math.max(70, w));
+  const h = w * H / W;
+  const x = Math.min(X + W - w, Math.max(X, cx - w / 2)), y = Math.min(Y + H - h, Math.max(Y, cy - h / 2));
+  setVB([x, y, w, h]);
+};
+const zoomTown = n => {
+  if (!n) { setVB(FULL); return; }
+  const raw = Object.keys(TOWN).filter(k => TOWN[k] === n).concat(n);
+  const pts = B.filter(b => raw.includes(b.town));
+  if (!pts.length) { setVB(FULL); return; }
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const b of pts) { x0 = Math.min(x0, b.cx); x1 = Math.max(x1, b.cx); y0 = Math.min(y0, b.cy); y1 = Math.max(y1, b.cy); }
+  zoomTo((x0 + x1) / 2, (y0 + y1) / 2, Math.max((x1 - x0) * 1.35, (y1 - y0) * 1.35 * FULL[2] / FULL[3], 110));
+};
+const relabel = () => {
+  const rc = svg.getBoundingClientRect(), w = rc.width, h = rc.height;
+  if (!w || !VB) return;
+  const k = w / VB[2], fs = w < 480 ? 11.5 : 13;
+  const g = $("#labels");
+  g.style.fontSize = (fs / k) + "px"; g.style.strokeWidth = (3 / k) + "px";
+  const placed = [];
+  for (const t of labels) {
+    const sx = (t.x - VB[0]) * k, sy = (t.y - VB[1]) * k, half = t.n.length * fs * 0.3 + 4;
+    const r = {l: sx - half, r: sx + half, t: sy - fs, b: sy + 4};
+    const ok = r.l >= 2 && r.r <= w - 2 && r.t >= 2 && r.b <= h - 2 && !placed.some(p => r.l < p.r && r.r > p.l && r.t < p.b && r.b > p.t);
+    t.el.style.display = ok ? "" : "none";
+    if (ok) placed.push(r);
   }
 };
+let rq = 0;
+new ResizeObserver(() => { cancelAnimationFrame(rq); rq = requestAnimationFrame(relabel); }).observe(svg);
+
+/* selection, hover and the detail panel */
+const overlay = (id, b) => { const p = $("#" + id); if (!p) return; if (b) { p.setAttribute("d", b.d); p.classList.add("on"); } else p.classList.remove("on"); };
+const detailHtml = (b, fromTable) => {
+  const [c, l, why] = CAT[b.cat] || ["var(--public)", "", ""];
+  return `<h3 tabindex="-1" id="det-h">${esc(nameOf(b))}</h3><span class="small">${esc(town(b.town))} · census block ${esc(b.id)}</span>
+<p class="cat"><i class="dot" style="background:${c}"></i><span><b>${esc(l)}.</b> ${esc(why)}</span></p>
+<dl><dt>Homes</dt><dd>${sup(b.homes)}</dd><dt>Likely on a well</dt><dd>${sup(b.lw)}</dd><dt>Inside a service area</dt><dd>${sup(b.inside)}</dd>${b.gap !== 0 ? `<dt>Town map gap</dt><dd>${sup(b.gap)}</dd>` : ""}<dt>EPA estimate of wells</dt><dd>${sup(b.epa)}</dd><dt>EPA block label</dt><dd>${esc(EPA[b.epaClass] || "No label")}</dd><dt>Prototype priority</dt><dd>${b.score == null ? (b.lw === 0 ? "None" : "Low") : fmt(Math.round(b.score))}</dd></dl>
+${fromTable ? `<a class="back" href="#row-${b.i}">Back to the outreach table</a>` : ""}`;
+};
+const select = (i, from) => {
+  sel = i;
+  const b = i == null ? null : B[i];
+  overlay("selh", b); overlay("sel", b);
+  if (!b) {
+    $("#detail").innerHTML = `<h3 tabindex="-1" id="det-h">No block selected</h3><p class="small" style="margin:6px 0 0">Select a block on the map, or a neighborhood in the outreach table, to see its counts.</p>`;
+    return;
+  }
+  $("#detail").innerHTML = detailHtml(b, from === "table");
+  if (from === "table") {
+    zoomTo(b.cx, b.cy, 200);
+    $("#evidence .mapgrid").scrollIntoView({behavior: reduced.matches ? "auto" : "smooth", block: "start"});
+    $("#det-h").focus({preventScroll: true});
+  }
+};
+const tip = $("#tip"), box = $("#mapbox");
+const showTip = (b, x, y) => {
+  tip.innerHTML = `<b>${esc(nameOf(b))}</b>Likely on a well: ${sup(b.lw)} of ${sup(b.homes)} homes<br>EPA label: ${esc(EPA[b.epaClass] || "No label")}`;
+  tip.style.display = "block";
+  const r = box.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = x - r.left + 16, top = y - r.top + 16;
+  if (left + tw > r.width - 6) left = x - r.left - tw - 16;
+  if (top + th > r.height - 6) top = y - r.top - th - 16;
+  tip.style.left = Math.max(6, left) + "px"; tip.style.top = Math.max(6, top) + "px";
+};
+const unhover = () => { tip.style.display = "none"; overlay("hov", null); };
+let lastHover = -1;
+svg.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse" || !B.length) return;
+  const p = e.target.closest && e.target.closest("path.b");
+  if (!p) { lastHover = -1; unhover(); return; }
+  const i = +p.dataset.i;
+  if (i !== lastHover) { overlay("hov", B[i]); lastHover = i; }
+  if (hoverable.matches) showTip(B[i], e.clientX, e.clientY);
+});
+svg.addEventListener("pointerleave", () => { lastHover = -1; unhover(); });
+svg.addEventListener("click", e => {
+  if (!B.length) return;
+  const p = e.target.closest && e.target.closest("path.b");
+  unhover();
+  select(p ? +p.dataset.i : null, "map");
+});
 
 const setView = v => {
   view = v;
-  $("#v-cat").setAttribute("aria-pressed", v === "cat"); $("#v-pri").setAttribute("aria-pressed", v === "pri");
-  paint();
+  svg.classList.toggle("v-cat", v === "cat"); svg.classList.toggle("v-pri", v === "pri");
+  $("#v-cat").setAttribute("aria-pressed", String(v === "cat")); $("#v-pri").setAttribute("aria-pressed", String(v === "pri"));
+  svg.querySelector("title").textContent = v === "cat" ? "Map of Gaston County census blocks, colored by how house-level data compares with EPA's block-level well map" : "Map of Gaston County census blocks, colored by prototype outreach priority";
+  legend();
 };
 $("#v-cat").addEventListener("click", () => setView("cat"));
 $("#v-pri").addEventListener("click", () => setView("pri"));
+$("#zoom").addEventListener("change", e => zoomTown(e.target.value));
+$("#zoom-reset").addEventListener("click", () => { $("#zoom").value = ""; setVB(FULL); });
 
-const map = $("#map");
-map.addEventListener("pointermove", e => { const p = e.target.closest("path.b"); if (p && pinned === null) showTip(B[+p.dataset.i], e.clientX, e.clientY); else if (!p) hideTip(); });
-map.addEventListener("pointerleave", hideTip);
-map.addEventListener("click", e => {
-  const p = e.target.closest("path.b");
-  document.querySelectorAll("#map path.hl").forEach(x => x.classList.remove("hl"));
-  if (!p) { pinned = null; $("#tip").style.display = "none"; return; }
-  pinned = +p.dataset.i; p.classList.add("hl"); p.parentNode.appendChild(p); showTip(B[pinned], e.clientX, e.clientY);
-});
+/* outreach table: keyboard-accessible alternative to the map */
+const table = () => {
+  const top = B.filter(b => b.lw >= 5).sort((a, b) => b.score - a.score).slice(0, 12);
+  $("#pri tbody").innerHTML = top.map(b => `<tr id="row-${b.i}"><th scope="row"><button type="button" class="rowbtn" data-i="${b.i}" aria-label="Show ${esc(nameOf(b))}, block ${esc(b.id)}, on the map">${esc(nameOf(b))}</button><span class="rowsub">${esc(town(b.town))} · block ${esc(b.id)}</span><span class="rowsub show-s">EPA map: ${esc(EPA[b.epaClass] || "No label")} · Before 1980: ${sup(b.pre1980)} · Manufactured: ${sup(b.manuf)} · Flood zone: ${sup(b.flood)}</span></th><td class="n">${sup(b.lw)}</td><td class="n hide-s">${sup(b.pre1980)}</td><td class="n hide-s">${sup(b.manuf)}</td><td class="n hide-s">${sup(b.flood)}</td><td class="hide-s"><span class="pill ${b.epaClass === "Public" ? "p-pub" : "p-pri"}">${esc(EPA[b.epaClass] || "No label")}</span></td><td class="n"><b>${fmt(Math.round(b.score))}</b></td></tr>`).join("");
+  for (const btn of $$("#pri .rowbtn")) btn.addEventListener("click", () => { if (view !== "pri") setView("pri"); select(+btn.dataset.i, "table"); });
+};
 
 /* follow-up tracker (demo households) */
 const STEPS = ["Flagged", "Contacted", "Tested", "Result", "Disinfected", "Clean retest"];
@@ -340,7 +859,6 @@ const START = [
   {n: "Demo home F", d: "Built 1971, split block", s: 5, pos: true, days: 34}
 ];
 let cases = [];
-const resetCases = () => { cases = START.map(c => ({...c})); renderCases(); };
 const renderCases = () => {
   $("#cases").innerHTML = cases.map((c, i) => {
     const done = c.pos === false ? 3 : c.s;
@@ -353,9 +871,9 @@ const renderCases = () => {
     }).join("");
     const label = c.pos === false ? "Tested clean" : c.s >= 5 ? `Clean retest, day ${c.days}` : c.s >= 3 && c.pos ? `${STEPS[c.s]}, day ${c.days} since positive` : STEPS[c.s];
     const can = !(c.pos === false || c.s >= 5);
-    return `<div class="case"><div><b>${esc(c.n)}</b> <span class="small">${esc(c.d)}</span><div class="steps" aria-hidden="true">${bars}</div><span class="small">${esc(label)}</span></div><button data-c="${i}" ${can ? "" : "disabled"}>Next step</button></div>`;
+    return `<div class="case"><div><b>${esc(c.n)}</b> <span class="small">${esc(c.d)}</span><div class="bars" aria-hidden="true">${bars}</div><span class="small">${esc(label)}</span></div><button type="button" data-c="${i}" aria-label="Next step for ${esc(c.n)}" ${can ? "" : "disabled"}>Next step</button></div>`;
   }).join("");
-  for (const b of document.querySelectorAll("#cases button")) b.addEventListener("click", () => advance(+b.dataset.c));
+  for (const b of $$("#cases button")) b.addEventListener("click", () => advance(+b.dataset.c));
   const pos = cases.filter(c => c.pos), safe = pos.filter(c => c.s >= 5 && c.days <= 30);
   const r = pos.length ? Math.round(100 * safe.length / pos.length) : 0;
   $("#rate").textContent = r + "%"; $("#rate-bar").style.width = r + "%";
@@ -366,36 +884,51 @@ const advance = i => {
   if (c.s < 5) c.s++;
   if (c.pos && c.s >= 3) c.days += 7;
   renderCases();
+  const next = $(`#cases button[data-c="${i}"]`);
+  if (next && !next.disabled) next.focus(); else $("#reset").focus();
 };
+const resetCases = () => { cases = START.map(c => ({...c})); renderCases(); };
 $("#reset").addEventListener("click", resetCases);
 
 /* am I on a well */
 const verdict = () => {
-  const n = [...document.querySelectorAll(".sig")].filter(x => x.checked).length;
+  const n = $$(".sig").filter(x => x.checked).length;
   $("#verdict").textContent = n === 0 ? "Check any that apply." : n === 1 ? "Possibly on a well. Look for a water bill from a utility, or ask your landlord." : n === 2 ? "Likely on a well. Plan a bacteria test." : "Very likely on a well. If it hasn't been tested in the last year, get a bacteria test.";
 };
-document.querySelectorAll(".sig").forEach(x => x.addEventListener("change", verdict));
+$$(".sig").forEach(x => x.addEventListener("change", verdict));
 
 /* funding finder */
+const link = (href, text) => ` <a href="${href}">${text}</a>`;
 const fund = () => {
   const v = id => $(id).value, out = [];
-  if (v("#q-own") === "n") out.push(["Tell your landlord in writing", "Repairs to a rental's well are usually the owner's job. Gaston County Environmental Health, (704) 853-5200, can explain your options."]);
-  if (v("#q-own") === "y" && v("#q-inc") === "y") out.push(["USDA Section 504 home repair", "For lower-income owners who live in the home, in eligible rural areas: repair loans up to $40,000 at 1% for 20 years." + (v("#q-age") === "y" ? " Owners 62 or older can also get grants of up to $10,000 to remove health and safety hazards." : "") + " Check your address on USDA's eligibility map."]);
-  if (v("#q-type") === "c") out.push(["NC DEQ Bernard Allen Emergency Drinking Water Fund", "If your well exceeds a drinking-water standard for a chemical, the fund may provide testing, bottled water, a treatment system or a connection to public water."]);
-  if (v("#q-dis") === "y") out.push(["FEMA disaster assistance", "If the damage came from a federally declared disaster, such as Helene, ask FEMA whether well repair is covered for your area."]);
-  out.push(["Ask the health department", "Gaston County Environmental Health, (704) 853-5200, knows current local programs."]);
-  $("#fund").innerHTML = out.map(([t, d]) => `<div class="prog"><b>${esc(t)}</b><br><span class="small" style="color:var(--ink)">${esc(d)}</span></div>`).join("");
+  if (v("#q-own") === "n") out.push(["Tell your landlord in writing", esc("Repairs to a rental's well are usually the owner's job. Gaston County Environmental Health, (704) 853-5200, can explain your options.")]);
+  if (v("#q-own") === "y" && v("#q-inc") === "y") out.push(["USDA Section 504 home repair", esc("For lower-income owners who live in the home, in eligible rural areas: repair loans up to $40,000 at 1% for 20 years." + (v("#q-age") === "y" ? " Owners 62 or older can also get grants of up to $10,000 to remove health and safety hazards." : "") + " Check your address on USDA's eligibility map.") + link("https://www.rd.usda.gov/programs-services/single-family-housing-programs/single-family-housing-repair-loans-grants", "USDA program page")]);
+  if (v("#q-type") === "c") out.push(["NC DEQ Bernard Allen Emergency Drinking Water Fund", esc("If your well exceeds a drinking-water standard for a chemical, the fund may pay for testing, an alternate water supply, a treatment system or a connection to public water.") + link("https://www.deq.nc.gov/pfas-treatment-system-assistance-program", "NC DEQ page")]);
+  if (v("#q-dis") === "y") out.push(["FEMA disaster assistance", esc("If the damage came from a federally declared disaster, such as Helene, ask FEMA whether well repair is covered for your area.") + link("https://www.disasterassistance.gov/", "DisasterAssistance.gov")]);
+  out.push(["Ask the health department", esc("Gaston County Environmental Health, (704) 853-5200, knows current local programs.")]);
+  $("#fund").innerHTML = out.map(([t, d]) => `<div class="prog"><b>${esc(t)}</b><span>${d}</span></div>`).join("");
 };
 ["#q-own", "#q-age", "#q-inc", "#q-type", "#q-dis"].forEach(id => $(id).addEventListener("change", fund));
 
 legend(); resetCases(); verdict(); fund();
-fetch("blocks.json").then(r => r.json()).then(d => {
+
+/* data */
+const load = () => fetch("blocks.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
   D = d;
-  B = d.blocks.map(r => Object.fromEntries(d.cols.map((c, i) => [c, r[i]])));
+  B = d.blocks.map((r, i) => ({...Object.fromEntries(d.cols.map((c, j) => [c, r[j]])), i}));
   const sc = B.map(b => b.score).filter(x => x > 0).sort((a, b) => a - b);
   q = [0.2, 0.4, 0.6, 0.8].map(p => sc[Math.floor(p * (sc.length - 1))]);
-  figs(d.totals); draw(); table();
-}).catch(() => { $("#figs").innerHTML = '<div class="fig-row"><b>!</b><span>The map data didn\'t load. Refresh the page to try again.</span></div>'; });
+  fillTotals(d.totals); draw(); table();
+}).catch(() => {
+  const m = $("#mapmsg");
+  if (m) m.innerHTML = `<div>The map data didn't load. <button type="button" id="retry">Try again</button></div>`;
+  $("#pri tbody").innerHTML = `<tr><td colspan="7" class="small">The table data didn't load. Refresh the page to try again.</td></tr>`;
+  const r = $("#retry"); if (r) r.addEventListener("click", () => { m.textContent = "Loading the map…"; load(); });
+});
+/* fetch the 860 KB map data only after the first paint, so it never competes with the text
+   (on a fast connection "load" can fire before anything is painted, hence the extra frame) */
+const afterPaint = () => requestAnimationFrame(() => setTimeout(load, 0));
+if (document.readyState === "complete") afterPaint(); else addEventListener("load", afterPaint, {once: true});
 }
 </script>
 </body>

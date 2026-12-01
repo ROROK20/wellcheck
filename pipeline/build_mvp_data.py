@@ -60,7 +60,7 @@ cols = ["id", "d", "cat", "homes", "lw", "edge", "gap", "inside", "epa", "epaCla
 top = sorted(rows, key=lambda r: -r[13])[:12]  # console check uses exact counts; the file gets suppressed ones
 from suppress import suppress_rows, check
 pub = suppress_rows(cols, rows)
-assert check(cols, pub) == 0
+assert check(cols, rows, pub) == 0
 data = dict(w=1000, h=round(H, 1), county=path(county, 80), cws=cws_path, towns=towns, totals=tot, cols=cols, blocks=pub)
 json.dump(data, open(OUT, "w"), separators=(",", ":"))
 print(tot, "| towns", [t[0] for t in towns], "| size KB", round(len(json.dumps(data, separators=(",", ":"))) / 1024))
