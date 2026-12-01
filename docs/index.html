@@ -290,7 +290,7 @@ footer p{max-width:none}
 <section class="hero" id="top" aria-labelledby="h1">
 <div class="wrap hero-grid">
 <div class="intro">
-<p class="kicker">Gaston County, North Carolina · Student prototype · Nov 30, 2026</p>
+<p class="kicker">Gaston County, North Carolina · Student prototype · Dec 1, 2026</p>
 <h1 id="h1">WellCheck uses AI and public property data to find homes on untested private wells and get them safe water.</h1>
 </div>
 <p class="lede hero-lede">About one in four North Carolina households relies on a private well for drinking water,<sup><a href="#s1" aria-label="Source 1">1</a></sup> and after a new well's first test, no further test is required.<sup><a href="#s2" aria-label="Source 2">2</a></sup> Nobody has a complete list of which homes those are.<sup><a href="#s3" aria-label="Source 3">3</a></sup> WellCheck is built to find them house by house in Gaston County, rank them by risk for free testing, and follow each household that tests positive until its water is safe.</p>
@@ -298,7 +298,7 @@ footer p{max-width:none}
 <h2>Where it stands on Dec 1, 2026</h2>
 <ul>
 <li><span class="chip built">Built</span><span>A house-level table of <span data-t="homes">117,114</span> Gaston County homes from public data, compared with EPA's estimate, and this block-level site.</span></li>
-<li><span class="chip wip">In progress</span><span>A first model, trained and tested on <em>presumed</em> well labels from public water-connection records (<a href="#model-results">results</a>). Next: checking it against real well locations.</span></li>
+<li><span class="chip wip">In progress</span><span>A first model, tested on presumed labels in Gaston and on 4,889 real permitted wells in neighboring Mecklenburg (<a href="#model-results">results</a>). Next: Gaston's own well records.</span></li>
 <li><span class="chip plan">Planned</span><span>A risk layer, and a pilot with the health department if it agrees to one.</span></li>
 </ul>
 <a href="#status">Full status and roadmap</a>
@@ -342,6 +342,7 @@ footer p{max-width:none}
 <h3>Why a block-level map isn't enough</h3>
 <p>The best public estimate of who uses wells is EPA's 2020 model, which estimates well users for each census block.<sup><a href="#s8" aria-label="Source 8">8</a></sup> It works well for county totals. But outreach happens at doors, not blocks, and where the edge of a public water service area runs through a block, a single label puts some well homes on the "public water" side.</p>
 <p>Gaston County's own published estimate hit the same wall. Without a map of well locations, the county "assumed all housing units within municipalities are connected to municipal water" and noted that "the inability to produce these maps made the process more challenging."<sup><a href="#s19" aria-label="Source 19">19</a></sup></p>
+<p>Real well records show how much that assumption misses. Next door in Mecklenburg County, which publishes its permitted wells, 77% of homes with a permitted drinking-water well sit inside EPA's mapped public-water service areas (WellCheck analysis of the county's well records; see <a href="#model-results">model results</a>).</p>
 </div>
 <div>
 <h3>What changes if the list exists</h3>
@@ -569,12 +570,24 @@ footer p{max-width:none}
 <tr><th scope="row">EPA block-level estimate</th><td class="n">0.37</td><td class="n">0.39</td><td class="n">0.38</td></tr>
 </tbody></table></div>
 <p><b>What it shows.</b> Working house by house finds presumed well homes about twice as well as EPA's block-level estimate (model minus EPA, F1: +0.22 to +0.55, 95% bootstrap interval). The model does <em>not</em> beat WellCheck's simple rule overall (0.78 vs 0.80; the difference is within noise). Its edge is where the rule is blind: inside mapped town service areas it finds 18% of presumed wells with 48% precision, where both rules find none and EPA's map finds 2%. Trained only on Gastonia and tested on Belmont, it scores F1 0.74 (EPA 0.12, the simple rule 0). Trained only on Belmont's 52 presumed wells and tested on Gastonia, it scores 0.54, below the simple rule's 0.82.</p>
-<p><b>Limits.</b> Accuracy is measured only inside these two utility areas. Most homes the model flags are outside them, where nothing can be checked yet. Presumed labels miss wells at homes that also have a connection, and count unmapped connections as wells. Real well permits are the next test. Code, rules and every number: <a href="https://github.com/ROROK20/wellcheck/tree/main/model">model/ on GitHub</a> (METHOD.md, results.json).</p>
+<p><b>Limits.</b> Accuracy is measured only inside these two utility areas. Most homes the model flags are outside them, where nothing can be checked yet. Presumed labels miss wells at homes that also have a connection, and count unmapped connections as wells.</p>
+<h4 style="margin:22px 0 6px">Test on real well records: Mecklenburg County</h4>
+<p>Gaston doesn't publish well permits, but neighboring Mecklenburg does. A home counts as a well if an active (or unknown-status) permitted drinking-water well ties to its parcel: 4,889 of 270,438 labeled homes. Older wells were often never recorded, so some "public" homes really have wells, and every precision below is a lower bound.</p>
+<div class="scroll"><table class="groups">
+<thead><tr><th scope="col">Method</th><th scope="col" class="n">Precision (at least)</th><th scope="col" class="n">Recall</th><th scope="col" class="n">F1</th><th scope="col" class="n">AUC</th></tr></thead>
+<tbody>
+<tr><th scope="row">WellCheck model, retrained on Mecklenburg (block groups held out)</th><td class="n">0.32</td><td class="n">0.51</td><td class="n"><b>0.39</b></td><td class="n"><b>0.96</b></td></tr>
+<tr><th scope="row">Gaston model applied unchanged</th><td class="n">0.33</td><td class="n">0.23</td><td class="n">0.27</td><td class="n">0.90</td></tr>
+<tr><th scope="row">EPA block-level estimate</th><td class="n">0.30</td><td class="n">0.19</td><td class="n">0.23</td><td class="n">0.59</td></tr>
+<tr><th scope="row">WellCheck's simple rule</th><td class="n">0.24</td><td class="n">0.17</td><td class="n">0.20</td><td class="n">0.58</td></tr>
+</tbody></table></div>
+<p><b>What it shows.</b> On real wells, retrained on the county's own records, the model ranks homes far better than EPA's estimate (AUC 0.96 vs 0.59; F1 ahead by 0.05 to 0.30, 95% interval). Inside public-water service areas, where 77% of these wells are, it finds 42% of them; EPA's map finds 1% and the simple rule none. Among homes built since 2005, where well records are most complete, it scores F1 0.57 (EPA 0.36). The bad news: WellCheck's simple rule, which worked in rural Gaston, fails in more urban Mecklenburg (F1 0.20), and the Gaston model applied unchanged is only slightly better than EPA there (F1 0.27 vs 0.23, within noise), though it ranks homes much better (AUC 0.90). The lesson: the model must be retrained on each county's own well records, which is why getting Gaston's permits matters. Mecklenburg is more urban than Gaston, so these are not accuracy numbers for Gaston.</p>
+<p>Code, rules and every number: <a href="https://github.com/ROROK20/wellcheck/tree/main/model">model/ on GitHub</a> (METHOD.md, results.json, mecklenburg/results_meck.json).</p>
 </section>
 
 <h3>Limits</h3>
 <ul>
-<li>Nothing here has been checked against real well records yet. The model results above use presumed labels from water-connection records, not well tests.</li>
+<li>Nothing for Gaston has been checked against real well records yet. The Gaston model results use presumed labels; the only real-well test is in Mecklenburg, a more urban county.</li>
 <li>EPA's service-area maps have gaps. Cramerton has no mapped service area, so its homes show as a map gap, not as wells.</li>
 <li>Like the county's own method, the current rule never counts a home inside town limits as a likely well: town homes outside EPA's mapped service areas are treated as a map gap. Wells inside town limits are a known blind spot that the trained model has to test.</li>
 <li>Being inside a service area doesn't always mean being connected to it, and being outside doesn't prove a home has a well.</li>
@@ -619,7 +632,7 @@ footer p{max-width:none}
 </section>
 </div>
 <div class="notyet">
-<p><b>Not done yet, in plain terms:</b> there are no real well labels yet; the only accuracy numbers use presumed labels and are marked that way. There is no health-department pilot. There are no partners; the county and UNC have been contacted, nothing more.</p>
+<p><b>Not done yet, in plain terms:</b> there are no real well labels for Gaston yet. Accuracy numbers come from presumed labels in Gaston and real permitted wells in Mecklenburg, and are marked that way. There is no health-department pilot. There are no partners; the county and UNC have been contacted, nothing more.</p>
 </div>
 </div>
 </section>

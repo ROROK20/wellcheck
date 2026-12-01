@@ -160,7 +160,7 @@ EPA's 50.0 and covers 11,502 more homes. The 2004 layer is used here only for th
 
 - **Gaston Environmental Health permits** (requested): true well positives; rerun `evaluate.py` with them as labels.
 - **Mecklenburg County publishes 9,494 permitted drinking-water wells** openly
-  (`LABEL_SOURCES.md`). Building the same features there would give a true-well test in a neighboring county.
+  (`LABEL_SOURCES.md`). Done Dec 1, 2026: see "Real-label test: Mecklenburg County" below.
 - Ask other Gaston utilities for their service-line inventories (all community systems had to make one by Oct 2024).
 
 ## Reproduce
@@ -175,3 +175,237 @@ bash public/model/run_all.sh /Users/rohank/wellcheck/data ~/Downloads
 `run_all.sh` downloads what is missing (`fetch_sources.sh`), rebuilds the house table, builds labels and features,
 runs all cross-validation, writes `results.json`, and runs the tests (`tests/test_harness.py`: an end-to-end run on a
 small synthetic county plus a check that `results.json` holds no house-level data).
+
+## Real-label test: Mecklenburg County
+
+Run Dec 1, 2026. Every number in this section comes from `mecklenburg/results_meck.json`, which
+`mecklenburg/run_meck.sh` regenerates from public data. House-level tables stay in the private `data/mecklenburg/` folder.
+
+Gaston publishes no well permits, so everything above is scored against *presumed* wells. Mecklenburg County, next door,
+publishes its permitted private wells. This is WellCheck's first test against **real well records**. It asks two
+questions: (a) does the model trained in Gaston work **unchanged** in a new county ("transfer"), and (b) how well does
+the same recipe do when **trained on real labels**, with whole census block groups held out ("local")?
+
+### The short version
+
+- **Everything scores far lower on real labels** than on Gaston's presumed ones. Part of the drop is the labels.
+  "No permit on record" does not prove a home is on public water: wells drilled before permits were kept were often never
+  recorded. So **every precision number here is a lower bound**, and recall on permitted-well homes is the cleanest number.
+- **WellCheck's simple rule breaks down here.** It finds 17% of permitted-well homes (F1 0.20, against 0.80 in Gaston).
+  The reason is geography: 77% of these homes sit inside an EPA service-area polygon (Charlotte Water's alone covers 486
+  of the county's 546 sq mi), and 63% are inside town limits (the town of Mint Hill alone has 1,165).
+- **The Gaston model, unchanged:** F1 0.27, AUC 0.90.
+  - It beats the WellCheck rule on F1 (difference +0.02 to +0.13) and "outside every service area" (+0.04 to +0.16).
+  - Its F1 lead over EPA's block estimate (0.23) is **within noise** (-0.03 to +0.11).
+  - It ranks homes far better than every baseline: AUC 0.90 against 0.58 to 0.60.
+  - At Gaston's cutoff it finds only 23% of permitted-well homes, and 4% of those inside town limits. It learned
+    "unincorporated" as its main signal in Gaston, and that signal fails here.
+- **Retrained on Mecklenburg's real labels:** F1 0.39 (0.31 to 0.46), recall 51%, precision at least 32%, AUC 0.96.
+  - It beats EPA (F1 +0.05 to +0.30) and the WellCheck rule (+0.07 to +0.33) in essentially every resample.
+  - It finds 42% of the wells that sit **inside** service areas. EPA finds 1% of those and both rules find none.
+- **Cleaner subset** (homes built 2005 or later, when the county's permit records become complete): retrained model
+  F1 0.57 (0.41 to 0.70), recall 69%, precision at least 49%. The unchanged Gaston model: F1 0.46, precision at least 68%,
+  recall 35%. EPA: 0.36. WellCheck rule: 0.25.
+
+### 1. The house table (`build_homes_meck.py`, `features_meck.py`)
+
+Built the same way as Gaston's (`pipeline/build_homes.py`, `pipeline/compare_epa.py`), with the same column names, so
+Gaston's `features.py` runs on it **unchanged**. Sources and the exact fields taken are in `LABEL_SOURCES.md`
+(no owner, address or sale fields were downloaded).
+
+| | Mecklenburg |
+|---|---|
+| Homes (active residential address points) | 574,952 |
+| Inside an EPA v3 service area (NC systems only; 2 South Carolina systems dropped, as in Gaston) | 561,583 (97.7%) |
+| Unincorporated (address jurisdiction code = county) | 37,202 |
+| Likely well (outside every service area and unincorporated) | 5,631 |
+| Town homes outside mapped areas (gap) | 7,738 |
+| Split blocks / likely-well homes in them | 41 / 1,295 |
+| EPA well households / housing units | 2,769 / 478,966 |
+| Hydrants (Charlotte Water) / building footprints | 19,205 / 452,140 |
+
+How each of the 16 features was built:
+
+- **Built the same way:** service area and signed distance to its edge, unincorporated, EPA block well share and
+  probability of public water, urban block, FEMA flood zone, homes within 500 ft and 1,500 ft.
+- **Lot acres, year built, building value:** the same quantities from Mecklenburg's tax records. Building value is
+  buildings plus yard items, the same thing as Gaston's improvement value.
+- **Hydrant distance:** from Charlotte Water's hydrant layer instead of a county fire layer. Coverage was checked:
+  single-family homes in Charlotte are a median 263 ft from a hydrant, and each town has 56 to 88 hydrants per 1,000
+  single-family addresses (47 in the unincorporated county; none in the 109 Mecklenburg addresses of Stallings, which
+  Union County serves).
+- **Home type:** mapped to Gaston's codes. Single-family, townhouse, condo and accessory dwelling become SFR, as in
+  Gaston's address layer. Duplex and per-unit apartment addresses become MFR; high-rise apartments and high-rise condos
+  become APT. Manufactured homes become single-wide (SW), double-wide (DW) or mobile-home park (MHP) from the tax record's
+  building code and land use. Modular homes become MOD.
+- **Not built identically: buildings on the lot and largest building.** Gaston's "building outlines" are assessor sketch
+  pieces: house, porch and garage are drawn separately, a median of 4 per house. Mecklenburg's are roof footprints, a
+  median of 1. Both tests were therefore also run **without these two features** (results below: almost no change).
+- **Other differences:** labeled Mecklenburg homes are newer (median year built 1994 vs 1973) and sit much deeper inside
+  the service-area polygon (median 16,586 ft from its edge vs 3,023 ft).
+
+### 2. Labels (`labels_meck.py`)
+
+These rules, their four alternative versions and the 2005 cleaner-subset year were all fixed **before any model was run**
+on Mecklenburg.
+
+**What the well layer holds.** The county layer (11,817 records) has **no permit date**. Its fields:
+
+| Field | Values |
+|---|---|
+| `Well_Use` | Drinking Water 9,494; Irrigation; Other Private; Geothermal |
+| `Well_Type` | PRV (private); PUB (public-supply well); MON (monitoring); blank or N/A |
+| `Well_Status` | Active; Unknown; Inactive; Permanent Abandoned; Temporary Abandoned; Permit Expired; Application Denied |
+| `application_type` | Registration (an existing well); New (a construction permit); Abandoned / Abandonment; Repair; Existing System |
+
+The points are geocoded to the home: 63% sit exactly on an address point. Each record also carries a parcel id.
+
+**Which records count.**
+
+- **Qualifying well** (6,600 records): drinking water; not a public-supply or monitoring well; not an abandonment
+  record; status Active or Unknown.
+- **Uncertain** (566 records): other drinking-water records not marked abandoned or denied, such as Inactive or
+  Temporary Abandoned.
+- Irrigation, geothermal, abandoned and denied records never make a home a well.
+
+**How a home is labeled.**
+
+- **Well:** the home's parcel matches a qualifying record's parcel id, or the record's point lies inside the home's
+  parcel. 6,257 of the 6,600 qualifying records tie to a home this way.
+- **Orphan records:** the other 343 tie to no home. Homes within 100 ft of one are left out as unclear.
+- **Neighbors stay in.** Homes next to a matched well remain negatives, so the hard cases stay in the test.
+- **Public:** no permitted drinking-water well on record.
+- **Left out:** the same home types Gaston leaves out, so both tests score the same kind of home. That means apartments,
+  multi-family, mobile-home parks, townhouses, condos, accessory dwellings, lots with 3 or more homes, lots vacant on the
+  tax roll, and homes built 2024 or later.
+
+| | Homes |
+|---|---|
+| Labeled (in 597 block groups) | 270,438 |
+| Permitted well | 4,889 |
+| Public (no permit on record) | 265,549 |
+| Unclear (left out) | 517 |
+| Excluded home types (still scored) | 303,997 |
+
+**When the permit records become complete.** With no date field, and the county's well-regulation PDF
+password-protected, the start year was read from the data.
+
+- **New permits by year built.** Among homes on wells, the share whose record is a "New" construction permit is 4% to 15%
+  for every year-built decade up to 2004 (8% for homes built in 2004). It jumps to 66% for homes built in 2005 and stays
+  between 51% and 92% in every year from 2005 through 2023.
+- **Well share by year built.** Permitted wells make up 0.7% of labeled homes built 1990 to 2004 but 1.2% of those built
+  2005 or later. Wells at homes built before 2005 are under-recorded.
+- **The cleaner subset** is therefore homes built 2005 or later: 68,830 homes, 822 permitted wells. Homes built 2009 or
+  later (after North Carolina's July 2008 statewide permit law) are reported as a check.
+
+**Label noise runs both ways.**
+
+- **Negatives:** some are older wells that were never recorded.
+- **Positives:** some may since have connected to city water without the well record being closed. 1,191 well homes
+  built before 2005 (or with no year) are within 300 ft of a hydrant.
+
+### 3. Results
+
+Same metrics as Gaston, scored on exactly the same 270,438 homes. Intervals come from resampling whole block groups
+1,000 times.
+
+**(a) Transfer: the Gaston model, unchanged, with Gaston's cutoff (0.415)**
+
+| Method | Precision (lower bound) | Recall | F1 (95% interval) | AUC |
+|---|---|---|---|---|
+| **Gaston model** | 0.33 | 0.23 | **0.27** (0.16 to 0.37) | **0.90** |
+| EPA block estimate, cutoff 0.5 | 0.30 | 0.19 | 0.23 (0.09 to 0.35) | 0.59 |
+| EPA block estimate, cutoff re-picked on Gaston | same as above | | | |
+| Outside every service area | 0.13 | 0.23 | 0.16 (0.07 to 0.26) | 0.60 |
+| WellCheck rule (outside and unincorporated) | 0.24 | 0.17 | 0.20 (0.07 to 0.33) | 0.58 |
+
+Model minus EPA: F1 -0.03 to +0.11 (above zero in 87% of resamples, so **not a clear win**), AUC +0.25 to +0.37.
+Model minus WellCheck rule: F1 +0.02 to +0.13 (100%), AUC +0.27 to +0.38. Flagging as many homes as the rule does
+(3,492), the model finds 23% of permitted-well homes and the rule 17%.
+
+Without the two building-outline features (retrained on Gaston, same recipe, Gaston cutoff 0.58): F1 0.26, AUC 0.90.
+Model minus EPA F1 -0.04 to +0.09; model minus rule +0.01 to +0.11.
+
+**(b) Local: trained on Mecklenburg's real labels, 5 folds holding out whole block groups**
+
+| Method | Precision (lower bound) | Recall | F1 (95% interval) | AUC |
+|---|---|---|---|---|
+| **Model** | 0.32 | 0.51 | **0.39** (0.31 to 0.46) | **0.96** |
+| EPA block estimate, cutoff 0.5 | 0.30 | 0.19 | 0.23 (0.09 to 0.35) | 0.59 |
+| EPA block estimate, cutoff re-picked | same as above | | | |
+| Outside every service area | 0.13 | 0.23 | 0.16 (0.07 to 0.26) | 0.60 |
+| WellCheck rule | 0.24 | 0.17 | 0.20 (0.07 to 0.33) | 0.58 |
+
+Model minus EPA: F1 +0.05 to +0.30 (above zero in 99.9% of resamples), AUC +0.30 to +0.43. Model minus WellCheck rule:
+F1 +0.07 to +0.33 (100%), AUC +0.31 to +0.43.
+
+- **Fold by fold:** model F1 0.33 to 0.46 and AUC 0.94 to 0.96. EPA ranged 0.00 to 0.42 and the rule 0.00 to 0.42.
+- **Cutoff stability:** the cutoff picked inside training sets was stable (0.16 to 0.19), unlike Gaston's.
+- **Other spatial splits:** with 2 km squares held out instead, F1 0.40 and AUC 0.96. Without the two building-outline
+  features, F1 0.39 and AUC 0.96.
+- **What the model leans on:** lot acres (41% of gain), EPA's probability of public water (12%), homes within 500 ft
+  (10%), distance to the service-area edge (8%) and year built (7%). Unincorporated, the top feature in Gaston, carries
+  under 1%.
+
+**Cleaner subset: homes built 2005 or later (68,830 homes, 822 permitted wells)**
+
+| Method | Precision (lower bound) | Recall | F1 (95% interval) | AUC |
+|---|---|---|---|---|
+| Model, local | 0.49 | 0.69 | **0.57** (0.41 to 0.70) | 0.97 |
+| Gaston model, transfer | 0.68 | 0.35 | 0.46 (0.22 to 0.62) | 0.92 |
+| EPA block estimate | 0.34 | 0.37 | 0.36 (0.11 to 0.59) | 0.68 |
+| Outside every service area | 0.07 | 0.43 | 0.13 (0.05 to 0.26) | 0.68 |
+| WellCheck rule | 0.20 | 0.34 | 0.25 (0.06 to 0.56) | 0.66 |
+
+- **Local model:** minus EPA F1 +0.07 to +0.34; minus rule +0.07 to +0.44.
+- **Transfer:** minus EPA F1 -0.03 to +0.20 (92% of resamples above zero); minus rule +0.01 to +0.30.
+- **Built 2009 or later:** local F1 0.57, transfer F1 0.46 (precision at least 0.66), EPA 0.33, rule 0.22.
+
+**Where it matters most** (local model; transfer in brackets)
+
+- **Inside a service area** (261,679 homes, 3,766 permitted wells): the model finds 42% at a precision of at least 28%
+  (F1 0.33, AUC 0.95) [transfer: finds 8%, F1 0.13]. EPA finds 1%; both rules find none, by design.
+- **Outside every service area** (8,759 homes, 1,123 wells): model F1 0.56 [0.48]; EPA 0.44; WellCheck rule 0.36.
+- **Split blocks** (2,165 homes, 330 wells): model F1 0.57 [0.46]; WellCheck rule 0.36; EPA 0.34.
+- **Inside town limits** (248,105 homes, 3,057 wells): model F1 0.34, recall 38% [transfer: F1 0.06, recall 4%];
+  EPA 0.12; WellCheck rule 0 (by definition).
+
+**Label-rule sensitivity** (F1 for model, EPA, WellCheck rule; transfer / local). Every version below was fixed in
+advance:
+
+| Label version | Transfer | Local |
+|---|---|---|
+| Main rule | 0.27 / 0.23 / 0.20 | 0.39 / 0.23 / 0.20 |
+| Only "Active" counts as a well | 0.24 / 0.21 / 0.17 | 0.36 |
+| Every drinking-water record not marked abandoned | 0.26 / 0.23 / 0.19 | 0.38 |
+| Homes within 100 ft of an orphan record count as wells | 0.27 / 0.23 / 0.20 | 0.37 |
+| All home types, including apartments and townhouses (540,657 homes) | 0.20 / 0.16 / 0.14 | 0.30 |
+
+The ranking (model first, EPA and the rule behind) holds in every version.
+
+### What this shows, and what it does not
+
+1. **The headline Gaston numbers do not carry over.** F1 0.78 against presumed Gaston labels became 0.27 against real
+   Mecklenburg labels for the same model. The WellCheck rule fell from 0.80 to 0.20. Gaston's presumed labels came from
+   two city utilities, where "outside town limits" was nearly the whole story. Mecklenburg's wells sit inside towns and
+   inside a county-wide service-area polygon.
+2. **The model's lasting advantage is ranking.** In both tests it orders homes far better than EPA's block estimate or
+   either rule (AUC 0.90 to 0.96 against 0.58 to 0.60). A ranked list for outreach is a safer use than a yes/no label.
+3. **Retraining on local records matters.** The same recipe trained on real Mecklenburg labels found twice as many
+   permitted-well homes (51% against 23%) at about the same precision.
+4. **Precision is a lower bound.** Some "false alarms" are real, unrecorded wells. The cleaner subset suggests how much
+   this matters: precision rises from 0.32 to 0.49 (local) and from 0.33 to 0.68 (transfer).
+5. **Not Gaston.** This tests the method in a neighboring, more urban county with real labels. It does not measure
+   accuracy in rural Gaston.
+
+### Reproduce
+
+```
+bash public/model/run_all.sh /Users/rohank/wellcheck/data ~/Downloads   # Gaston first (saved model, EPA block table)
+bash public/model/mecklenburg/run_meck.sh /Users/rohank/wellcheck/data ~/Downloads/tl_2024_37_tabblock20.zip
+```
+
+`run_meck.sh` downloads what is missing (`fetch_meck.sh`, about 1,000 polite requests), builds the house table, labels
+and features, runs transfer and local tests with bootstraps (`evaluate_meck.py`, about 45 minutes), writes
+`results_meck.json`, and runs `mecklenburg/tests/test_meck.py`. Those tests cover the label rules on a small synthetic
+map, the home-type mapping, and a check that `results_meck.json` holds no house-level data.
