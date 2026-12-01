@@ -193,6 +193,7 @@ select{min-height:44px;padding:0 10px;border-radius:8px;border:1px solid #9aa6b1
 .card{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:clamp(16px,2vw,22px)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.start{align-items:start}
 .pa{column-gap:clamp(24px,4vw,56px);row-gap:28px}
 details.more .grid2{margin-top:12px}
 .scroll{overflow-x:auto}
@@ -206,6 +207,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tbody tr:hover{background:var(--panel)}
 .rowbtn{all:unset;box-sizing:border-box;font-weight:700;color:var(--link);text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:24px}
 .rowbtn:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:2px}
+@media (pointer:coarse){.rowbtn{display:inline-flex;align-items:center;min-height:44px}}
+.nw{white-space:nowrap}
+#pri-more{display:none;margin-top:12px}
 .rowsub{display:block;font-size:13px;color:var(--mute)}
 .show-s{display:none}
 .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}
@@ -276,6 +280,8 @@ footer p{max-width:none}
   thead th.n{white-space:normal}
   .card{padding:14px}
   .hide-s{display:none}.show-s{display:block}
+  #pri:not(.all) tr.more{display:none}
+  #pri-more:not([hidden]){display:inline-flex;align-items:center}
 }
 @media (max-width:520px){
   .stats,.finds,.legend ul{grid-template-columns:minmax(0,1fr)}
@@ -509,22 +515,14 @@ footer p{max-width:none}
 <div class="scroll">
 <table id="pri">
 <caption>Top 12 census blocks by prototype outreach priority<span class="capsub">Select a neighborhood to see it on the map.</span></caption>
-<thead><tr><th scope="col">Neighborhood</th><th scope="col" class="n">Likely-well homes</th><th scope="col" class="n hide-s">Built before 1980</th><th scope="col" class="n hide-s">Manufactured</th><th scope="col" class="n hide-s">In flood zone</th><th scope="col" class="hide-s">EPA map says</th><th scope="col" class="n">Priority</th></tr></thead>
+<thead><tr><th scope="col">Neighborhood</th><th scope="col" class="n"><span class="nw">Likely-well</span> homes</th><th scope="col" class="n hide-s">Built before 1980</th><th scope="col" class="n hide-s">Manufactured</th><th scope="col" class="n hide-s">In flood zone</th><th scope="col" class="hide-s">EPA map says</th><th scope="col" class="n">Priority</th></tr></thead>
 <tbody><tr><td colspan="7" class="small">Loading…</td></tr></tbody>
 </table>
 </div>
+<button type="button" id="pri-more" hidden>Show all 12 blocks</button>
 <p class="note" style="margin:12px 0 0">Priority = each likely-well home counts 1, plus 1 for each risk factor it carries (built before 1980, manufactured home, FEMA 100-year flood zone). The total is multiplied by 1.5 where EPA's map labels the block public water, because outreach planned from block-level maps would skip the well homes in those blocks. On this public page the score is computed from the published counts only, with a hidden risk-factor count treated as 2.5.</p>
 </div>
-<div class="grid2" style="margin-top:16px">
-<div class="card" id="tracker">
-<h3>Follow-up tracker <span class="chip demo">Demo</span></h3>
-<p class="small">Made-up households, not real homes. Each positive household is tracked until a clean retest. Select "Next step" to move a case along.</p>
-<p class="small">Bars, left to right: flagged, contacted, tested, result (orange: positive; green: clean), disinfected, clean retest.</p>
-<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="big" id="rate">0%</span><span>of positive demo homes reached safe water within 30 days</span></div>
-<div class="meter" aria-hidden="true"><i id="rate-bar" style="width:0%"></i></div>
-<div id="cases"></div>
-<button type="button" id="reset" style="margin-top:12px">Reset demo</button>
-</div>
+<div class="grid2 start" style="margin-top:16px">
 <div class="card">
 <h3>What the health department would get</h3>
 <ol class="do">
@@ -534,6 +532,15 @@ footer p{max-width:none}
 <li><b>A method any county can rerun</b> with its own public parcel data and well permits.</li>
 </ol>
 <p class="small" style="margin-top:12px">The house-level list and tracker would be shared only with the health department, and only if it agrees to a pilot.</p>
+</div>
+<div class="card" id="tracker">
+<h3>Follow-up tracker <span class="chip demo">Demo</span></h3>
+<p class="small">Made-up households, not real homes. Each positive household is tracked until a clean retest. Select "Next step" to move a case along.</p>
+<p class="small">Bars, left to right: flagged, contacted, tested, result (orange: positive; green: clean), disinfected, clean retest.</p>
+<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="big" id="rate">0%</span><span>of positive demo homes reached safe water within 30 days</span></div>
+<div class="meter" aria-hidden="true"><i id="rate-bar" style="width:0%"></i></div>
+<div id="cases"></div>
+<button type="button" id="reset" style="margin-top:12px">Reset demo</button>
 </div>
 </div>
 </div>
@@ -883,9 +890,24 @@ $("#zoom-reset").addEventListener("click", () => { $("#zoom").value = ""; setVB(
 /* outreach table: keyboard-accessible alternative to the map */
 const table = () => {
   const top = B.filter(b => b.lw >= 5).sort((a, b) => b.score - a.score).slice(0, 12);
-  $("#pri tbody").innerHTML = top.map(b => `<tr id="row-${b.i}"><th scope="row"><button type="button" class="rowbtn" data-i="${b.i}" aria-label="Show ${esc(nameOf(b))}, block ${esc(b.id)}, on the map">${esc(nameOf(b))}</button><span class="rowsub">${esc(town(b.town))} · block ${esc(b.id)}</span><span class="rowsub show-s">EPA map: ${esc(EPA[b.epaClass] || "No label")} · Before 1980: ${sup(b.pre1980)} · Manufactured: ${sup(b.manuf)} · Flood zone: ${sup(b.flood)}</span></th><td class="n">${sup(b.lw)}</td><td class="n hide-s">${sup(b.pre1980)}</td><td class="n hide-s">${sup(b.manuf)}</td><td class="n hide-s">${sup(b.flood)}</td><td class="hide-s"><span class="pill ${b.epaClass === "Public" ? "p-pub" : "p-pri"}">${esc(EPA[b.epaClass] || "No label")}</span></td><td class="n"><b>${fmt(Math.round(b.score))}</b></td></tr>`).join("");
+  const uses = {};
+  for (const b of top) uses[nameOf(b)] = (uses[nameOf(b)] || 0) + 1;
+  /* a neighborhood name that appears twice carries its block number, so the rows don't read as a duplicate;
+     "Gaston County" (unincorporated) is the usual case and isn't repeated on every row */
+  const label = b => uses[nameOf(b)] > 1 ? `${nameOf(b)}, block ${b.id}` : nameOf(b);
+  const sub = b => { const t = [town(b.town) === "Gaston County" ? "" : town(b.town), uses[nameOf(b)] > 1 ? "" : "block " + b.id].filter(Boolean).join(" · "); return t && t[0].toUpperCase() + t.slice(1); };
+  $("#pri tbody").innerHTML = top.map((b, k) => `<tr id="row-${b.i}"${k >= 5 ? ' class="more"' : ""}><th scope="row"><button type="button" class="rowbtn" data-i="${b.i}" aria-label="Show ${esc(nameOf(b))}, block ${esc(b.id)}, on the map">${esc(label(b))}</button>${sub(b) ? `<span class="rowsub">${esc(sub(b))}</span>` : ""}<span class="rowsub show-s"><span class="nw">EPA map: ${esc(EPA[b.epaClass] || "No label")}</span> · <span class="nw">Before 1980: ${sup(b.pre1980)}</span> · <span class="nw">Manufactured: ${sup(b.manuf)}</span> · <span class="nw">Flood zone: ${sup(b.flood)}</span></span></th><td class="n">${sup(b.lw)}</td><td class="n hide-s">${sup(b.pre1980)}</td><td class="n hide-s">${sup(b.manuf)}</td><td class="n hide-s">${sup(b.flood)}</td><td class="hide-s"><span class="pill ${b.epaClass === "Public" ? "p-pub" : "p-pri"}">${esc(EPA[b.epaClass] || "No label")}</span></td><td class="n"><b>${fmt(Math.round(b.score))}</b></td></tr>`).join("");
   for (const btn of $$("#pri .rowbtn")) btn.addEventListener("click", () => { if (view !== "pri") setView("pri"); select(+btn.dataset.i, "table"); });
+  $("#pri-more").textContent = `Show all ${top.length} blocks`;
+  $("#pri-more").hidden = top.length <= 5;
 };
+/* phones show the top 5 rows first; this reveals the rest and moves focus to the first one */
+$("#pri-more").addEventListener("click", () => {
+  $("#pri").classList.add("all");
+  $("#pri-more").hidden = true;
+  const first = $("#pri tr.more .rowbtn");
+  if (first) first.focus();
+});
 
 /* follow-up tracker (demo households) */
 const STEPS = ["Flagged", "Contacted", "Tested", "Result", "Disinfected", "Clean retest"];
