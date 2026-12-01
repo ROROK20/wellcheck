@@ -961,10 +961,17 @@ const load = () => fetch("blocks.json").then(r => { if (!r.ok) throw new Error(r
   $("#pri tbody").innerHTML = `<tr><td colspan="7" class="small">The table data didn't load. Refresh the page to try again.</td></tr>`;
   const r = $("#retry"); if (r) r.addEventListener("click", () => { m.textContent = "Loading the map…"; load(); });
 });
-/* fetch the 860 KB map data only after the first paint, so it never competes with the text
-   (on a fast connection "load" can fire before anything is painted, hence the extra frame) */
-const afterPaint = () => requestAnimationFrame(() => setTimeout(load, 0));
-if (document.readyState === "complete") afterPaint(); else addEventListener("load", afterPaint, {once: true});
+/* fetch the 860 KB map data only after the first contentful paint, so it never competes with
+   the text. On a fast connection "load" fires before anything is painted, and a frame callback
+   can still run before the paint, so wait for the browser's own paint entry. Hidden tabs never
+   report one, hence the timeout. */
+const painted = new Promise(done => {
+  if (!(window.PerformanceObserver && (PerformanceObserver.supportedEntryTypes || []).includes("paint"))) { done(); return; }
+  new PerformanceObserver((list, po) => { if (list.getEntriesByName("first-contentful-paint").length) { po.disconnect(); done(); } }).observe({type: "paint", buffered: true});
+  setTimeout(done, 4000);
+});
+const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise(done => addEventListener("load", done, {once: true}));
+Promise.all([painted, loaded]).then(() => requestAnimationFrame(() => setTimeout(load, 0)));
 }
 </script>
 </body>
