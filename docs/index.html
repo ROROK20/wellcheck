@@ -245,6 +245,9 @@ ol.do li{margin-bottom:10px}
 .src li:target{background:#fff4d6;outline:2px solid #e8c547;border-radius:4px}
 footer{border-top:1px solid var(--rule);padding:28px 0 40px;font-size:14px;color:var(--mute)}
 footer p{max-width:none}
+.foot-nav{display:flex;flex-wrap:wrap;gap:0 20px;list-style:none;padding:0;margin:0 0 4px}
+.foot-nav li{margin:0}
+.foot-nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
 
 @media (max-width:960px){
   .hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "lede" "demo" "where";grid-template-rows:none;gap:0}
@@ -261,8 +264,9 @@ footer p{max-width:none}
 }
 @media (max-width:720px){
   .grid2{grid-template-columns:minmax(0,1fr)}
-  .top nav ul{flex-wrap:nowrap}
-  .top nav{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -10px}
+  /* the nav scrolls sideways on phones: fade its right edge so that shows, and pad the end so the last item can leave the fade */
+  .top nav ul{flex-wrap:nowrap;width:max-content;padding-right:56px}
+  .top nav{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -10px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
   .top nav::-webkit-scrollbar{display:none}
   table{font-size:14px}th,td{padding:8px 5px}
   thead th.n{white-space:normal}
@@ -289,7 +293,7 @@ footer p{max-width:none}
 <div class="wrap">
 <a class="brand" href="#top" aria-label="WellCheck, back to top"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fff"/><path d="M16 6c-4.2 5.6-7 9.4-7 12.8a7 7 0 0 0 14 0C23 15.4 20.2 11.6 16 6z" fill="#0b3a57"/><circle cx="20.5" cy="22.5" r="3.2" fill="#e66100"/></svg>WellCheck</a>
 <nav aria-label="Sections"><ul>
-<li><a href="#problem">Problem</a></li><li><a href="#how">How it works</a></li><li><a href="#evidence">Map</a></li><li><a href="#outreach">Health department</a></li><li><a href="#families">Families</a></li><li><a href="#method">Method</a></li><li><a href="#status">Status</a></li><li><a href="#about">About</a></li>
+<li><a href="#problem">Problem</a></li><li><a href="#how">How it works</a></li><li><a href="#evidence">Map</a></li><li><a href="#model-results">Results</a></li><li><a href="#outreach">Health department</a></li><li><a href="#families">Families</a></li><li><a href="#status">Status</a></li>
 </ul></nav>
 </div>
 </header>
@@ -699,6 +703,7 @@ footer p{max-width:none}
 
 <footer>
 <div class="wrap">
+<nav aria-label="More sections"><ul class="foot-nav"><li><a href="#method">Method</a></li><li><a href="#about">About</a></li></ul></nav>
 <p>WellCheck, a student prototype by Rohan Khiani, NCSSM. Built for Samsung Solve for Tomorrow 2026–27. Data as of Nov 30, 2026. Estimates only: for your own water, get a test. <a href="#top">Back to top</a></p>
 </div>
 </footer>
