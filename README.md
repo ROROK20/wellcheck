@@ -64,6 +64,10 @@ Run order, with folder arguments as in each script's header:
 - 282 census blocks have homes on both sides of a service-area line, holding 9,837 likely-well homes (about 40%).
 - 12,995 town homes fall outside EPA's mapped service areas. These are map gaps, not wells; Cramerton has no service area in EPA's file at all.
 
+## First model (Dec 1, 2026): presumed labels
+
+`model/` trains a gradient-boosting classifier on 16 public home features and tests it by holding out whole census block groups. With no well permits yet, labels come from public water-connection records (Gastonia/Two Rivers Utilities water meters and Belmont's service-line inventory): inside those utilities' own service areas, a home with no connection within 300 ft of its lot is a *presumed* well. On 31,435 labeled homes (1,121 presumed wells): model F1 0.78, WellCheck's simple rule 0.80, EPA's block estimate 0.38. The model's edge is inside town service areas, where the rules find no wells. Full method, limits and every number: [`model/METHOD.md`](model/METHOD.md) and `model/results.json`. Reproduce with `bash model/run_all.sh DATA_DIR RAW_DIR`.
+
 ## Ground rules
 
 - **Privacy:** anything public stays at the census-block level, and counts under 5 are hidden. House-level outputs (`homes.parquet`, `gaston_homes.csv`) aren't included here. Don't put them in a public repo or on a public page; they're shared only with the health department.

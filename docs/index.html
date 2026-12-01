@@ -225,6 +225,7 @@ ol.do li{margin-bottom:10px}
 .groups{font-size:15px}
 .slot{border:2px dashed #9aa6b1;border-radius:12px;padding:18px;margin:20px 0;background:var(--bg)}
 .slot h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.slot[data-state="filled"]{border-style:solid;background:#fff}
 .status3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
 .status3 section{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:18px}
 .status3 h3{display:flex;align-items:center;gap:8px}
@@ -294,11 +295,11 @@ footer p{max-width:none}
 </div>
 <p class="lede hero-lede">About one in four North Carolina households relies on a private well for drinking water,<sup><a href="#s1" aria-label="Source 1">1</a></sup> and after a new well's first test, no further test is required.<sup><a href="#s2" aria-label="Source 2">2</a></sup> Nobody has a complete list of which homes those are.<sup><a href="#s3" aria-label="Source 3">3</a></sup> WellCheck is built to find them house by house in Gaston County, rank them by risk for free testing, and follow each household that tests positive until its water is safe.</p>
 <div class="where">
-<h2>Where it stands on Nov 30, 2026</h2>
+<h2>Where it stands on Dec 1, 2026</h2>
 <ul>
 <li><span class="chip built">Built</span><span>A house-level table of <span data-t="homes">117,114</span> Gaston County homes from public data, compared with EPA's estimate, and this block-level site.</span></li>
-<li><span class="chip wip">In progress</span><span>Getting real well locations to train and test the model. Until then there is no accuracy claim.</span></li>
-<li><span class="chip plan">Planned</span><span>Model results, a risk layer, and a pilot with the health department if it agrees to one.</span></li>
+<li><span class="chip wip">In progress</span><span>A first model, trained and tested on <em>presumed</em> well labels from public water-connection records (<a href="#model-results">results</a>). Next: checking it against real well locations.</span></li>
+<li><span class="chip plan">Planned</span><span>A risk layer, and a pilot with the health department if it agrees to one.</span></li>
 </ul>
 <a href="#status">Full status and roadmap</a>
 </div>
@@ -358,7 +359,7 @@ footer p{max-width:none}
 <li>
 <h3>Find</h3>
 <p>Predict, house by house, which homes are on private wells. A machine-learning model will learn from public county data (parcels, year built, lot size, home type, building outlines, distance to the nearest public water service area) and EPA's block-level estimate.</p>
-<p class="st"><span class="chip wip">In progress</span>Data for all <span data-t="homes">117,114</span> homes is built. The model isn't trained yet: it needs real well locations from county well permits or UNC's NCWELL well-test data.</p>
+<p class="st"><span class="chip wip">In progress</span>Data for all <span data-t="homes">117,114</span> homes is built. A first model is trained on presumed well labels from public water-connection records (see Method). Confirming it needs real well locations from county well permits or UNC's NCWELL well-test data.</p>
 </li>
 <li>
 <h3>Rank</h3>
@@ -555,16 +556,25 @@ footer p{max-width:none}
      "outside the service area" rule, with the label source, label count and date. When filling,
      set data-state="filled", replace the paragraph inside .slot-empty, and keep any result where
      WellCheck does worse. Do not put house-level or address-level data here. -->
-<section class="slot" id="model-results" data-state="empty" aria-labelledby="mr-h">
-<h3 id="mr-h">Model results <span class="chip plan">Not available yet</span></h3>
-<div class="slot-empty">
-<p style="margin:0">No results yet. The model hasn't been trained, because real well locations haven't arrived. Once it is tested, this box will show precision and recall on held-out areas next to EPA's block-level estimate and the "outside the service area" rule, including any result where WellCheck does worse.</p>
-</div>
+<section class="slot" id="model-results" data-state="filled" aria-labelledby="mr-h">
+<h3 id="mr-h">Model results <span class="chip wip">First version · presumed labels · Dec 1, 2026</span></h3>
+<p><b>Labels.</b> Real well locations haven't arrived, so this version uses public water-connection records. Inside Gastonia's (Two Rivers Utilities) and Belmont's own water service areas, a home with a water meter or service line on or next to its lot counts as public water, and a home with none within 300 feet counts as a <em>presumed</em> well. These are presumptions, not well tests. 31,435 homes are labeled, 1,121 of them presumed wells. Apartments, townhomes, mobile-home parks and new builds are left out, because many homes can share one meter. The label rules were fixed before training, and the one revision is published.</p>
+<p><b>Test.</b> Whole census block groups are held out (5 folds), so every score is on neighborhoods the model never saw. The model is gradient boosting on 16 public inputs (service-area position, distance to a fire hydrant, lot size, year built, home type and others). None of them comes from the meter or service-line data.</p>
+<div class="scroll"><table class="groups">
+<thead><tr><th scope="col">Method</th><th scope="col" class="n">Precision</th><th scope="col" class="n">Recall</th><th scope="col" class="n">F1</th></tr></thead>
+<tbody>
+<tr><th scope="row">WellCheck model</th><td class="n">0.87</td><td class="n">0.71</td><td class="n"><b>0.78</b></td></tr>
+<tr><th scope="row">WellCheck's simple rule (outside every service area, outside towns)</th><td class="n">0.83</td><td class="n">0.77</td><td class="n"><b>0.80</b></td></tr>
+<tr><th scope="row">"Outside every service area"</th><td class="n">0.15</td><td class="n">0.82</td><td class="n">0.26</td></tr>
+<tr><th scope="row">EPA block-level estimate</th><td class="n">0.37</td><td class="n">0.39</td><td class="n">0.38</td></tr>
+</tbody></table></div>
+<p><b>What it shows.</b> Working house by house finds presumed well homes about twice as well as EPA's block-level estimate (model minus EPA, F1: +0.22 to +0.55, 95% bootstrap interval). The model does <em>not</em> beat WellCheck's simple rule overall (0.78 vs 0.80; the difference is within noise). Its edge is where the rule is blind: inside mapped town service areas it finds 18% of presumed wells with 48% precision, where both rules find none and EPA's map finds 2%. Trained only on Gastonia and tested on Belmont, it scores F1 0.74 (EPA 0.12, the simple rule 0). Trained only on Belmont's 52 presumed wells and tested on Gastonia, it scores 0.54, below the simple rule's 0.82.</p>
+<p><b>Limits.</b> Accuracy is measured only inside these two utility areas. Most homes the model flags are outside them, where nothing can be checked yet. Presumed labels miss wells at homes that also have a connection, and count unmapped connections as wells. Real well permits are the next test. Code, rules and every number: <a href="https://github.com/ROROK20/wellcheck/tree/main/model">model/ on GitHub</a> (METHOD.md, results.json).</p>
 </section>
 
 <h3>Limits</h3>
 <ul>
-<li>Nothing here has been checked against real well records yet, so none of the "likely on a well" counts is a measured accuracy.</li>
+<li>Nothing here has been checked against real well records yet. The model results above use presumed labels from water-connection records, not well tests.</li>
 <li>EPA's service-area maps have gaps. Cramerton has no mapped service area, so its homes show as a map gap, not as wells.</li>
 <li>Like the county's own method, the current rule never counts a home inside town limits as a likely well: town homes outside EPA's mapped service areas are treated as a map gap. Wells inside town limits are a known blind spot that the trained model has to test.</li>
 <li>Being inside a service area doesn't always mean being connected to it, and being outside doesn't prove a home has a well.</li>
@@ -593,13 +603,13 @@ footer p{max-width:none}
 <h3 id="st-p"><span class="chip wip">In progress</span></h3>
 <ul>
 <li>Real well locations for training and testing. Gaston County Environmental Health and UNC's NCWELL team have been contacted about well permits and well-test records; neither has shared data yet.</li>
-<li>The model's training and test code. It can't produce results until real well locations arrive.</li>
+<li>The model: a first version is trained and tested on presumed labels (see Method). It still has to be checked against real well locations.</li>
 </ul>
 </section>
 <section aria-labelledby="st-l">
 <h3 id="st-l"><span class="chip plan">Planned</span></h3>
 <ul>
-<li>Train and test the model, and publish precision and recall against EPA and the simple rule, whatever they show.</li>
+<li>Retrain and retest the model on real well locations, and publish precision and recall against EPA and the simple rule, whatever they show.</li>
 <li>The risk layer: septic density and nearby well-test results.</li>
 <li>Interviews with well owners, renters and environmental health staff, with review approval.</li>
 <li>A pilot, if the health department agrees: free testing for top-ranked homes and for a random sample of well homes, comparing how many positives each finds.</li>
@@ -609,7 +619,7 @@ footer p{max-width:none}
 </section>
 </div>
 <div class="notyet">
-<p><b>Not done yet, in plain terms:</b> there are no real well labels, so there is no accuracy claim. There is no health-department pilot. There are no partners; the county and UNC have been contacted, nothing more.</p>
+<p><b>Not done yet, in plain terms:</b> there are no real well labels yet; the only accuracy numbers use presumed labels and are marked that way. There is no health-department pilot. There are no partners; the county and UNC have been contacted, nothing more.</p>
 </div>
 </div>
 </section>

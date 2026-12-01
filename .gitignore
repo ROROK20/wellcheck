@@ -5,3 +5,4 @@ __pycache__/
 !docs/*.csv
 data/
 .venv/
+.pytest_cache/
