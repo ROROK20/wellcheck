@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: WellCheck outreach demo stage</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+/* The site's tokens and base type, copied from ../index.html so the stage is judged on the real ground. */
+:root{color-scheme:light;
+--bg:#fff;--ink:#14202b;--mute:#4f5b66;--rule:#d9e0e6;--panel:#f3f6f8;--band:#0b3a57;--link:#0a58a8;--focus:#c2410c;
+--split:#e66100;--disagree:#1f68c1;--gap:#c4489a;--wells:#a9b0b7;--public:#e6eaee;--empty:#fbfcfd;
+--r0:#dbe9fb;--r1:#a9c9f3;--r2:#6fa3e8;--r3:#2f73d6;--r4:#13469a;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
+h1,h2{line-height:1.15;letter-spacing:-.015em;margin:0;text-wrap:balance;font-weight:750}
+h1{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+h2{font-size:clamp(24px,3vw,32px)}
+p{margin:0 0 14px;max-width:68ch}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(36px,6vw,72px) 0}
+.alt{background:var(--panel)}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.small{font-size:14px;color:var(--mute)}
+.chip{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:3px 8px;border-radius:999px;white-space:nowrap;line-height:1.4}
+.chip.demo{background:#14202b;color:#fff}
+.demo-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* preview layout only */
+.pv-row{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;margin-top:24px}
+.pv-row figure{margin:0}
+.pv-row figcaption{font-size:14px;font-weight:650;color:var(--mute);margin-bottom:10px}
+.pv-wide{width:720px;max-width:100%}
+.pv-compact{width:358px;max-width:100%}
+.pv-ctx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,720px);gap:clamp(24px,4vw,56px);align-items:center}
+@media (max-width:960px){.pv-ctx{grid-template-columns:minmax(0,1fr)}}
+</style>
+<link rel="stylesheet" href="stage.css">
+</head>
+<body>
+<main>
+<section class="band">
+<div class="wrap">
+<p class="kicker">Preview · not linked from the site</p>
+<h1>Outreach demo stage</h1>
+<p class="small">The two designs side by side. Each plays once when half of it is on screen, then holds the last frame. Reload to replay. With reduced motion on, both show the last frame.</p>
+<div class="pv-row">
+<figure class="pv-wide">
+<figcaption>Desktop design, 720 × 340 (columns 600px and wider)</figcaption>
+<div class="wcs" id="stage-wide" data-wc-stage aria-hidden="true"></div>
+<p class="sr">Animated demo with made-up data: a health department filters WellCheck's private outreach list to likely-well homes inside public-water areas, adds 12 of them to a free testing event, and follows one home from a positive test to a clean retest.</p>
+</figure>
+<figure class="pv-compact">
+<figcaption>Compact design, 358 × 400 (narrower columns)</figcaption>
+<div class="wcs" id="stage-compact" data-wc-stage aria-hidden="true"></div>
+<p class="sr">Animated demo with made-up data: a health department filters WellCheck's private outreach list to likely-well homes inside public-water areas, adds 12 of them to a free testing event, and follows one home from a positive test to a clean retest.</p>
+</figure>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap pv-ctx">
+<div>
+<div class="demo-head"><h2>For the health department: where to test first</h2><span class="chip demo">Demo</span></div>
+<p>In context: the stage beside copy, in a fluid column. It picks its design from the column's width. On this grey band the stage's ground is set to white with <code>--wcs-ground:#fff</code> on the stage.</p>
+</div>
+<div class="wcs" id="stage-fluid" data-wc-stage aria-hidden="true" style="--wcs-ground:#fff"></div>
+<p class="sr">Animated demo with made-up data: a health department filters WellCheck's private outreach list to likely-well homes inside public-water areas, adds 12 of them to a free testing event, and follows one home from a positive test to a clean retest.</p>
+</div>
+</section>
+</main>
+<script src="stage.js" defer></script>
+</body>
+</html>

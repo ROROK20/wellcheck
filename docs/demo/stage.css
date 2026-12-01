@@ -1,0 +1,109 @@
+/* WellCheck outreach-list demo stage: faux UI, made-up data, no third-party anything.
+   Everything is scoped under .wcs; colours fall back to the site's :root tokens.
+   The host .wcs reserves the stage's height before stage.js runs, so mounting never
+   shifts the page: the 720x340 design when the container is 600px or wider, the
+   358x400 compact design below that, each scaled down only in a narrower column. */
+.wcs{--wcs-ground:var(--panel,#f3f6f8);--wk:var(--ink,#14202b);--wm:var(--mute,#4f5b66);--wb:var(--band,#0b3a57);--we:cubic-bezier(.23,1,.32,1);position:relative;container-type:inline-size}
+.wcs::before{content:"";display:block;aspect-ratio:720/340;height:calc(min(100cqw,720px)*340/720)}
+@container (max-width:599.98px){.wcs::before{aspect-ratio:358/400;height:calc(min(100cqw,358px)*400/358)}}
+
+.wcs .wcs-s{position:absolute;top:0;left:50%;width:720px;height:340px;transform:translateX(-50%);transform-origin:50% 0;overflow:hidden;border-radius:14px;background:var(--wcs-ground);font:400 12px/1.3 var(--sans,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif);color:var(--wk);letter-spacing:normal;text-align:left;text-transform:none;white-space:nowrap;-webkit-font-smoothing:antialiased;user-select:none;pointer-events:none}
+.wcs .wcs-s[data-l=c]{width:358px;height:400px}
+.wcs .wcs-s *{box-sizing:border-box}
+.wcs .wcs-s[data-i] *,.wcs .wcs-s [data-i]{transition:none!important}
+.wcs .wcs-s b{font-weight:650}
+.wcs .wcs-s i,.wcs .wcs-s em{font-style:normal}
+
+/* the window: real macOS chrome, white page, the hero shadow tinted to the site's blue */
+.wcs .wcs-w{position:absolute;left:32px;top:32px;width:656px;height:360px;isolation:isolate;overflow:hidden;border-radius:12px;background:#fff;box-shadow:0 0 0 1px rgba(20,32,43,.08),0 30px 60px -12px rgba(11,58,87,.22),0 18px 36px -18px rgba(0,0,0,.22)}
+.wcs [data-l=c] .wcs-w{left:16px;top:16px;width:326px;height:420px}
+.wcs .wcs-t{position:relative;display:flex;align-items:center;gap:6px;height:38px;padding:0 14.5px;border-bottom:1px solid #e6eaee}
+.wcs .wcs-t i{width:9px;height:9px;border-radius:50%;background:#ff5f57;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
+.wcs .wcs-t i+i{background:#febc2e}
+.wcs .wcs-t i+i+i{background:#28c840}
+.wcs .wcs-t span{position:absolute;left:0;right:0;text-align:center;font-size:12.5px;font-weight:600}
+
+/* header: list title, the count that rolls, the demo label in the site's Demo-chip style */
+.wcs .wcs-h{display:flex;align-items:center;gap:10px;height:20px;margin:13px 16px 0}
+.wcs .wcs-h1{font-size:14px;font-weight:750;letter-spacing:-.01em}
+.wcs .wcs-n{color:var(--wm);font-size:12.5px;font-variant-numeric:tabular-nums}
+.wcs .wcs-d{margin-left:auto;padding:3px 8px;border-radius:999px;background:var(--wk);color:#fff;font-size:10px;font-weight:700;line-height:1.3;letter-spacing:.04em;text-transform:uppercase}
+.wcs [data-l=c] .wcs-h{flex-wrap:wrap;row-gap:5px;height:auto;margin:12px 12px 0}
+.wcs [data-l=c] .wcs-h1{flex-basis:100%;font-size:13.5px}
+
+/* toolbar: the filter toggle (the site's pressed-button look) and the primary action */
+.wcs .wcs-tb{display:flex;align-items:center;height:30px;margin:9px 16px 0}
+.wcs .wcs-c{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #c3ccd5;font-size:12px;font-weight:600;transition:background-color .16s,color .16s,box-shadow .16s,transform .18s var(--we)}
+.wcs .wcs-c[data-hover]{box-shadow:inset 0 0 0 1px var(--wk)}
+.wcs .wcs-c[data-on]{background:var(--wk);color:#fff;box-shadow:inset 0 0 0 1px var(--wk)}
+.wcs .wcs-a{display:inline-flex;align-items:center;gap:6px;height:30px;margin-left:auto;padding:0 12px 0 10px;border-radius:8px;background:var(--wb);color:#fff;font-size:12.5px;font-weight:600;transition:background-color .16s,transform .18s var(--we),opacity .22s ease,translate .4s var(--we)}
+.wcs .wcs-a[data-hover]{background:#072a40}
+.wcs .wcs-c[data-p],.wcs .wcs-a[data-p]{transform:scale(.97)}
+.wcs .wcs-a svg{width:14px;height:14px;fill:currentColor;opacity:.9}
+.wcs [data-l=c] .wcs-tb{height:28px;margin:10px 12px 0}
+.wcs [data-l=c] .wcs-a{position:absolute;left:50%;bottom:16px;height:34px;margin:0;padding:0 16px 0 14px;border-radius:999px;translate:-50% 0;box-shadow:0 10px 22px -8px rgba(11,58,87,.5)}
+.wcs [data-l=c] .wcs-a[data-off]{opacity:0;translate:-50% 8px}
+
+/* the list: one grid for the column heads and every row */
+.wcs .wcs-g{display:grid;grid-template-columns:82px minmax(0,1fr) 84px 44px;align-items:center;column-gap:12px;padding:0 16px}
+.wcs .wcs-cl{height:22px;margin-top:6px;border-bottom:1px solid #e3e8ed;color:var(--wm);font-size:11px;font-weight:650}
+.wcs .wcs-cl span:last-child,.wcs .wcs-pr{justify-self:end}
+.wcs .wcs-cl span:nth-child(3){width:84px;text-align:center}
+.wcs .wcs-l{--p:38px;position:relative}
+.wcs [data-l=c] .wcs-l{--p:56px;margin-top:10px;border-top:1px solid #e3e8ed}
+.wcs .wcs-row{position:absolute;top:0;left:0;right:0;height:var(--p);border-bottom:1px solid #edf0f3;background:#fff;opacity:0;transform:translateY(calc(var(--y,0)*var(--p)));translate:0 8px;transition:transform .52s var(--we),translate .45s var(--we),opacity .18s ease}
+.wcs .wcs-row[data-on]{opacity:1;translate:none}
+.wcs .wcs-ri{height:100%;transition:opacity .45s ease}
+.wcs .wcs-l[data-f] .wcs-row:not([data-lead]) .wcs-ri{opacity:.42}
+.wcs .wcs-id,.wcs .wcs-pr{font-size:12.5px}
+.wcs .wcs-pr{font-weight:750;font-variant-numeric:tabular-nums}
+.wcs .wcs-tg{display:flex;gap:5px;min-width:0;overflow:hidden}
+.wcs .wcs-tg i{display:inline-flex;flex:none;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:#eef1f4;color:#36424d;font-size:11px;font-weight:500}
+.wcs .wcs-tg .wcs-e{background:#dde9f8;color:var(--wb);opacity:0;translate:-4px 0;transition:opacity .25s ease,translate .4s var(--we)}
+.wcs .wcs-tg .wcs-e[data-on]{opacity:1;translate:none}
+.wcs .wcs-st{display:grid;place-items:center;width:84px;height:20px;overflow:hidden;border-radius:999px;background:#e6eaef;color:#36424d;font-size:11px;font-weight:600;opacity:0;scale:.92;transition:opacity .25s ease,scale .35s var(--we),background-color .22s ease,color .22s ease}
+.wcs .wcs-st[data-on]{opacity:1;scale:1}
+.wcs .wcs-st[data-t=n]{background-color:rgba(230,234,239,0);color:#9aa6b1}
+.wcs .wcs-st[data-t=o]{background:#fcdcc2;color:#7a3000}
+.wcs .wcs-st[data-t=b]{background:#dbe9fb;color:#13469a}
+.wcs .wcs-st[data-t=g]{background:#cfeadf;color:#0b5546}
+.wcs .wcs-bx{display:block;height:7px;border-radius:4px;background:#e7ebef}
+.wcs .wcs-tg .wcs-bc{padding:0;background:#f1f4f6}
+.wcs [data-l=c] .wcs-g{grid-template-columns:minmax(0,1fr) 80px 26px;grid-template-areas:"a s p" "t t t";align-content:start;row-gap:3px;column-gap:10px;padding:8px 12px}
+.wcs [data-l=c] .wcs-id{grid-area:a}
+.wcs [data-l=c] .wcs-tg{grid-area:t}
+.wcs [data-l=c] .wcs-st{grid-area:s;width:80px;height:18px}
+.wcs [data-l=c] .wcs-pr{grid-area:p}
+.wcs [data-l=c] .wcs-tg i{height:19px}
+
+/* a word that changes rolls in its own masked slot, never swaps */
+.wcs .wcs-rl{display:inline-grid;overflow:hidden;vertical-align:top}
+.wcs .wcs-rl em,.wcs .wcs-st em{grid-area:1/1;transition:transform .4s var(--we),opacity .26s ease}
+.wcs .wcs-s em[data-s=d]{transform:translateY(.8em);opacity:0}
+.wcs .wcs-s em[data-s=u]{transform:translateY(-.8em);opacity:0}
+
+/* anchored toast, then the follow-up card that comes forward with the payoff */
+.wcs .wcs-to{position:absolute;bottom:16px;left:360px;display:flex;align-items:center;gap:8px;padding:9px 14px 9px 12px;border-radius:10px;background:var(--wk);color:#fff;font-size:12px;font-weight:500;opacity:0;translate:-50% 10px;box-shadow:0 14px 32px -8px rgba(11,58,87,.32),0 4px 10px -4px rgba(0,0,0,.16);transition:opacity .2s ease,translate .6s var(--we)}
+.wcs .wcs-to[data-on]{opacity:1;translate:-50% 0}
+.wcs .wcs-to svg{flex:none;width:15px;height:15px;fill:#5fd3a8}
+.wcs [data-l=c] .wcs-to{left:28px;right:28px;align-items:flex-start;white-space:normal;line-height:1.35;translate:0 10px}
+.wcs [data-l=c] .wcs-to[data-on]{translate:none}
+.wcs [data-l=c] .wcs-to svg{margin-top:1px}
+.wcs [data-l=c] .wcs-to span{text-wrap:balance}
+.wcs .wcs-k{--v:.5;position:absolute;top:208px;right:48px;bottom:16px;width:256px;display:flex;flex-direction:column;justify-content:center;padding:12px 18px 14px;border-radius:12px;background:#fff;opacity:0;translate:0 12px;box-shadow:0 0 0 1px rgba(20,32,43,.07),0 16px 36px -8px rgba(11,58,87,.3),0 4px 10px -4px rgba(0,0,0,.1);transition:opacity .16s ease,translate .7s var(--we)}
+.wcs .wcs-k[data-on]{opacity:1;translate:none}
+.wcs [data-l=c] .wcs-k{left:28px;right:28px;width:auto}
+.wcs .wcs-ke{color:var(--wm);font-size:11px}
+.wcs .wcs-kl{margin-top:2px;font-size:12.5px;font-weight:650}
+.wcs .wcs-kv{display:flex;align-items:baseline;gap:8px;margin-top:5px}
+.wcs .wcs-kb{font-size:24px;font-weight:800;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.wcs .wcs-ks{color:var(--wm);font-size:12px}
+.wcs .wcs-mt{height:10px;margin-top:9px;overflow:hidden;border-radius:5px;background:#e3e8ed}
+.wcs .wcs-mt i{display:block;height:100%;border-radius:5px;background:#0e8a6f;transform:translateX(calc((var(--v) - 1)*100%));transition:transform 1s var(--we)}
+
+/* the macOS pointer, hotspot at 0,0 so a press scales around the click */
+.wcs .wcs-cu{position:absolute;top:0;left:0;z-index:3;will-change:transform;transition:opacity .3s ease}
+.wcs .wcs-cu[data-off]{opacity:0}
+.wcs .wcs-cp{transform-origin:0 0;transition:transform .26s var(--we)}
+.wcs .wcs-cu[data-p] .wcs-cp{transform:scale(.9);transition-duration:.08s}
+.wcs .wcs-cp svg{display:block;margin:-5.25px 0 0 -7.5px}
