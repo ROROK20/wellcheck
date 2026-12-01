@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WellCheck: finding homes on untested private wells in Gaston County, NC</title>
-<meta name="description" content="A student project that uses public property data, and a machine-learning model now being built, to find homes on untested private wells in Gaston County, North Carolina, rank them by risk, and follow households to safe water. Prototype; data as of Nov 30, 2026.">
+<meta name="description" content="A student project that uses public property data and a machine-learning model to find homes on untested private wells in Gaston County, North Carolina, rank them by risk, and follow households to safe water. Prototype; data as of Nov 30, 2026.">
 <meta name="author" content="Rohan Khiani">
 <meta name="theme-color" content="#0b3a57">
 <meta name="color-scheme" content="light">
@@ -379,7 +379,7 @@ footer p{max-width:none}
 <ol class="steps3">
 <li>
 <h3>Find</h3>
-<p>Predict, house by house, which homes are on private wells. A machine-learning model will learn from public county data (parcels, year built, lot size, home type, building outlines, distance to the nearest public water service area) and EPA's block-level estimate.</p>
+<p>Predict, house by house, which homes are on private wells. A machine-learning model learns from public county data (parcels, year built, lot size, home type, building outlines, distance to the nearest public water service area) and EPA's block-level estimate.</p>
 <p class="st"><span class="chip wip">In progress</span>Data for all <span data-t="homes">117,114</span> homes is built. A first model is trained on presumed well labels from public water-connection records (see Method). Confirming it needs real well locations from county well permits or UNC's NCWELL well-test data.</p>
 </li>
 <li>
@@ -581,7 +581,7 @@ footer p{max-width:none}
 <section class="band" id="method" aria-labelledby="method-h">
 <div class="wrap">
 <p class="kicker">Method, validation plan and limits</p>
-<h2 id="method-h">How the numbers are made, and how the model will be judged</h2>
+<h2 id="method-h">How the numbers are made</h2>
 <div class="grid2">
 <div>
 <h3>Data (all public)</h3>
@@ -618,7 +618,6 @@ footer p{max-width:none}
 
 <section class="band alt" id="status" aria-labelledby="status-h">
 <div class="wrap">
-<p class="kicker">Status and roadmap · As of Nov 30, 2026</p>
 <h2 id="status-h">What's built, what's in progress, what's planned</h2>
 <div class="status3">
 <section aria-labelledby="st-b">
@@ -635,13 +634,13 @@ footer p{max-width:none}
 <h3 id="st-p"><span class="chip wip">In progress</span></h3>
 <ul>
 <li>Real well locations for training and testing. Gaston County Environmental Health and UNC's NCWELL team have been contacted about well permits and well-test records; neither has shared data yet.</li>
-<li>The model: a first version is trained and tested on presumed labels (see Method). It still has to be checked against real well locations.</li>
+<li>The model: a first version is trained and tested on presumed labels in Gaston and on real permitted wells in Mecklenburg (see <a href="#model-results">Model results</a>). It still has to be checked against Gaston's real well locations.</li>
 </ul>
 </section>
 <section aria-labelledby="st-l">
 <h3 id="st-l"><span class="chip plan">Planned</span></h3>
 <ul>
-<li>Retrain and retest the model on real well locations, and publish precision and recall against EPA and the simple rule, whatever they show.</li>
+<li>Retrain and retest the model on Gaston's real well locations, and publish precision and recall against EPA and the simple rule, whatever they show.</li>
 <li>The risk layer: septic density and nearby well-test results.</li>
 <li>Interviews with well owners, renters and environmental health staff, with review approval.</li>
 <li>A pilot, if the health department agrees: free testing for top-ranked homes and for a random sample of well homes, comparing how many positives each finds.</li>
