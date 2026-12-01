@@ -76,10 +76,16 @@ sup a:hover{text-decoration:underline}
 
 /* hero */
 .hero{padding:clamp(32px,5vw,64px) 0 clamp(32px,5vw,56px);border-bottom:1px solid var(--rule)}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"intro stat" "lede stat" "where stat";grid-template-rows:auto auto 1fr;gap:0 clamp(24px,4vw,56px);align-items:start}
-.intro{grid-area:intro}.hero-lede{grid-area:lede}.where{grid-area:where}.stat{grid-area:stat}
+/* one order at every width: intro, lede, demo, where (DOM order matches what is seen) */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:"intro intro" "lede demo" "where demo";grid-template-rows:auto auto 1fr;gap:0 clamp(24px,4vw,56px);align-items:start}
+.intro{grid-area:intro}.hero-lede{grid-area:lede}.where{grid-area:where}.stat{grid-area:demo}
 .hero h1{margin-bottom:18px}
-.stat{background:var(--panel);border-radius:14px;padding:clamp(18px,2.4vw,28px);border-top:6px solid var(--split)}
+.hero-lede .lede{margin-bottom:6px}
+.jump{display:flex;flex-wrap:wrap;gap:0 24px;list-style:none;padding:0;margin:0}
+.jump li{margin:0}
+.jump a,a.go{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:650}
+.jump a::after,a.go::after{content:"↓";content:"↓"/"";font-weight:400}
+.stat{background:var(--panel);border-radius:14px;padding:clamp(18px,2.4vw,28px)}
 .stat-n{display:block;font-size:clamp(52px,7vw,80px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-bottom:10px}
 .stat p{font-size:17px;max-width:none}
 .stat figure{margin:14px 0 0}
@@ -239,8 +245,8 @@ footer{border-top:1px solid var(--rule);padding:28px 0 40px;font-size:14px;color
 footer p{max-width:none}
 
 @media (max-width:960px){
-  .hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "stat" "lede" "where";grid-template-rows:none;gap:0}
-  .stat{margin:4px 0 24px}
+  .hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "lede" "demo" "where";grid-template-rows:none;gap:0}
+  .stat{margin:10px 0 0}
   .why{grid-template-columns:minmax(0,1fr)}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .steps3,.status3,.grid3{grid-template-columns:minmax(0,1fr)}
@@ -290,18 +296,16 @@ footer p{max-width:none}
 <section class="hero" id="top" aria-labelledby="h1">
 <div class="wrap hero-grid">
 <div class="intro">
-<p class="kicker">Gaston County, North Carolina · Student prototype · Dec 1, 2026</p>
+<p class="kicker">Gaston County, NC · Student prototype · Dec 1, 2026</p>
 <h1 id="h1">WellCheck uses AI and public property data to find homes on untested private wells and get them safe water.</h1>
 </div>
-<p class="lede hero-lede">About one in four North Carolina households relies on a private well for drinking water,<sup><a href="#s1" aria-label="Source 1">1</a></sup> and after a new well's first test, no further test is required.<sup><a href="#s2" aria-label="Source 2">2</a></sup> Nobody has a complete list of which homes those are.<sup><a href="#s3" aria-label="Source 3">3</a></sup> WellCheck is built to find them house by house in Gaston County, rank them by risk for free testing, and follow each household that tests positive until its water is safe.</p>
-<div class="where">
-<h2>Where it stands on Dec 1, 2026</h2>
-<ul>
-<li><span class="chip built">Built</span><span>A house-level table of <span data-t="homes">117,114</span> Gaston County homes from public data, compared with EPA's estimate, and this block-level site.</span></li>
-<li><span class="chip wip">In progress</span><span>A first model, tested on presumed labels in Gaston and on 4,889 real permitted wells in neighboring Mecklenburg (<a href="#model-results">results</a>). Next: Gaston's own well records.</span></li>
-<li><span class="chip plan">Planned</span><span>A risk layer, and a pilot with the health department if it agrees to one.</span></li>
+<div class="hero-lede">
+<p class="lede">About one in four North Carolina households relies on a private well for drinking water,<sup><a href="#s1" aria-label="Source 1">1</a></sup> and after a new well's first test, no further test is required.<sup><a href="#s2" aria-label="Source 2">2</a></sup> Nobody has a complete list of which homes those are.<sup><a href="#s3" aria-label="Source 3">3</a></sup></p>
+<ul class="jump">
+<li><a href="#outreach">Where to test first</a></li>
+<li><a href="#model-results">Model results</a></li>
+<li><a href="#families">For families</a></li>
 </ul>
-<a href="#status">Full status and roadmap</a>
 </div>
 <aside class="stat" aria-labelledby="stat-h">
 <h2 class="kicker" id="stat-h">The key finding so far</h2>
@@ -321,6 +325,15 @@ footer p{max-width:none}
 <figcaption>Illustration, not real homes. Count: WellCheck analysis of public county, Census and EPA data.<sup><a href="#s8" aria-label="Source 8">8</a>–<a href="#s12" aria-label="Source 12">12</a></sup></figcaption>
 </figure>
 </aside>
+<div class="where">
+<h2>Where it stands on Dec 1, 2026</h2>
+<ul>
+<li><span class="chip built">Built</span><span>A house-level table of <span data-t="homes">117,114</span> Gaston County homes from public data, compared with EPA's estimate.</span></li>
+<li><span class="chip wip">In progress</span><span>A first model, tested on presumed labels in Gaston and on 4,889 real permitted wells in neighboring Mecklenburg (<a href="#model-results">results</a>). Next: Gaston's own well records.</span></li>
+<li><span class="chip plan">Planned</span><span>A risk layer, and a pilot with the health department if it agrees to one.</span></li>
+</ul>
+<a class="go" href="#status">Full status and roadmap</a>
+</div>
 </div>
 </section>
 
