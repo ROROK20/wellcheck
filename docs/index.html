@@ -47,7 +47,7 @@ a:hover{text-decoration-thickness:2px}
 h1,h2,h3{line-height:1.15;letter-spacing:-.015em;margin:0;text-wrap:balance;font-weight:750}
 h1{font-size:clamp(26px,4vw,44px);line-height:1.1;letter-spacing:-.025em}
 h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
-h3{font-size:18px;margin-bottom:8px;letter-spacing:-.005em}
+h3{font-size:20px;margin-bottom:8px;letter-spacing:-.005em}
 p{margin:0 0 14px;max-width:68ch}
 ul,ol{margin:0 0 14px;padding-left:22px}
 li{margin-bottom:6px}
@@ -185,7 +185,7 @@ select{min-height:44px;padding:0 10px;border-radius:8px;border:1px solid #9aa6b1
 .three tr:nth-child(2) .bar i{background:var(--band)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .finds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:28px 0 12px}
-.finds li{border-left:3px solid var(--rule);padding-left:12px;margin:0;font-size:15.5px}
+.finds li{border-top:1px solid var(--rule);padding:12px 0 0;margin:0;font-size:15.5px}
 .finds b{font-variant-numeric:tabular-nums}
 
 /* outreach demo */
@@ -226,7 +226,7 @@ ol.do li{margin-bottom:10px}
 .verdict{margin-top:10px;padding:12px 14px;border-radius:8px;background:var(--panel);font-weight:650}
 .q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
 .q select{font-weight:400;font-size:16px}
-.prog{border-left:4px solid var(--disagree);padding:8px 0 8px 12px;margin-bottom:10px}
+.prog{border-top:1px solid var(--rule);padding:10px 0}
 .prog b{display:block}
 .prog span{font-size:14.5px}
 
@@ -241,7 +241,7 @@ ol.do li{margin-bottom:10px}
 .status3 section{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:18px}
 .status3 h3{display:flex;align-items:center;gap:8px}
 .status3 ul{padding-left:18px;margin:0;font-size:15.5px}
-.notyet{margin-top:18px;border-left:4px solid var(--split);background:var(--bg);padding:14px 16px;border-radius:0 10px 10px 0}
+.notyet{margin-top:18px;border:1px solid var(--split);background:#fbe9d6;padding:14px 16px;border-radius:10px}
 .notyet p{margin:0}
 .src{font-size:14.5px;padding-left:28px}
 .src li{margin-bottom:8px;scroll-margin-top:20px}
@@ -349,7 +349,6 @@ footer p{max-width:none}
 
 <section class="band alt" id="problem" aria-labelledby="problem-h">
 <div class="wrap">
-<p class="kicker">The problem</p>
 <h2 id="problem-h">Health departments can't reach well owners they can't find</h2>
 <p class="lede">A 2017 statewide summit on private wells in North Carolina listed four barriers to safe water. The first: there is no database of private well locations, and neither the counties nor the state has a complete list of well owners' addresses.<sup><a href="#s3" aria-label="Source 3">3</a></sup></p>
 <ul class="stats">
@@ -382,7 +381,6 @@ footer p{max-width:none}
 
 <section class="band" id="how" aria-labelledby="how-h">
 <div class="wrap">
-<p class="kicker">What WellCheck does</p>
 <h2 id="how-h">Find the wells, rank the risk, follow through to safe water</h2>
 <ol class="steps3">
 <li>
@@ -540,7 +538,6 @@ footer p{max-width:none}
 
 <section class="band" id="families" aria-labelledby="families-h">
 <div class="wrap">
-<p class="kicker">Household guide</p>
 <h2 id="families-h">For families: am I on a well, and what do I do?</h2>
 <p>Many people don't know their water comes from a well, especially renters and new owners. These three steps are the household side of WellCheck.</p>
 <div class="grid3">
@@ -581,7 +578,6 @@ footer p{max-width:none}
 
 <section class="band" id="method" aria-labelledby="method-h">
 <div class="wrap">
-<p class="kicker">Method, validation plan and limits</p>
 <h2 id="method-h">How the numbers are made</h2>
 <div class="grid2">
 <div>
