@@ -107,11 +107,20 @@ sup a:hover{text-decoration:underline}
 .chip.demo{background:#14202b;color:#fff}
 
 /* problem */
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0 8px;padding:0;list-style:none}
-.stats li{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:18px 18px 14px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 28px;margin:24px 0 8px;padding:0;list-style:none}
+.stats li{border-top:1px solid var(--rule);padding:14px 0 0;margin:0}
 .stats b{display:block;font-size:clamp(30px,3.4vw,40px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin-bottom:8px;font-variant-numeric:tabular-nums}
 .stats p{margin:0;font-size:15.5px}
 .why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:28px;align-items:start}
+
+/* disclosure: a 44 px summary with a chevron that turns when open */
+details.more>summary{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:650;color:var(--link);list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+details.more[open]>summary::before{transform:translateY(2px) rotate(-135deg)}
+details.more>summary:hover{text-decoration:underline;text-underline-offset:2px}
+@media (prefers-reduced-motion:no-preference){details.more>summary::before{transition:transform .2s ease}}
+details.more .stats{margin-top:12px}
 
 /* steps */
 .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:24px 0 0;counter-reset:step}
@@ -120,14 +129,8 @@ sup a:hover{text-decoration:underline}
 .steps3 .st{margin-top:12px;font-size:14px;color:var(--mute)}
 .steps3 .st .chip{margin-right:6px}
 
-/* figures */
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin:20px 0 26px;border-top:1px solid var(--rule);padding:0;list-style:none}
-.figs li{display:grid;align-content:start;gap:4px;padding:14px 0;margin:0}
-.figs b{font-size:clamp(26px,2.8vw,34px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.figs span{color:var(--mute);font-size:15px;line-height:1.45}
-
 /* map */
-.mapgrid{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"ctrl map" "detail map" "legend map";grid-template-rows:auto auto 1fr;gap:16px clamp(20px,3vw,36px);align-items:start}
+.mapgrid{margin-top:24px;display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"ctrl map" "detail map" "legend map";grid-template-rows:auto auto 1fr;gap:16px clamp(20px,3vw,36px);align-items:start}
 .ctrl{grid-area:ctrl}.mapcol{grid-area:map;position:sticky;top:12px}.detail{grid-area:detail}.legend{grid-area:legend}
 .seg button{flex:1 1 auto}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
@@ -255,7 +258,7 @@ footer p{max-width:none}
   .why{grid-template-columns:minmax(0,1fr)}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .steps3,.status3,.grid3{grid-template-columns:minmax(0,1fr)}
-  .figs,.finds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .finds{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mapgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"ctrl" "map" "detail" "note" "legend";grid-template-rows:none}
   .mapcol{display:contents}
   .mapbox{grid-area:map}
@@ -274,7 +277,7 @@ footer p{max-width:none}
   .hide-s{display:none}.show-s{display:block}
 }
 @media (max-width:520px){
-  .stats,.figs,.finds,.legend ul{grid-template-columns:minmax(0,1fr)}
+  .stats,.finds,.legend ul{grid-template-columns:minmax(0,1fr)}
   .where li{grid-template-columns:minmax(0,1fr);gap:2px}
   .where li .chip{justify-self:start}
   .q{grid-template-columns:minmax(0,1fr)}
@@ -353,10 +356,15 @@ footer p{max-width:none}
 <li><b>1 in 4</b><p>North Carolina households rely on a private well, more than in any other state.<sup><a href="#s1" aria-label="Source 1">1</a></sup> The state health department puts the number of North Carolinians who rely on groundwater for drinking water at about 2.4 million.<sup><a href="#s2" aria-label="Source 2">2</a></sup></p></li>
 <li><b>Once</b><p>A new well must be tested within 30 days of completion. After that, no further test is required; testing is up to the owner.<sup><a href="#s2" aria-label="Source 2">2</a></sup></p></li>
 <li><b>Over 40%</b><p>of about 600 wells tested in western North Carolina after Hurricane Helene showed E. coli or coliform bacteria.<sup><a href="#s4" aria-label="Source 4">4</a></sup></p></li>
-<li><b>25%</b><p>of North Carolina's private well users live near public waterlines.<sup><a href="#s5" aria-label="Source 5">5</a></sup> Near a service-area edge, one census block can hold both homes on wells and homes on public water.</p></li>
-<li><b>36%</b><p>of 171 well households in underbounded neighborhoods of Wake County, places left outside town limits and town water, had microbial contaminants in their water.<sup><a href="#s6" aria-label="Source 6">6</a></sup></p></li>
 <li><b>10×</b><p>White, higher-income well users had 10 times greater odds of having tested their wells than low-income, Black, Indigenous and other households of color.<sup><a href="#s1" aria-label="Source 1">1</a>,<a href="#s7" aria-label="Source 7">7</a></sup></p></li>
 </ul>
+<details class="more">
+<summary>More evidence</summary>
+<ul class="stats">
+<li><b>25%</b><p>of North Carolina's private well users live near public waterlines.<sup><a href="#s5" aria-label="Source 5">5</a></sup> Near a service-area edge, one census block can hold both homes on wells and homes on public water.</p></li>
+<li><b>36%</b><p>of 171 well households in underbounded neighborhoods of Wake County, places left outside town limits and town water, had microbial contaminants in their water.<sup><a href="#s6" aria-label="Source 6">6</a></sup></p></li>
+</ul>
+</details>
 <div class="why">
 <div>
 <h3>Why a block-level map isn't enough</h3>
@@ -401,13 +409,6 @@ footer p{max-width:none}
 <p class="kicker">Evidence so far · Data as of Nov 30, 2026</p>
 <h2 id="evidence-h">What public data already shows in Gaston County</h2>
 <p>Before any model, WellCheck applied a simple rule to every home: a home is "likely on a well" if it sits outside every public water service area in unincorporated Gaston County. Then it compared the result with EPA's estimate, block by block. These are estimates from public data and haven't yet been checked against real well records.</p>
-<ul class="figs" id="figs">
-<li><b data-t="homes">117,114</b><span>homes (residential address points) mapped from public county data</span></li>
-<li><b data-t="lw">24,781</b><span>likely on a well (<span data-pct1="lw/homes">21.2%</span>): outside every public water service area, in unincorporated Gaston</span></li>
-<li><b data-t="epa_wells">20,518</b><span>EPA's estimate of well households (<span data-pct1="epa_wells/epa_hu">20.9%</span> of <span data-t="epa_hu">98,136</span> housing units). The county totals agree.<sup><a href="#s8" aria-label="Source 8">8</a></sup></span></li>
-<li><b data-t="lw_in_split">9,837</b><span>likely-well homes (<span data-pct0="lw_in_split/lw">40%</span>) in <span data-t="split_blocks">282</span> blocks split by a service-area edge, where block maps must be wrong for some homes</span></li>
-</ul>
-
 <div class="mapgrid">
 <div class="ctrl">
 <div class="seg" role="group" aria-label="Map colors">
@@ -740,8 +741,6 @@ const fillTotals = t => {
   const put = (el, v) => { if (el.textContent !== v) el.textContent = v; }; /* untouched text keeps its first paint */
   for (const el of $$("[data-t]")) if (T[el.dataset.t] != null) put(el, fmt(T[el.dataset.t]));
   const ratio = s => { const [a, b] = s.split("/"); return T[a] / T[b]; };
-  for (const el of $$("[data-pct1]")) put(el, (100 * ratio(el.dataset.pct1)).toFixed(1) + "%");
-  for (const el of $$("[data-pct0]")) put(el, Math.round(100 * ratio(el.dataset.pct0)) + "%");
   for (const el of $$("[data-pct]")) put(el, Math.round(10 * ratio(el.dataset.pct)) + " in 10");
 };
 
