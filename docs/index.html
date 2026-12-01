@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WellCheck Gaston prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: a county health tool, newspaper-graphics calm, plain and exact
+   IDEA the health department's field survey map with its case file beside it
+   PICTURE the county's census blocks, coloured by where block-level maps fall short, hover for each block
+   COLOUR white ground, ink, deep groundwater blue band; orange for split blocks, blue for disagreement, aqua for map gaps
+   TYPE Public Sans 800 titles + Public Sans text
+   LAYOUT laptop: figures and controls left, map right; phone: title, map, figures, controls stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1418);--ink:light-dark(#11181f,#e8edf1);--mute:light-dark(#55616c,#a3afb9);--rule:light-dark(#dde3e8,#2a343c);--panel:light-dark(#f4f7f9,#161e24);--band:light-dark(#0b3a57,#0a2536);--blue:#257de0;--orange:#f47230;--aqua:#00b894;--wells:light-dark(#b5b5b5,#6b737a);--public:light-dark(#e9ecef,#232b31);--focus:#f47230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:10px}
+h3{font-size:18px;font-weight:800;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff;padding:14px max(5vw,16px)}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.01em}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.14);outline:none}
+.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);grid-template-areas:"head map" "ctrl map";grid-template-rows:auto 1fr;gap:0 clamp(20px,3vw,40px);align-items:start}
+.head{grid-area:head}.ctrl{grid-area:ctrl}.mapcol{grid-area:map}
+.lede{color:var(--mute);margin-top:12px}
+.figs.wrap{}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin-top:24px;border-top:1px solid var(--rule)}
+.fig-row{display:grid;gap:4px;padding:14px 0}
+.fig-row b{font-size:clamp(24px,2.6vw,30px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig-row span{color:var(--mute);font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+button,.btn{font:600 15px/1 "Public Sans",system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.legend{display:grid;gap:8px;font-size:14px}
+.legend div{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:start}
+.sw{width:18px;height:18px;border-radius:4px;margin-top:2px}
+.ramp{height:12px;border-radius:6px;background:linear-gradient(90deg,#dbe9fb,#a9c9f3,#6fa3e8,#2f73d6,#13469a)}
+.ramp-l{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.mapbox{position:relative;background:var(--panel);border-radius:12px;padding:10px}
+#map{display:block;width:100%;height:auto;touch-action:manipulation}
+#map path.b{stroke:var(--panel);stroke-width:.35;cursor:pointer}
+#map path.b:hover,#map path.b.hl{stroke:var(--ink);stroke-width:1.4}
+#map .cws{fill:none;stroke:var(--ink);stroke-width:.6;stroke-opacity:.75;pointer-events:none}
+#map .cty{fill:var(--public);stroke:var(--mute);stroke-width:1;pointer-events:none}
+#map text{font:600 11px "Public Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px;pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.14);width:min(270px,80%);display:none;z-index:2}
+.tip b{display:block;font-size:15px}
+.tip dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:6px 0 0}
+.tip dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.small{font-size:13px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{background:var(--panel);border-radius:12px;padding:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel)}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.p-pub{background:color-mix(in srgb,var(--blue) 18%,transparent)}
+.p-pri{background:color-mix(in srgb,var(--wells) 40%,transparent)}
+.case{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--rule);align-items:center}
+.steps{display:flex;gap:4px;margin-top:6px}
+.steps i{flex:1;height:8px;border-radius:4px;background:var(--rule)}
+.steps i.on{background:var(--blue)}
+.steps i.bad{background:var(--orange)}
+.steps i.ok{background:var(--aqua)}
+.meter{height:14px;border-radius:7px;background:var(--rule);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:var(--aqua)}
+.big{font-size:clamp(34px,4vw,48px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.check label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:8px 0;cursor:pointer;align-items:start}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue)}
+.verdict{margin-top:10px;padding:12px 14px;border-radius:8px;background:var(--bg);font-weight:600}
+ol.do{padding-left:22px;margin:0}
+ol.do li{margin-bottom:10px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
+select{font:16px "Public Sans",system-ui,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.prog{border-left:4px solid var(--blue);padding:8px 0 8px 12px;margin-bottom:10px;background:var(--bg);border-radius:0 8px 8px 0}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s}
+.pipe div{border-top:4px solid var(--blue);padding-top:10px}
+.pipe div:nth-child(4){border-color:var(--aqua)}
+footer{border-top:1px solid var(--rule)}
+@media(max-width:900px){.first{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "map" "ctrl";gap:16px}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}nav{flex-wrap:nowrap;overflow-x:auto;width:100%}nav a{flex:none}}
+@media(max-width:420px){.figs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="brand">WellCheck</span>
+<nav aria-label="Sections"><a href="#map-sec">Map</a><a href="#outreach">Health department</a><a href="#families">Families</a><a href="#method">How it works</a></nav></div></header>
+
+<section class="band" id="map-sec"><div class="wrap first">
+<div class="head">
+<h1>Four in ten of Gaston's likely well homes sit in blocks a water line splits</h1>
+<p class="lede">Block-level maps give every home in a census block the same label. WellCheck places each of Gaston County's homes inside or outside public water service areas, so outreach can reach the right houses.</p>
+</div>
+<div class="ctrl">
+<div class="seg" style="margin-top:18px" role="group" aria-label="Map view">
+<button id="v-cat" aria-pressed="true">Where maps fall short</button>
+<button id="v-pri" aria-pressed="false">Outreach priority</button>
+</div>
+<div class="legend" id="legend"></div>
+<p class="small" style="margin-top:14px">Prototype, Nov 30, 2026. These are estimates from public data and haven't yet been checked against real well records. Counts are per census block, and counts under 5 are hidden.</p>
+</div>
+<div class="mapcol"><div class="mapbox" id="mapbox"><svg id="map" role="img" aria-label="Map of Gaston County census blocks"></svg><div class="tip" id="tip" role="status"></div></div>
+<p class="small" style="margin:8px 2px 0">Hover over or tap a block. Outlined areas are public water service areas (EPA, version 3).</p></div>
+</div>
+<div class="wrap figs" id="figs" aria-live="polite"><div class="fig-row"><b>…</b><span>Loading map data</span></div></div></section>
+
+<section class="band" id="outreach" style="background:var(--panel)"><div class="wrap">
+<h2>For the health department: where to knock first</h2>
+<p>Neighborhoods are ranked by likely well homes and their risk factors. Click a row to find it on the map. House-level lists stay private with the health department; this public page shows census blocks only.</p>
+<div class="card" style="background:var(--bg)">
+<h3>Top outreach areas</h3>
+<div class="scroll"><table id="pri"><thead><tr><th>Neighborhood</th><th class="n">Likely-well homes</th><th class="n hide-s">Built before 1980</th><th class="n hide-s">Manufactured</th><th class="n hide-s">In flood zone</th><th>EPA map says</th><th class="n">Priority</th></tr></thead><tbody></tbody></table></div>
+<p class="small" style="margin-top:10px">Priority = each likely-well home counts 1, plus 1 for each risk factor it carries (built before 1980, manufactured home, FEMA 100-year flood zone). The total is multiplied by 1.5 where EPA's map labels the block public water, because agencies there assume city water. These weights are a starting point, to be tuned with real test results.</p>
+</div>
+<div class="grid2" style="margin-top:20px">
+<div class="card" style="background:var(--bg)">
+<h3>Follow-up tracker</h3>
+<p class="small">Demo households, not real homes. Each household is tracked until a clean retest. Click "Next step" to move a case along.</p>
+<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="big" id="rate">0%</span><span>of positive homes reached safe water within 30 days</span></div>
+<div class="meter"><i id="rate-bar" style="width:0%"></i></div>
+<div id="cases"></div>
+<button id="reset" style="margin-top:12px">Reset demo</button>
+</div>
+<div class="card" style="background:var(--bg)">
+<h3>What the health department gets</h3>
+<ol class="do">
+<li><b>A private house-level list</b> of likely-well homes, ranked, for mailers, door-knocking and free testing events. It never appears on this public page.</li>
+<li><b>Neighborhood targets</b> like the table above, to plan testing events where they'll find the most untested wells.</li>
+<li><b>A follow-up tracker</b> that keeps every positive household moving to a clean retest, and reports the 30-day safe-water rate.</li>
+<li><b>A method any county can rerun</b> with its own public parcel data and well permits.</li>
+</ol>
+<p class="small" style="margin-top:12px">The house-level list and tracker would be shared only with the health department once it agrees to a pilot. The tracker here uses demo households.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="families"><div class="wrap">
+<h2>For families: am I on a well, and what do I do?</h2>
+<p>Many people don't know their water comes from a well, especially renters and new owners. These three steps are the household side of WellCheck.</p>
+<div class="grid3">
+<div class="card check">
+<h3>1. Am I on a well?</h3>
+<p class="small">Check what's true for your home.</p>
+<label><input type="checkbox" class="sig"><span>No monthly water bill from a town or utility (you may still pay for sewer or trash)</span></label>
+<label><input type="checkbox" class="sig"><span>A capped pipe, 1 to 2 feet tall, sticks out of the ground in the yard</span></label>
+<label><input type="checkbox" class="sig"><span>There's a pressure tank where water enters the house (basement, crawl space or closet)</span></label>
+<label><input type="checkbox" class="sig"><span>Your water stops when the power goes out</span></label>
+<label><input type="checkbox" class="sig"><span>Your lease or closing papers mention a well or septic system</span></label>
+<div class="verdict" id="verdict">Check any that apply.</div>
+</div>
+<div class="card">
+<h3>2. My test found bacteria</h3>
+<ol class="do">
+<li><b>Today:</b> drink, cook, brush teeth and mix baby formula with bottled water, or water brought to a rolling boil for 1 minute.</li>
+<li><b>Call Gaston County Environmental Health</b> at (704) 853-5200 to go over your result.</li>
+<li><b>Disinfect the well</b> (shock chlorination). After a flood, NC DHHS strongly recommends having the health department or a certified well contractor do it. It kills bacteria but doesn't remove chemicals like nitrate or lead.</li>
+<li><b>Retest</b> once the chlorine is flushed out, on the timing the health department gives you.</li>
+<li><b>Still positive?</b> The well probably needs repair, such as a new cap or casing. A certified contractor can inspect it, and step 3 can help pay.</li>
+</ol>
+</div>
+<div class="card">
+<h3>3. Help paying for repairs</h3>
+<div class="q"><label for="q-own">Do you own the home?</label><select id="q-own"><option value="y">Yes</option><option value="n">No, I rent</option></select></div>
+<div class="q"><label for="q-age">Is anyone 62 or older?</label><select id="q-age"><option value="n">No</option><option value="y">Yes</option></select></div>
+<div class="q"><label for="q-inc">Lower household income?</label><select id="q-inc"><option value="y">Yes</option><option value="n">No</option></select></div>
+<div class="q"><label for="q-type">What was found?</label><select id="q-type"><option value="b">Bacteria</option><option value="c">A chemical, like arsenic or PFAS</option></select></div>
+<div class="q"><label for="q-dis">Damage from a declared disaster?</label><select id="q-dis"><option value="n">No</option><option value="y">Yes</option></select></div>
+<div id="fund" style="margin-top:10px"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="method" style="background:var(--panel)"><div class="wrap">
+<h2>How WellCheck works, and what it can't do yet</h2>
+<div class="pipe">
+<div><h3>Find</h3><p>Place every home inside or outside public water service areas, then train a model on real well records to predict, house by house, who is on a well.</p></div>
+<div><h3>Compare</h3><p>Test on parts of the county the model never saw, against EPA's block-level estimate and a simple "outside the water line" rule.</p></div>
+<div><h3>Rank</h3><p>Score likely-well homes by flood exposure, home age, home type and septic density, so free testing goes where it finds the most problems.</p></div>
+<div><h3>Follow through</h3><p>Give every household that tests positive a plan, then track it to a clean retest. The measure is the 30-day safe-water rate.</p></div>
+</div>
+<div class="grid2" style="margin-top:20px">
+<div>
+<h3>Where it stands</h3>
+<div class="prog"><b>Done:</b> 117,114 homes mapped from public data (Gaston County GIS, US Census, FEMA, EPA).</div>
+<div class="prog"><b>Done:</b> the first comparison with EPA. The county totals agree (about 21%), but 282 blocks split across a water line.</div>
+<div class="prog" style="border-color:var(--orange)"><b>Waiting:</b> real well locations, requested from Gaston County Environmental Health and UNC's NCWELL team. The model is trained and judged only after these arrive.</div>
+</div>
+<div>
+<h3>Limits</h3>
+<p>Nothing here has been checked against real well records yet. EPA's service-area maps have gaps: Cramerton has no mapped service area, so its homes appear in aqua as a gap, not as wells. Being inside a service area doesn't always mean being connected. Address points aren't households: there are 117,114 residential addresses, against 98,136 housing units in the 2020 census.</p>
+<p><b>Privacy:</b> house-level predictions are shared only with the health department. This page shows census blocks and hides counts under 5.</p>
+</div>
+</div>
+<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Sources</summary>
+<ul class="small">
+<li><a href="https://github.com/USEPA/ord_water_source_2020">EPA ORD water source 2020: block-level well estimates</a></li>
+<li><a href="https://github.com/USEPA/ORD_SAB_Model">EPA community water system service area boundaries, version 3</a></li>
+<li><a href="https://gis.gastoncountync.gov/portal/apps/sites/#/gisdatadownload">Gaston County GIS: parcels, address points, building outlines</a></li>
+<li><a href="https://msc.fema.gov/portal/advanceSearch">FEMA National Flood Hazard Layer, Gaston County</a></li>
+<li><a href="https://www.ncdhhs.gov/assistance/disaster-preparation/how-keep-wells-safe-and-after-flood">NC DHHS: keeping wells safe before and after a flood</a></li>
+<li><a href="https://testyourwell.nc.gov/oee/docs/TotalColiformBacteriaEcoliAndPrivateWells.pdf">NC DHHS: total coliform bacteria, E. coli and private wells</a></li>
+<li><a href="https://ask.ifas.ufl.edu/en/publication/SS700">UF/IFAS: shock chlorination treats bacteria, not nitrate or lead</a></li>
+<li><a href="https://www.rd.usda.gov/programs-services/single-family-housing-programs/single-family-housing-repair-loans-grants">USDA Section 504 home repair loans and grants</a></li>
+<li><a href="https://www.deq.nc.gov/pfas-treatment-assistance-program">NC DEQ Bernard Allen Emergency Drinking Water Fund</a></li>
+</ul></details>
+</div></section>
+
+<footer class="band"><div class="wrap small">WellCheck prototype by Rohan Khiani, NC School of Science and Mathematics. Built for Samsung Solve for Tomorrow 2026–27. Estimates only; for your own water, get a test.</div></footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n.toLocaleString("en-US");
+const sup = n => n == null ? "<5" : fmt(n); /* blocks.json already blanks counts of 1-4 to null */
+const CAT = {
+  split: ["var(--orange)", "Split: homes on both sides of a service-area line"],
+  disagree: ["var(--blue)", "EPA's block label disagrees with house-level data"],
+  gap: ["var(--aqua)", "Town homes outside mapped service areas (a map gap)"],
+  agree_wells: ["var(--wells)", "Agree: mostly wells"],
+  agree_public: ["var(--public)", "Agree: public water"]
+};
+const RAMP = ["#dbe9fb","#a9c9f3","#6fa3e8","#2f73d6","#13469a"];
+let D = null, B = [], view = "cat", pinned = null, q = [];
+
+const legend = () => {
+  if (view === "cat") {
+    $("#legend").innerHTML = Object.entries(CAT).map(([k, [c, l]]) => `<div><i class="sw" style="background:${c}"></i><span>${l}</span></div>`).join("");
+  } else {
+    $("#legend").innerHTML = `<div style="display:block"><div class="ramp"></div><div class="ramp-l"><span>Lower priority</span><span>Higher</span></div></div><p class="small" style="margin:6px 0 0">Blocks with no likely-well homes stay grey.</p>`;
+  }
+};
+const fill = b => {
+  if (view === "cat") return CAT[b.cat] ? CAT[b.cat][0] : "var(--public)";
+  if (b.lw === 0) return "var(--public)";
+  if (b.score == null) return RAMP[0];
+  let i = 0; while (i < q.length && b.score > q[i]) i++;
+  return RAMP[i];
+};
+const paint = () => { for (const p of document.querySelectorAll("#map path.b")) p.style.fill = fill(B[+p.dataset.i]); legend(); };
+
+const tipHtml = b => `<b>${esc(b.nbhd || "Census block " + b.id)}</b><span class="small">${esc(b.town)} · block ${esc(b.id)}</span>
+<dl><dt>Homes</dt><dd>${sup(b.homes)}</dd><dt>Likely on a well</dt><dd>${sup(b.lw)}</dd><dt>Inside a service area</dt><dd>${sup(b.inside)}</dd>${b.gap ? `<dt>Map gap (town)</dt><dd>${sup(b.gap)}</dd>` : ""}<dt>EPA estimate, wells</dt><dd>${sup(b.epa)}</dd><dt>EPA label</dt><dd>${esc(b.epaClass || "n/a")}</dd>${view === "pri" ? `<dt>Priority</dt><dd>${b.score == null ? (b.lw === 0 ? "none" : "low") : fmt(Math.round(b.score))}</dd>` : ""}</dl>`;
+const showTip = (b, x, y) => {
+  const t = $("#tip"), box = $("#mapbox").getBoundingClientRect();
+  t.innerHTML = tipHtml(b); t.style.display = "block";
+  let left = x - box.left + 14, top = y - box.top + 14;
+  if (left + t.offsetWidth > box.width - 6) left = Math.max(6, x - box.left - t.offsetWidth - 14);
+  if (top + t.offsetHeight > box.height - 6) top = Math.max(6, y - box.top - t.offsetHeight - 14);
+  t.style.left = left + "px"; t.style.top = top + "px";
+};
+const hideTip = () => { if (pinned === null) $("#tip").style.display = "none"; };
+
+const highlight = i => {
+  document.querySelectorAll("#map path.hl").forEach(p => p.classList.remove("hl"));
+  const p = document.querySelector(`#map path[data-i="${i}"]`);
+  if (!p) return;
+  p.classList.add("hl"); p.parentNode.appendChild(p);
+  const r = p.getBoundingClientRect(); pinned = i;
+  $("#map-sec").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  setTimeout(() => { const r2 = p.getBoundingClientRect(); showTip(B[i], r2.left + r2.width / 2, r2.top + r2.height / 2); }, 450);
+};
+
+const draw = () => {
+  const s = $("#map");
+  s.setAttribute("viewBox", `-8 -8 ${D.w + 16} ${D.h + 16}`);
+  const paths = B.map((b, i) => `<path class="b" data-i="${i}" d="${b.d}"/>`).join("");
+  const labels = D.towns.map(([n, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle">${esc(n)}</text>`).join("");
+  s.innerHTML = `<path class="cty" d="${D.county}"/>${paths}<path class="cws" d="${D.cws}"/>${labels}`;
+  paint();
+};
+
+const figs = t => {
+  const pct = (a, b) => (100 * a / b).toFixed(1) + "%";
+  $("#figs").innerHTML = [
+    [fmt(t.homes), "homes mapped from public county data"],
+    [fmt(t.lw), `likely on a well (${pct(t.lw, t.homes)}), outside every public water service area in unincorporated Gaston`],
+    [fmt(t.epa_wells), `EPA's estimate of well households (${pct(t.epa_wells, t.epa_hu)} of housing units): the county totals agree`],
+    [fmt(t.lw_in_split), `likely-well homes (${Math.round(100 * t.lw_in_split / t.lw)}%) in ${fmt(t.split_blocks)} blocks split by a water line, where block maps must be wrong for some`]
+  ].map(([b, s]) => `<div class="fig-row"><b>${b}</b><span>${s}</span></div>`).join("");
+};
+
+const table = () => {
+  const top = B.map((b, i) => [b, i]).filter(([b]) => b.lw >= 5).sort((a, b) => b[0].score - a[0].score).slice(0, 12);
+  $("#pri tbody").innerHTML = top.map(([b, i]) => `<tr tabindex="0" data-i="${i}"><td><b>${esc(b.nbhd || "Block " + b.id)}</b> <span class="small hide-s">· block ${esc(b.id)}</span></td><td class="n">${sup(b.lw)}</td><td class="n hide-s">${sup(b.pre1980)}</td><td class="n hide-s">${sup(b.manuf)}</td><td class="n hide-s">${sup(b.flood)}</td><td><span class="pill ${b.epaClass === "Public" ? "p-pub" : "p-pri"}">${b.epaClass === "Public" ? "City water" : "Wells"}</span></td><td class="n"><b>${fmt(Math.round(b.score))}</b></td></tr>`).join("");
+  for (const tr of document.querySelectorAll("#pri tbody tr")) {
+    const go = () => { if (view !== "pri") setView("pri"); highlight(+tr.dataset.i); };
+    tr.addEventListener("click", go);
+    tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  }
+};
+
+const setView = v => {
+  view = v;
+  $("#v-cat").setAttribute("aria-pressed", v === "cat"); $("#v-pri").setAttribute("aria-pressed", v === "pri");
+  paint();
+};
+$("#v-cat").addEventListener("click", () => setView("cat"));
+$("#v-pri").addEventListener("click", () => setView("pri"));
+
+const map = $("#map");
+map.addEventListener("pointermove", e => { const p = e.target.closest("path.b"); if (p && pinned === null) showTip(B[+p.dataset.i], e.clientX, e.clientY); else if (!p) hideTip(); });
+map.addEventListener("pointerleave", hideTip);
+map.addEventListener("click", e => {
+  const p = e.target.closest("path.b");
+  document.querySelectorAll("#map path.hl").forEach(x => x.classList.remove("hl"));
+  if (!p) { pinned = null; $("#tip").style.display = "none"; return; }
+  pinned = +p.dataset.i; p.classList.add("hl"); p.parentNode.appendChild(p); showTip(B[pinned], e.clientX, e.clientY);
+});
+
+/* follow-up tracker (demo households) */
+const STEPS = ["Flagged", "Contacted", "Tested", "Result", "Disinfected", "Clean retest"];
+const START = [
+  {n: "Demo home A", d: "Single-wide, built 1978, split block", s: 5, pos: true, days: 21},
+  {n: "Demo home B", d: "Built 1965, inside the 500 ft service edge", s: 4, pos: true, days: 12},
+  {n: "Demo home C", d: "Double-wide, flood zone", s: 3, pos: true, days: 4},
+  {n: "Demo home D", d: "Built 1992, 2-acre lot", s: 3, pos: false, days: 0},
+  {n: "Demo home E", d: "Renter, landlord contacted", s: 1, pos: null, days: 0},
+  {n: "Demo home F", d: "Built 1971, split block", s: 5, pos: true, days: 34}
+];
+let cases = [];
+const resetCases = () => { cases = START.map(c => ({...c})); renderCases(); };
+const renderCases = () => {
+  $("#cases").innerHTML = cases.map((c, i) => {
+    const done = c.pos === false ? 3 : c.s;
+    const bars = STEPS.map((_, k) => {
+      let cl = k <= done ? "on" : "";
+      if (k === 3 && done >= 3) cl = c.pos ? "bad" : "ok";
+      if (k === 5 && done >= 5) cl = "ok";
+      if (c.pos === false && k > 3) cl = "";
+      return `<i class="${cl}"></i>`;
+    }).join("");
+    const label = c.pos === false ? "Tested clean" : c.s >= 5 ? `Clean retest, day ${c.days}` : c.s >= 3 && c.pos ? `${STEPS[c.s]}, day ${c.days} since positive` : STEPS[c.s];
+    const can = !(c.pos === false || c.s >= 5);
+    return `<div class="case"><div><b>${esc(c.n)}</b> <span class="small">${esc(c.d)}</span><div class="steps" aria-hidden="true">${bars}</div><span class="small">${esc(label)}</span></div><button data-c="${i}" ${can ? "" : "disabled"}>Next step</button></div>`;
+  }).join("");
+  for (const b of document.querySelectorAll("#cases button")) b.addEventListener("click", () => advance(+b.dataset.c));
+  const pos = cases.filter(c => c.pos), safe = pos.filter(c => c.s >= 5 && c.days <= 30);
+  const r = pos.length ? Math.round(100 * safe.length / pos.length) : 0;
+  $("#rate").textContent = r + "%"; $("#rate-bar").style.width = r + "%";
+};
+const advance = i => {
+  const c = cases[i];
+  if (c.s === 2 && c.pos === null) c.pos = true;
+  if (c.s < 5) c.s++;
+  if (c.pos && c.s >= 3) c.days += 7;
+  renderCases();
+};
+$("#reset").addEventListener("click", resetCases);
+
+/* am I on a well */
+const verdict = () => {
+  const n = [...document.querySelectorAll(".sig")].filter(x => x.checked).length;
+  $("#verdict").textContent = n === 0 ? "Check any that apply." : n === 1 ? "Possibly on a well. Look for a water bill from a utility, or ask your landlord." : n === 2 ? "Likely on a well. Plan a bacteria test." : "Very likely on a well. If it hasn't been tested in the last year, get a bacteria test.";
+};
+document.querySelectorAll(".sig").forEach(x => x.addEventListener("change", verdict));
+
+/* funding finder */
+const fund = () => {
+  const v = id => $(id).value, out = [];
+  if (v("#q-own") === "n") out.push(["Tell your landlord in writing", "Repairs to a rental's well are usually the owner's job. Gaston County Environmental Health, (704) 853-5200, can explain your options."]);
+  if (v("#q-own") === "y" && v("#q-inc") === "y") out.push(["USDA Section 504 home repair", "For lower-income owners who live in the home, in eligible rural areas: repair loans up to $40,000 at 1% for 20 years." + (v("#q-age") === "y" ? " Owners 62 or older can also get grants of up to $10,000 to remove health and safety hazards." : "") + " Check your address on USDA's eligibility map."]);
+  if (v("#q-type") === "c") out.push(["NC DEQ Bernard Allen Emergency Drinking Water Fund", "If your well exceeds a drinking-water standard for a chemical, the fund may provide testing, bottled water, a treatment system or a connection to public water."]);
+  if (v("#q-dis") === "y") out.push(["FEMA disaster assistance", "If the damage came from a federally declared disaster, such as Helene, ask FEMA whether well repair is covered for your area."]);
+  out.push(["Ask the health department", "Gaston County Environmental Health, (704) 853-5200, knows current local programs."]);
+  $("#fund").innerHTML = out.map(([t, d]) => `<div class="prog"><b>${esc(t)}</b><br><span class="small" style="color:var(--ink)">${esc(d)}</span></div>`).join("");
+};
+["#q-own", "#q-age", "#q-inc", "#q-type", "#q-dis"].forEach(id => $(id).addEventListener("change", fund));
+
+legend(); resetCases(); verdict(); fund();
+fetch("blocks.json").then(r => r.json()).then(d => {
+  D = d;
+  B = d.blocks.map(r => Object.fromEntries(d.cols.map((c, i) => [c, r[i]])));
+  const sc = B.map(b => b.score).filter(x => x > 0).sort((a, b) => a - b);
+  q = [0.2, 0.4, 0.6, 0.8].map(p => sc[Math.floor(p * (sc.length - 1))]);
+  figs(d.totals); draw(); table();
+}).catch(() => { $("#figs").innerHTML = '<div class="fig-row"><b>!</b><span>The map data didn\'t load. Refresh the page to try again.</span></div>'; });
+}
+</script>
+</body>
+</html>

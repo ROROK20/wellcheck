@@ -1,0 +1,7 @@
+__pycache__/
+.DS_Store
+*.parquet
+*.csv
+!docs/*.csv
+data/
+.venv/
