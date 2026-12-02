@@ -459,8 +459,9 @@ counts under 5 hidden).
 
 Every row is a private well someone tested, so a matched home is a confirmed well. There are no "no well" rows, so
 **only recall can be measured here** (the share of known wells each method flags), not precision or false alarms.
-Tested wells are also not a random sample of wells: the county's free-testing outreach has targeted areas known to be
-on wells, which favors every method that relies on service-area maps.
+Tested wells are also not a random sample of wells: 28% of the records are required new-well tests (permitted wells),
+and the county's grant-funded free testing was offered to residents it knew were on wells. Both lean toward wells the
+county already knows about, which favors every method that relies on service-area maps.
 
 - Gaston has 7,111 test records on 1,273 distinct addresses. 1,045 residential homes matched (by house number, street
   and ZIP, else by the geocoded point within 150 ft).
