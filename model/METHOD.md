@@ -397,6 +397,32 @@ whole county (over the 474,637 housing units in blocks that hold an address poin
   300 ft of a hydrant). Even removing all of them, 3,698 single-family permitted-well homes remain, more than EPA's
   2,769 well households for the entire county.
 
+### How many local records are needed? (`learning_curve_meck.py`)
+
+Numbers from `mecklenburg/learning_curve_meck.json`. Same 5 outer folds as the local test. Inside each fold's training
+side, whole block groups are added in random order until they hold at least N permitted wells (a county that has
+digitized records for only part of its area); the model trains on every labeled home in them and is scored on the
+untouched held-out fold. 5 random draws per N. EPA and the WellCheck rule need no local labels: F1 0.23 and 0.20,
+AUC 0.59 and 0.58, on the same homes.
+
+| Target N | Wells used (mean) | Homes used (mean) | F1 mean (range over draws) | AUC mean (range) |
+|---|---|---|---|---|
+| 25 | 71 | 3,985 | 0.13 (0.07 to 0.22) | 0.88 (0.86 to 0.90) |
+| 50 | 101 | 5,378 | 0.14 (0.08 to 0.23) | 0.90 (0.88 to 0.91) |
+| 100 | 159 | 9,030 | 0.22 (0.09 to 0.26) | 0.92 (0.91 to 0.93) |
+| 250 | 315 | 18,482 | 0.26 (0.24 to 0.28) | 0.93 (0.92 to 0.93) |
+| 500 | 563 | 30,624 | 0.30 (0.27 to 0.33) | 0.94 (0.93 to 0.94) |
+| 1,000 | 1,043 | 62,272 | 0.32 (0.30 to 0.34) | 0.95 (0.95 to 0.95) |
+| 2,000 | 2,051 | 111,761 | 0.37 (0.35 to 0.38) | 0.95 (0.95 to 0.95) |
+| all | 3,911 | 216,350 | 0.39 | 0.96 |
+
+- **Ranking:** with records for only about 70 wells, the model already ranks homes far better than EPA or the rule
+  (AUC 0.88 vs 0.59). A ranked outreach list is useful almost immediately.
+- **Yes/no labels:** from about 300 local wells (block groups holding about 18,000 labeled homes), the model's F1
+  beats both EPA and the rule in every draw, though narrowly at first (0.24 to 0.28 vs 0.23); it keeps improving up
+  to the full set (0.39). Below about 150 wells the chosen cutoff is unstable and F1 swings widely.
+- Same caveat as above: precision is a lower bound, and these are Mecklenburg numbers, not Gaston's.
+
 ### What this shows, and what it does not
 
 1. **The headline Gaston numbers do not carry over.** F1 0.78 against presumed Gaston labels became 0.27 against real
