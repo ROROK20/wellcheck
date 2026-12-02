@@ -45,3 +45,5 @@ for k in range(0, len(ids), B):
     if (k // B) % 20 == 0: print(" ", k + len(chunk), "/", len(ids), file=sys.stderr)
 json.dump({"type": "FeatureCollection", "features": feats}, open(OUT, "w"))
 print(OUT, "features:", len(feats), "null geom:", sum(f.get("geometry") is None for f in feats))
+if len(feats) != len(ids):  # servers silently cap features per request (maxRecordCount); lower BATCH and rerun
+    print(f"WARNING: got {len(feats)} features for {len(ids)} ids; lower BATCH (env) and rerun", file=sys.stderr)

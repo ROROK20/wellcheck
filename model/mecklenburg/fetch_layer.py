@@ -34,6 +34,11 @@ def post(url, data, tries=6):
     raise SystemExit(f"failed: {url}")
 
 
+def check_complete(got, wanted, k):
+    if got != wanted:
+        raise SystemExit(f"batch at {k}: server returned {got} of {wanted} requested features; lower --batch")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("url"); ap.add_argument("out"); ap.add_argument("fields")
@@ -46,20 +51,25 @@ def main():
     fields = a.fields.split(",")
     if oid not in fields:
         fields = [oid] + fields
+    # The server returns at most maxRecordCount features per request, silently dropping the rest of a larger
+    # objectIds batch. Never ask for more than that, and check every batch comes back complete.
+    batch = min(a.batch, int(meta.get("maxRecordCount") or 1000))
     ids = sorted(post(url + "/query", {"where": a.where, "returnIdsOnly": "true", "f": "json"}).json()["objectIds"] or [])
-    print(url, "ids:", len(ids), file=sys.stderr)
+    print(url, "ids:", len(ids), "batch:", batch, file=sys.stderr)
     cache = a.out + ".parts"
     os.makedirs(cache, exist_ok=True)
-    for k in range(0, len(ids), a.batch):
+    for k in range(0, len(ids), batch):
         part = f"{cache}/{k:08d}.parquet"
         if os.path.exists(part):
             continue
-        q = {"objectIds": ",".join(map(str, ids[k:k + a.batch])), "outFields": ",".join(fields)}
+        want = ids[k:k + batch]
+        q = {"objectIds": ",".join(map(str, want)), "outFields": ",".join(fields)}
         if a.no_geometry:
             d = post(url + "/query", {**q, "returnGeometry": "false", "f": "json"}).json()
             if "error" in d:
                 raise SystemExit(d["error"])
             df = pd.DataFrame([f["attributes"] for f in d["features"]])
+            check_complete(len(df), len(want), k)
             df.to_parquet(part)
         else:
             r = post(url + "/query", {**q, "returnGeometry": "true", "outSR": 4326, "geometryPrecision": 7,
@@ -70,9 +80,10 @@ def main():
             g = gpd.read_file(io.StringIO(json.dumps(gj)), engine="pyogrio") if gj["features"] else gpd.GeoDataFrame(
                 columns=fields + ["geometry"], geometry="geometry", crs=4326)
             g = g.set_crs(4326, allow_override=True).to_crs(2264)
+            check_complete(len(g), len(want), k)
             g.to_parquet(part)
-        if (k // a.batch) % 25 == 0:
-            print(f"  {k + a.batch} / {len(ids)}", file=sys.stderr)
+        if (k // batch) % 25 == 0:
+            print(f"  {k + batch} / {len(ids)}", file=sys.stderr)
     parts = [pd.read_parquet(f"{cache}/{p}") if a.no_geometry else gpd.read_parquet(f"{cache}/{p}")
              for p in sorted(os.listdir(cache))]
     out = pd.concat(parts, ignore_index=True)
@@ -84,6 +95,8 @@ def main():
         os.remove(f"{cache}/{p}")
     os.rmdir(cache)
     print(a.out, "rows:", len(out), "expected:", len(ids))
+    if len(out) != len(ids):
+        raise SystemExit(f"row count mismatch: got {len(out)}, expected {len(ids)}")
 
 
 if __name__ == "__main__":
