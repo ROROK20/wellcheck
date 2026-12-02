@@ -6,11 +6,14 @@ Inputs (all public, all aggregate):
   ../mecklenburg/learning_curve_meck.json   learning curve (Fig. 1)
   ../mecklenburg/results_meck.json          inside/outside service-area recall (Fig. 2)
   ../mecklenburg/epa_gap_meck.json          where EPA's block estimate assigns no wells (Fig. 3)
+  ../dhhs/statewide_epa_gap.json            statewide tested wells vs EPA zero-well blocks (Fig. 4; county
+                                            boundaries: public Census cartographic file)
 
 Colors: model blue, EPA orange, rule aqua (validated all-pairs for color-vision deficiency);
 every series is also direct-labeled and baselines are dashed, so color is never the only cue.
 """
 import json
+import os
 from pathlib import Path
 
 import matplotlib
@@ -151,7 +154,62 @@ def fig_epa_gap():
     save(fig, "fig3_epa_gap_meck")
 
 
+COUNTIES_ZIP = Path(os.environ.get(
+    "COUNTIES_ZIP", Path.home() / "wellcheck/data/raw/census_counties/cb_2023_us_county_5m.zip"))
+COUNTIES_URL = "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_5m.zip"  # public Census boundaries
+SEQ = ["#fde5d6", "#f6b48f", "#eb6834", "#b4471b", "#6e2a0e"]  # one hue (EPA orange), light -> dark
+
+
+def fig_statewide_map():
+    """County map: share of state-lab-tested wells in blocks where EPA's 2020 estimate assigns zero wells."""
+    p = HERE.parent / "dhhs" / "statewide_epa_gap.json"
+    if not p.exists():
+        print("skip fig4: run dhhs/run_statewide.sh first"); return
+    import geopandas as gpd
+    from matplotlib.patches import Patch
+    d = json.loads(p.read_text())
+    src = COUNTIES_ZIP if COUNTIES_ZIP.exists() else COUNTIES_URL
+    c = gpd.read_file(f"zip://{src}" if COUNTIES_ZIP.exists() else src)
+    c = c[c.STATEFP == "37"].to_crs(32119)
+    rows = d["by_county"]
+    min_n = 100
+    c["share"] = c.NAME.map(lambda n: rows.get(n, {}).get("share") if (rows.get(n, {}).get("n") or 0) >= min_n else None)
+    bins = [0, 0.2, 0.4, 0.6, 0.8, 1.0001]
+    labels = ["0–20%", "20–40%", "40–60%", "60–80%", "80–100%"]
+    fig, ax = plt.subplots(figsize=(9, 4.6))
+    fig.subplots_adjust(top=0.9, bottom=0.12, left=0.0, right=1.0)
+    few = c[c.share.isna()]
+    few.plot(ax=ax, color="#f1f0ec", edgecolor="white", linewidth=0.6, hatch="////")
+    for i in range(5):
+        part = c[c.share.notna() & (c.share >= bins[i]) & (c.share < bins[i + 1])]
+        if len(part):
+            part.plot(ax=ax, color=SEQ[i], edgecolor="white", linewidth=0.6)
+    offsets = {"Gaston": (-40, -34), "Mecklenburg": (34, -46), "Wake": (30, 40), "Buncombe": (-20, 40)}
+    for name, off in offsets.items():
+        g = c[c.NAME == name]
+        if len(g) and g.share.notna().iloc[0]:
+            pt = g.geometry.iloc[0].representative_point()
+            ax.annotate(f"{name} {g.share.iloc[0]:.0%}", (pt.x, pt.y), xytext=off, textcoords="offset points",
+                        ha="center", fontsize=8.5, color=INK,
+                        bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.85),
+                        arrowprops=dict(arrowstyle="-", color=INK2, linewidth=0.8))
+    ax.set_axis_off()
+    handles = [Patch(facecolor=SEQ[i], edgecolor="white", label=labels[i]) for i in range(5)]
+    handles.append(Patch(facecolor="#f1f0ec", edgecolor=INK2, hatch="////", label=f"Fewer than {min_n} located tests"))
+    ax.legend(handles=handles, frameon=False, loc="lower left", fontsize=8.5, ncol=3, bbox_to_anchor=(0.0, -0.18))
+    s = d["statewide"]
+    yrs = d.get("located_test_years", ["", ""])
+    r = d["robust_in_zero_block_and_250m_from_any_well_block"]
+    fig.text(0.01, 0.97, f"Tested private wells that EPA's block estimate says aren't there: {s['share']:.0%} statewide "
+             f"({s['in_epa_zero_blocks']:,} of {s['n']:,} well locations)", ha="left", fontsize=11, color=INK)
+    fig.text(0.01, 0.92, f"Share of state-lab-tested wells ({yrs[0]}–{yrs[1]}) in census blocks where EPA's 2020 "
+             f"estimate assigns zero wells, by county. {r['share']:.0%} are also at least 250 m from any block it "
+             f"credits with wells.", ha="left", fontsize=8.5, color=INK2)
+    save(fig, "fig4_statewide_epa_gap")
+
+
 if __name__ == "__main__":
     fig_learning_curve()
     fig_inside_outside()
     fig_epa_gap()
+    fig_statewide_map()

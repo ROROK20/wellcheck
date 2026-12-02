@@ -1,0 +1,604 @@
+{
+  "generated": "2026-12-02",
+  "what": "NC DHHS state-lab-tested private wells (2009 on, all counties): share sitting in 2020 census blocks where EPA's 2020 estimate assigns zero wells (Est_Wells_2020 < 0.5). Recall-type only; tested wells are not a random sample of wells.",
+  "counts": {
+    "rows_in_database": 345558,
+    "rows_with_coordinates": 203643,
+    "rows_precise_in_nc": 172530,
+    "centroid_points_dropped": 294,
+    "rows_after_centroid_filter": 160272,
+    "tested_well_locations": 45127,
+    "locations_in_a_2020_block": 45114,
+    "locations_with_epa_estimate": 45112
+  },
+  "epa_context": {
+    "nc_est_well_households_2020": 810901,
+    "nc_blocks": 234828,
+    "nc_blocks_epa_assigns_zero_wells": 196797
+  },
+  "statewide": {
+    "n": 45112,
+    "in_epa_zero_blocks": 16712,
+    "share": 0.3705
+  },
+  "epa_final_class_public": {
+    "n": 45112,
+    "in_epa_zero_blocks": 16425,
+    "share": 0.3641
+  },
+  "robust_in_zero_block_and_100m_from_any_well_block": {
+    "n": 45112,
+    "in_epa_zero_blocks": 14222,
+    "share": 0.3153
+  },
+  "robust_in_zero_block_and_250m_from_any_well_block": {
+    "n": 45112,
+    "in_epa_zero_blocks": 12787,
+    "share": 0.2835
+  },
+  "located_test_years": [
+    2009,
+    2018
+  ],
+  "by_period_last_test": {
+    "2009_2013": {
+      "n": 23819,
+      "in_epa_zero_blocks": 9148,
+      "share": 0.3841
+    },
+    "2014_2018": {
+      "n": 21289,
+      "in_epa_zero_blocks": 7562,
+      "share": 0.3552
+    }
+  },
+  "new_well_test_on_record": {
+    "n": 18656,
+    "in_epa_zero_blocks": 6793,
+    "share": 0.3641
+  },
+  "existing_wells_only": {
+    "n": 26456,
+    "in_epa_zero_blocks": 9919,
+    "share": 0.3749
+  },
+  "over_a_health_limit": {
+    "arsenic_over_0.010": {
+      "n": 515,
+      "in_epa_zero_blocks": 210,
+      "share": 0.4078
+    },
+    "lead_over_0.015": {
+      "n": 777,
+      "in_epa_zero_blocks": 274,
+      "share": 0.3526
+    },
+    "nitrate_over_10": {
+      "n": 161,
+      "in_epa_zero_blocks": 58,
+      "share": 0.3602
+    },
+    "ecoli_present": {
+      "n": 372,
+      "in_epa_zero_blocks": 135,
+      "share": 0.3629
+    },
+    "coliform_present": {
+      "n": 4871,
+      "in_epa_zero_blocks": 1913,
+      "share": 0.3927
+    }
+  },
+  "any_health_limit_exceeded": {
+    "n": 6141,
+    "in_epa_zero_blocks": 2390,
+    "share": 0.3892
+  },
+  "by_county": {
+    "Alamance": {
+      "n": 1612,
+      "in_epa_zero_blocks": 216,
+      "share": 0.134
+    },
+    "Alexander": {
+      "n": 136,
+      "in_epa_zero_blocks": 47,
+      "share": 0.3456
+    },
+    "Alleghany": {
+      "n": 118,
+      "in_epa_zero_blocks": 13,
+      "share": 0.1102
+    },
+    "Anson": {
+      "n": 57,
+      "in_epa_zero_blocks": 57,
+      "share": 1.0
+    },
+    "Ashe": {
+      "n": 257,
+      "in_epa_zero_blocks": 35,
+      "share": 0.1362
+    },
+    "Avery": {
+      "n": 295,
+      "in_epa_zero_blocks": 54,
+      "share": 0.1831
+    },
+    "Beaufort": {
+      "n": 185,
+      "in_epa_zero_blocks": 182,
+      "share": 0.9838
+    },
+    "Bertie": {
+      "n": 48,
+      "in_epa_zero_blocks": 48,
+      "share": 1.0
+    },
+    "Bladen": {
+      "n": 210,
+      "in_epa_zero_blocks": 111,
+      "share": 0.5286
+    },
+    "Brunswick": {
+      "n": 296,
+      "in_epa_zero_blocks": 142,
+      "share": 0.4797
+    },
+    "Buncombe": {
+      "n": 1928,
+      "in_epa_zero_blocks": 896,
+      "share": 0.4647
+    },
+    "Burke": {
+      "n": 250,
+      "in_epa_zero_blocks": 115,
+      "share": 0.46
+    },
+    "Cabarrus": {
+      "n": 704,
+      "in_epa_zero_blocks": 296,
+      "share": 0.4205
+    },
+    "Caldwell": {
+      "n": 84,
+      "in_epa_zero_blocks": 27,
+      "share": 0.3214
+    },
+    "Camden": {
+      "n": 46,
+      "in_epa_zero_blocks": 44,
+      "share": 0.9565
+    },
+    "Carteret": {
+      "n": 333,
+      "in_epa_zero_blocks": 113,
+      "share": 0.3393
+    },
+    "Caswell": {
+      "n": 507,
+      "in_epa_zero_blocks": 36,
+      "share": 0.071
+    },
+    "Catawba": {
+      "n": 685,
+      "in_epa_zero_blocks": 286,
+      "share": 0.4175
+    },
+    "Chatham": {
+      "n": 1538,
+      "in_epa_zero_blocks": 384,
+      "share": 0.2497
+    },
+    "Cherokee": {
+      "n": 701,
+      "in_epa_zero_blocks": 144,
+      "share": 0.2054
+    },
+    "Chowan": {
+      "n": 22,
+      "in_epa_zero_blocks": 20,
+      "share": 0.9091
+    },
+    "Clay": {
+      "n": 285,
+      "in_epa_zero_blocks": 26,
+      "share": 0.0912
+    },
+    "Cleveland": {
+      "n": 92,
+      "in_epa_zero_blocks": 66,
+      "share": 0.7174
+    },
+    "Columbus": {
+      "n": 769,
+      "in_epa_zero_blocks": 228,
+      "share": 0.2965
+    },
+    "Craven": {
+      "n": 60,
+      "in_epa_zero_blocks": 60,
+      "share": 1.0
+    },
+    "Cumberland": {
+      "n": 828,
+      "in_epa_zero_blocks": 335,
+      "share": 0.4046
+    },
+    "Currituck": {
+      "n": 545,
+      "in_epa_zero_blocks": 444,
+      "share": 0.8147
+    },
+    "Dare": {
+      "n": 117,
+      "in_epa_zero_blocks": 112,
+      "share": 0.9573
+    },
+    "Davidson": {
+      "n": 238,
+      "in_epa_zero_blocks": 201,
+      "share": 0.8445
+    },
+    "Davie": {
+      "n": 296,
+      "in_epa_zero_blocks": 231,
+      "share": 0.7804
+    },
+    "Duplin": {
+      "n": 421,
+      "in_epa_zero_blocks": 404,
+      "share": 0.9596
+    },
+    "Durham": {
+      "n": 363,
+      "in_epa_zero_blocks": 174,
+      "share": 0.4793
+    },
+    "Edgecombe": {
+      "n": 178,
+      "in_epa_zero_blocks": 168,
+      "share": 0.9438
+    },
+    "Forsyth": {
+      "n": 336,
+      "in_epa_zero_blocks": 271,
+      "share": 0.8065
+    },
+    "Franklin": {
+      "n": 524,
+      "in_epa_zero_blocks": 322,
+      "share": 0.6145
+    },
+    "Gaston": {
+      "n": 1106,
+      "in_epa_zero_blocks": 405,
+      "share": 0.3662
+    },
+    "Gates": {
+      "n": 12,
+      "in_epa_zero_blocks": 12,
+      "share": 1.0
+    },
+    "Graham": {
+      "n": 123,
+      "in_epa_zero_blocks": 27,
+      "share": 0.2195
+    },
+    "Granville": {
+      "n": 664,
+      "in_epa_zero_blocks": 98,
+      "share": 0.1476
+    },
+    "Greene": {
+      "n": 30,
+      "in_epa_zero_blocks": 30,
+      "share": 1.0
+    },
+    "Guilford": {
+      "n": 1440,
+      "in_epa_zero_blocks": 600,
+      "share": 0.4167
+    },
+    "Halifax": {
+      "n": 172,
+      "in_epa_zero_blocks": 172,
+      "share": 1.0
+    },
+    "Harnett": {
+      "n": 273,
+      "in_epa_zero_blocks": 262,
+      "share": 0.9597
+    },
+    "Haywood": {
+      "n": 379,
+      "in_epa_zero_blocks": 105,
+      "share": 0.277
+    },
+    "Henderson": {
+      "n": 576,
+      "in_epa_zero_blocks": 268,
+      "share": 0.4653
+    },
+    "Hertford": {
+      "n": 90,
+      "in_epa_zero_blocks": 83,
+      "share": 0.9222
+    },
+    "Hoke": {
+      "n": 167,
+      "in_epa_zero_blocks": 167,
+      "share": 1.0
+    },
+    "Hyde": {
+      "n": 41,
+      "in_epa_zero_blocks": 39,
+      "share": 0.9512
+    },
+    "Iredell": {
+      "n": 876,
+      "in_epa_zero_blocks": 389,
+      "share": 0.4441
+    },
+    "Jackson": {
+      "n": 792,
+      "in_epa_zero_blocks": 119,
+      "share": 0.1503
+    },
+    "Johnston": {
+      "n": 1102,
+      "in_epa_zero_blocks": 227,
+      "share": 0.206
+    },
+    "Jones": {
+      "n": 31,
+      "in_epa_zero_blocks": 30,
+      "share": 0.9677
+    },
+    "Lee": {
+      "n": 139,
+      "in_epa_zero_blocks": 60,
+      "share": 0.4317
+    },
+    "Lenoir": {
+      "n": 76,
+      "in_epa_zero_blocks": 72,
+      "share": 0.9474
+    },
+    "Lincoln": {
+      "n": 643,
+      "in_epa_zero_blocks": 348,
+      "share": 0.5412
+    },
+    "Macon": {
+      "n": 919,
+      "in_epa_zero_blocks": 145,
+      "share": 0.1578
+    },
+    "Madison": {
+      "n": 450,
+      "in_epa_zero_blocks": 67,
+      "share": 0.1489
+    },
+    "Martin": {
+      "n": 116,
+      "in_epa_zero_blocks": 115,
+      "share": 0.9914
+    },
+    "Mcdowell": {
+      "n": 479,
+      "in_epa_zero_blocks": 106,
+      "share": 0.2213
+    },
+    "Mecklenburg": {
+      "n": 638,
+      "in_epa_zero_blocks": 543,
+      "share": 0.8511
+    },
+    "Mitchell": {
+      "n": 202,
+      "in_epa_zero_blocks": 34,
+      "share": 0.1683
+    },
+    "Montgomery": {
+      "n": 197,
+      "in_epa_zero_blocks": 68,
+      "share": 0.3452
+    },
+    "Moore": {
+      "n": 801,
+      "in_epa_zero_blocks": 488,
+      "share": 0.6092
+    },
+    "Nash": {
+      "n": 789,
+      "in_epa_zero_blocks": 110,
+      "share": 0.1394
+    },
+    "New Hanover": {
+      "n": 413,
+      "in_epa_zero_blocks": 234,
+      "share": 0.5666
+    },
+    "Northampton": {
+      "n": 150,
+      "in_epa_zero_blocks": 149,
+      "share": 0.9933
+    },
+    "Onslow": {
+      "n": 122,
+      "in_epa_zero_blocks": 118,
+      "share": 0.9672
+    },
+    "Orange": {
+      "n": 2627,
+      "in_epa_zero_blocks": 484,
+      "share": 0.1842
+    },
+    "Pamlico": {
+      "n": 90,
+      "in_epa_zero_blocks": 89,
+      "share": 0.9889
+    },
+    "Pasquotank": {
+      "n": 18,
+      "in_epa_zero_blocks": 18,
+      "share": 1.0
+    },
+    "Pender": {
+      "n": 876,
+      "in_epa_zero_blocks": 240,
+      "share": 0.274
+    },
+    "Perquimans": {
+      "n": 24,
+      "in_epa_zero_blocks": 24,
+      "share": 1.0
+    },
+    "Person": {
+      "n": 538,
+      "in_epa_zero_blocks": 57,
+      "share": 0.1059
+    },
+    "Pitt": {
+      "n": 122,
+      "in_epa_zero_blocks": 109,
+      "share": 0.8934
+    },
+    "Polk": {
+      "n": 151,
+      "in_epa_zero_blocks": 30,
+      "share": 0.1987
+    },
+    "Randolph": {
+      "n": 1620,
+      "in_epa_zero_blocks": 235,
+      "share": 0.1451
+    },
+    "Richmond": {
+      "n": 256,
+      "in_epa_zero_blocks": 157,
+      "share": 0.6133
+    },
+    "Robeson": {
+      "n": 114,
+      "in_epa_zero_blocks": 113,
+      "share": 0.9912
+    },
+    "Rockingham": {
+      "n": 1015,
+      "in_epa_zero_blocks": 223,
+      "share": 0.2197
+    },
+    "Rowan": {
+      "n": 1019,
+      "in_epa_zero_blocks": 215,
+      "share": 0.211
+    },
+    "Rutherford": {
+      "n": 377,
+      "in_epa_zero_blocks": 92,
+      "share": 0.244
+    },
+    "Sampson": {
+      "n": 783,
+      "in_epa_zero_blocks": 70,
+      "share": 0.0894
+    },
+    "Scotland": {
+      "n": 116,
+      "in_epa_zero_blocks": 114,
+      "share": 0.9828
+    },
+    "Stanly": {
+      "n": 552,
+      "in_epa_zero_blocks": 272,
+      "share": 0.4928
+    },
+    "Stokes": {
+      "n": 617,
+      "in_epa_zero_blocks": 105,
+      "share": 0.1702
+    },
+    "Surry": {
+      "n": 296,
+      "in_epa_zero_blocks": 36,
+      "share": 0.1216
+    },
+    "Swain": {
+      "n": 150,
+      "in_epa_zero_blocks": 29,
+      "share": 0.1933
+    },
+    "Transylvania": {
+      "n": 269,
+      "in_epa_zero_blocks": 53,
+      "share": 0.197
+    },
+    "Tyrrell": {
+      "n": 11,
+      "in_epa_zero_blocks": 10,
+      "share": 0.9091
+    },
+    "Union": {
+      "n": 962,
+      "in_epa_zero_blocks": 616,
+      "share": 0.6403
+    },
+    "Vance": {
+      "n": 258,
+      "in_epa_zero_blocks": 49,
+      "share": 0.1899
+    },
+    "Wake": {
+      "n": 734,
+      "in_epa_zero_blocks": 352,
+      "share": 0.4796
+    },
+    "Warren": {
+      "n": 268,
+      "in_epa_zero_blocks": 265,
+      "share": 0.9888
+    },
+    "Washington": {
+      "n": 49,
+      "in_epa_zero_blocks": 49,
+      "share": 1.0
+    },
+    "Watauga": {
+      "n": 384,
+      "in_epa_zero_blocks": 74,
+      "share": 0.1927
+    },
+    "Wayne": {
+      "n": 305,
+      "in_epa_zero_blocks": 303,
+      "share": 0.9934
+    },
+    "Wilkes": {
+      "n": 382,
+      "in_epa_zero_blocks": 51,
+      "share": 0.1335
+    },
+    "Wilson": {
+      "n": 343,
+      "in_epa_zero_blocks": 93,
+      "share": 0.2711
+    },
+    "Yadkin": {
+      "n": 334,
+      "in_epa_zero_blocks": 25,
+      "share": 0.0749
+    },
+    "Yancey": {
+      "n": 318,
+      "in_epa_zero_blocks": 34,
+      "share": 0.1069
+    }
+  },
+  "counties_with_100plus_locations": {
+    "count": 82,
+    "median_share": 0.3559,
+    "counties_with_share_at_least_0.25": 48
+  }
+}

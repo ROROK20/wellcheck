@@ -466,7 +466,8 @@ county already knows about, which favors every method that relies on service-are
 - Gaston has 7,111 test records on 1,273 distinct addresses. 1,045 residential homes matched (by house number, street
   and ZIP, else by the geocoded point within 150 ft).
 - Of those 1,045 confirmed-well homes: the model flags 85% (it flags 26,927 homes countywide); the WellCheck rule 80%
-  (24,781 homes); the model's top 24,781 homes, the same list size as the rule, 81%; EPA's 2020 block estimate 65%.
+  (24,781 homes); the model's top 24,781 homes, the same list size as the rule, 81%; EPA's 2020 block estimate 65%
+  (26,565 homes sit in blocks it credits with any wells, so its list is about as long as the model's).
 - 18% of the confirmed-well homes sit inside EPA service-area polygons, 35% sit in census blocks EPA assigns zero
   wells, and 7% are inside town limits.
 - Same pattern for homes tested 2015 or later (518 homes: model 88%, rule 82%, EPA 66%) and for homes built 2005 or
@@ -477,3 +478,38 @@ What this shows: on real Gaston wells, the house-level list catches about 20 poi
 estimate. At the same list size, the model and the simple rule are about even here (81% vs 80%), which matches the
 earlier finding that the Gaston model, trained on presumed labels, mostly reproduces the rule. The real accuracy test
 in Gaston still needs the county's permit records.
+
+## Statewide check: tested wells in blocks EPA assigns no wells (`dhhs/statewide_epa_gap.py`)
+
+Added Dec 2, 2026. Same NC DHHS database, all 100 counties (345,558 result rows; same field list, no
+owner fields; `dhhs/run_statewide.sh`). Output: `dhhs/statewide_epa_gap.json` (statewide and county totals only,
+counts under 5 hidden). Figure: `figures/fig4_statewide_epa_gap`.
+
+Method, fixed before the statewide run: keep rows whose geocoded point has at least 4 decimals and lies in NC; drop
+points shared by 5 or more street addresses (town or ZIP centroids; 294 points); one location per well
+(street key, else the point); place it in its 2020 census block and join EPA's 2020 estimate; "EPA assigns zero
+wells" = `Est_Wells_2020` below 0.5, as in `epa_gap_meck.py`. Only tests from 2009 to 2018 carry a geocoded point, so
+every located well was tested before EPA's 2020 estimate. Check of the geocoding: in Gaston, 94.7% of geocoded
+points fall in the same block as the address-matched home (3,384 checks), and this method gives Gaston 37% and
+Mecklenburg 85%, against 35% (matched homes) and 81% (permit records) from the county-level checks above.
+
+- 45,112 tested-well locations. **37% (16,712) sit in census blocks where EPA's 2020 estimate
+  assigns zero wells.** 36% sit in blocks EPA classes as public water.
+- Robust to geocoding error: 32% are also at least 100 m from every block EPA credits with wells, and 28%
+  (12,787) at least 250 m.
+- By last test: 2009–2013 38%, 2014–2018 36%. Wells with a required new-well test on record
+  36%; existing wells only 37%.
+- Wells with a result over a health limit: 39% of 6,141 (arsenic over 0.010 mg/L 41% of 515; lead over 0.015
+  35% of 777; nitrate over 10 36% of 161; E. coli 36% of 372; total coliform 39% of 4,871).
+- 82 counties have at least 100 located wells; the median county share is 36%, and 48
+  of them are at 25% or more. Highest shares cluster in the central and northeastern Coastal Plain (map).
+- Context: EPA's 2020 estimate puts 810,901 NC households on wells and assigns zero wells to
+  196,797 of 234,828 blocks.
+
+What this shows: the gap found in Mecklenburg is statewide. More than a third of the private wells the state lab
+tested, and four in ten of those with arsenic over the limit, are in blocks that block-level maps treat as having no
+wells, so outreach planned from those maps would skip them. Limits: tested wells are not a random sample (testing
+programs differ by county; new wells must be tested); some wells tested in 2009–2018 may have switched to public
+water by 2020; the database has no "no well" rows, so this says nothing about blocks EPA credits with wells that have
+none. A possible reason for the Coastal Plain cluster, not tested here: county-wide rural water systems whose
+service areas cover most homes, including those that kept their wells.
