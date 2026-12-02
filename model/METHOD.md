@@ -511,5 +511,12 @@ tested, and four in ten of those with arsenic over the limit, are in blocks that
 wells, so outreach planned from those maps would skip them. Limits: tested wells are not a random sample (testing
 programs differ by county; new wells must be tested); some wells tested in 2009–2018 may have switched to public
 water by 2020; the database has no "no well" rows, so this says nothing about blocks EPA credits with wells that have
-none. A possible reason for the Coastal Plain cluster, not tested here: county-wide rural water systems whose
-service areas cover most homes, including those that kept their wells.
+none.
+
+Why EPA's estimate misses them (`why_mapped_service_areas` in the JSON; run with `--sab-blocks`): 70% (11,639 of
+16,712) of the tested wells in zero-well blocks are in blocks at least half inside a mapped community water system
+service area (EPA SAB v3), against 3% of tested wells in blocks EPA credits with wells. East of longitude -78 (roughly
+the Coastal Plain), 71% of tested wells are in zero-well blocks and 89% of those are inside mapped service areas. So
+the estimate effectively treats "inside a service area" as "connected", and a home can sit inside a service area,
+often a large county or rural system, and still use its own well. This is the case WellCheck's house-level model is
+built for.

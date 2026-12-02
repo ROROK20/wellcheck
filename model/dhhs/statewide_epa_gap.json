@@ -94,6 +94,31 @@
     "in_epa_zero_blocks": 2390,
     "share": 0.3892
   },
+  "why_mapped_service_areas": {
+    "what": "Share of tested wells whose 2020 block is at least half inside a mapped community water system service area (EPA SAB v3 block assignments).",
+    "wells_in_epa_zero_blocks": {
+      "n": 16712,
+      "inside_service_area": 11639,
+      "share": 0.6964
+    },
+    "wells_in_blocks_epa_credits_with_wells": {
+      "n": 28400,
+      "inside_service_area": 744,
+      "share": 0.0262
+    },
+    "east_of_lon_minus_78": {
+      "in_epa_zero_blocks": {
+        "n": 4883,
+        "in_epa_zero_blocks": 3480,
+        "share": 0.7127
+      },
+      "zero_block_wells_inside_service_areas": {
+        "n": 3480,
+        "inside_service_area": 3087,
+        "share": 0.8871
+      }
+    }
+  },
   "by_county": {
     "Alamance": {
       "n": 1612,

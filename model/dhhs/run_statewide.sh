@@ -11,5 +11,6 @@ URL="https://services.arcgis.com/iFBq2AW9XO0jYYF7/arcgis/rest/services/Private_W
 FIELDS="StarLIMSID,WellType,TestType,WellPermit_,CollectionDate,Year,Address1,City,ZipCode,County,GPS,LatitudeG,LongitudeG,Arsenic__mg_L_,Total_Coliform,TotalColiform_Colisure,E_Coli,E_Coli_Colisure,Nitrate__mg_L_,Lead__mg_L_,Manganese__mg_L_"
 mkdir -p "$D/dhhs"
 [ -s "$D/dhhs/pwqd_nc.parquet" ] || "$PY" -I "$HERE/../mecklenburg/fetch_layer.py" "$URL" "$D/dhhs/pwqd_nc.parquet" "$FIELDS" --no-geometry --batch 2000
-"$PY" "$HERE/statewide_epa_gap.py" "$D/dhhs/pwqd_nc.parquet" "$TIGER" "$D/raw/epa_well_estimates_2020_blocks_NC.csv" "$HERE/statewide_epa_gap.json"
+"$PY" "$HERE/statewide_epa_gap.py" "$D/dhhs/pwqd_nc.parquet" "$TIGER" "$D/raw/epa_well_estimates_2020_blocks_NC.csv" "$HERE/statewide_epa_gap.json" \
+  --sab-blocks "$D/raw/epa_sab_v3_blocks_NC_raw.csv"
 "$PY" -m pytest -q "$HERE/tests"

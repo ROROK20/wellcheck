@@ -70,11 +70,11 @@ def present(v):
     return str(v).strip().lower().startswith("present")
 
 
-def share(mask, denom):
+def share(mask, denom, key="in_epa_zero_blocks"):
     n = int(denom.sum()); k = int((mask & denom).sum())
     if n < MIN_COUNT:
-        return {"n": None, "in_epa_zero_blocks": None, "share": None, "note": f"fewer than {MIN_COUNT}"}
-    return {"n": n, "in_epa_zero_blocks": k if (k >= MIN_COUNT or k == 0) else None, "share": round(k / n, 4)}
+        return {"n": None, key: None, "share": None, "note": f"fewer than {MIN_COUNT}"}
+    return {"n": n, key: k if (k >= MIN_COUNT or k == 0) else None, "share": round(k / n, 4)}
 
 
 def locations(t):
@@ -116,6 +116,7 @@ def locations(t):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pwqd"); ap.add_argument("tiger_zip"); ap.add_argument("epa_csv"); ap.add_argument("out_json")
+    ap.add_argument("--sab-blocks", help="EPA SAB v3 block assignments CSV (GEOID20, PWSID, Area_Weight)")
     a = ap.parse_args()
     import geopandas as gpd
 
@@ -146,6 +147,19 @@ def main():
     far100 = pd.Series(False, index=j.index); far100.loc[d_m.index[d_m >= 100]] = True
     far250 = pd.Series(False, index=j.index); far250.loc[d_m.index[d_m >= 250]] = True
 
+    sab_part = {}
+    if a.sab_blocks:
+        sab = pd.read_csv(a.sab_blocks, dtype={"GEOID20": str, "PWSID": str}, usecols=["GEOID20", "Area_Weight"])
+        in_sab = j.GEOID20.map(sab.groupby("GEOID20").Area_Weight.sum()).fillna(0) >= 0.5
+        sab_part = {"why_mapped_service_areas": {
+            "what": "Share of tested wells whose 2020 block is at least half inside a mapped community water system "
+                    "service area (EPA SAB v3 block assignments).",
+            "wells_in_epa_zero_blocks": share(in_sab, zero, "inside_service_area"),
+            "wells_in_blocks_epa_credits_with_wells": share(in_sab, ~zero, "inside_service_area"),
+            "east_of_lon_minus_78": {"in_epa_zero_blocks": share(zero, j.lon > -78.0),
+                                     "zero_block_wells_inside_service_areas": share(in_sab, zero & (j.lon > -78.0),
+                                                                                    "inside_service_area")},
+        }}
     out = {
         "generated": datetime.date.today().isoformat(),
         "what": ("NC DHHS state-lab-tested private wells (2009 on, all counties): share sitting in 2020 census blocks "
@@ -168,6 +182,7 @@ def main():
         "existing_wells_only": share(zero, ~j.any_new_well_test.astype(bool)),
         "over_a_health_limit": {f: share(zero, j[f].astype(bool)) for f in flags},
         "any_health_limit_exceeded": share(zero, j[flags].any(axis=1)),
+        **sab_part,
     }
     by_c = {}
     for c, g in j.groupby(j.county.astype(str).str.title()):
