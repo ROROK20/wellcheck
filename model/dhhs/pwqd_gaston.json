@@ -1,0 +1,132 @@
+{
+  "generated": "2026-12-02",
+  "county": "Gaston",
+  "what": "Homes with at least one NC DHHS state-lab private-well test (confirmed wells): share flagged by each method. Recall-type numbers only; the database has no 'no well' rows.",
+  "rows_in_database": 7111,
+  "rows_matched_by_address": 3469,
+  "rows_matched_by_coordinates": 508,
+  "rows_unmatched": 3134,
+  "homes_scored": 117114,
+  "model_flags_total": 26927,
+  "rule_flags_total": 24781,
+  "all_tested_homes": {
+    "tested_well_homes": 1045,
+    "rule_flags": {
+      "n": 1045,
+      "flagged": 839,
+      "share": 0.8029
+    },
+    "model_flags": {
+      "n": 1045,
+      "flagged": 893,
+      "share": 0.8545
+    },
+    "model_top_same_count_as_rule": {
+      "n": 1045,
+      "flagged": 846,
+      "share": 0.8096
+    },
+    "epa_block_says_wells": {
+      "n": 1045,
+      "flagged": 681,
+      "share": 0.6517
+    },
+    "inside_epa_service_area": {
+      "n": 1045,
+      "flagged": 186,
+      "share": 0.178
+    },
+    "in_blocks_epa_assigns_no_wells": {
+      "n": 1045,
+      "flagged": 364,
+      "share": 0.3483
+    },
+    "inside_town_limits": {
+      "n": 1045,
+      "flagged": 74,
+      "share": 0.0708
+    }
+  },
+  "tested_2015_or_later": {
+    "tested_well_homes": 518,
+    "rule_flags": {
+      "n": 518,
+      "flagged": 425,
+      "share": 0.8205
+    },
+    "model_flags": {
+      "n": 518,
+      "flagged": 456,
+      "share": 0.8803
+    },
+    "model_top_same_count_as_rule": {
+      "n": 518,
+      "flagged": 434,
+      "share": 0.8378
+    },
+    "epa_block_says_wells": {
+      "n": 518,
+      "flagged": 341,
+      "share": 0.6583
+    },
+    "inside_epa_service_area": {
+      "n": 518,
+      "flagged": 80,
+      "share": 0.1544
+    },
+    "in_blocks_epa_assigns_no_wells": {
+      "n": 518,
+      "flagged": 177,
+      "share": 0.3417
+    },
+    "inside_town_limits": {
+      "n": 518,
+      "flagged": 28,
+      "share": 0.0541
+    }
+  },
+  "tested_homes_built_2005_or_later": {
+    "tested_well_homes": 235,
+    "rule_flags": {
+      "n": 235,
+      "flagged": 197,
+      "share": 0.8383
+    },
+    "model_flags": {
+      "n": 235,
+      "flagged": 205,
+      "share": 0.8723
+    },
+    "model_top_same_count_as_rule": {
+      "n": 235,
+      "flagged": 192,
+      "share": 0.817
+    },
+    "epa_block_says_wells": {
+      "n": 235,
+      "flagged": 150,
+      "share": 0.6383
+    },
+    "inside_epa_service_area": {
+      "n": 235,
+      "flagged": 31,
+      "share": 0.1319
+    },
+    "in_blocks_epa_assigns_no_wells": {
+      "n": 235,
+      "flagged": 85,
+      "share": 0.3617
+    },
+    "inside_town_limits": {
+      "n": 235,
+      "flagged": 14,
+      "share": 0.0596
+    }
+  },
+  "min_count_shown": 5,
+  "arsenic": {
+    "tests_with_arsenic_result": 6153,
+    "share_above_0.010_mg_L": 0.0254,
+    "note": "'<' values are treated as at the reporting limit (not above 0.010)."
+  }
+}

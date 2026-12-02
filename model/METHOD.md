@@ -449,3 +449,30 @@ bash public/model/mecklenburg/run_meck.sh /Users/rohank/wellcheck/data ~/Downloa
 and features, runs transfer and local tests with bootstraps (`evaluate_meck.py`, about 45 minutes), writes
 `results_meck.json`, and runs `mecklenburg/tests/test_meck.py`. Those tests cover the label rules on a small synthetic
 map, the home-type mapping, and a check that `results_meck.json` holds no house-level data.
+
+## Gaston check against state well-test records (`dhhs/check_pwqd.py`)
+
+Added Dec 2, 2026. Source: the NC DHHS Private Well Water Quality Database (public ArcGIS table of state-lab results
+for private-well samples sent in by county health departments, 2009 on). Only the fields listed in `dhhs/run_pwqd.sh`
+are downloaded; raw rows stay in the private data folder. Output: `dhhs/pwqd_gaston.json` (county totals only,
+counts under 5 hidden).
+
+Every row is a private well someone tested, so a matched home is a confirmed well. There are no "no well" rows, so
+**only recall can be measured here** (the share of known wells each method flags), not precision or false alarms.
+Tested wells are also not a random sample of wells: the county's free-testing outreach has targeted areas known to be
+on wells, which favors every method that relies on service-area maps.
+
+- Gaston has 7,111 test records on 1,273 distinct addresses. 1,045 residential homes matched (by house number, street
+  and ZIP, else by the geocoded point within 150 ft).
+- Of those 1,045 confirmed-well homes: the model flags 85% (it flags 26,927 homes countywide); the WellCheck rule 80%
+  (24,781 homes); the model's top 24,781 homes, the same list size as the rule, 81%; EPA's 2020 block estimate 65%.
+- 18% of the confirmed-well homes sit inside EPA service-area polygons, 35% sit in census blocks EPA assigns zero
+  wells, and 7% are inside town limits.
+- Same pattern for homes tested 2015 or later (518 homes: model 88%, rule 82%, EPA 66%) and for homes built 2005 or
+  later (235 homes: model 87%, rule 84%, EPA 64%).
+- About 2.5% of arsenic results are above 0.010 mg/L (6,153 results; "<" values counted at the reporting limit).
+
+What this shows: on real Gaston wells, the house-level list catches about 20 points more known wells than EPA's block
+estimate. At the same list size, the model and the simple rule are about even here (81% vs 80%), which matches the
+earlier finding that the Gaston model, trained on presumed labels, mostly reproduces the rule. The real accuracy test
+in Gaston still needs the county's permit records.
