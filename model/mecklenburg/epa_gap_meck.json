@@ -1,0 +1,23 @@
+{
+  "generated": "2026-12-02",
+  "what": "Permitted-well homes in census blocks where EPA's 2020 block estimate assigns no well households.",
+  "epa_well_households_county": 2769,
+  "epa_housing_units_county": 474637,
+  "labeled_permitted_well_homes": {
+    "homes": 4889,
+    "in_blocks_epa_assigns_no_wells": 3939,
+    "share": 0.8057
+  },
+  "all_addresses_tied_to_a_permit": {
+    "homes": 9092,
+    "in_blocks_epa_assigns_no_wells": 7957,
+    "share": 0.8752
+  },
+  "permitted_well_homes_built_2005_or_later": {
+    "homes": 822,
+    "in_blocks_epa_assigns_no_wells": 520,
+    "share": 0.6326
+  },
+  "blocks_with_a_permitted_well": 1117,
+  "of_those_blocks_epa_assigns_no_wells": 1013
+}

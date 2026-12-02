@@ -383,6 +383,20 @@ advance:
 
 The ranking (model first, EPA and the rule behind) holds in every version.
 
+### Where EPA's block estimate misses wells (`epa_gap_meck.py`)
+
+Counts from `mecklenburg/epa_gap_meck.json`. EPA's 2020 block estimate adds up to **2,769** well households in the
+whole county (over the 474,637 housing units in blocks that hold an address point).
+
+- **81%** of the 4,889 labeled permitted-well homes (3,939) sit in census blocks where EPA's estimate assigns **no**
+  well households. Counting every address tied to a permit, including apartments and townhouses: 88% (7,957 of 9,092).
+- Of the 1,117 blocks with at least one permitted-well home, EPA assigns zero wells to 1,013.
+- **Cleaner subset** (homes built 2005 or later, when permit records are complete and a recent well is unlikely to
+  have been replaced by a city connection): 63% (520 of 822) are still in blocks EPA assigns no wells.
+- Caveat: some older permitted wells may since have connected to public water (1,191 pre-2005 well homes are within
+  300 ft of a hydrant). Even removing all of them, 3,698 single-family permitted-well homes remain, more than EPA's
+  2,769 well households for the entire county.
+
 ### What this shows, and what it does not
 
 1. **The headline Gaston numbers do not carry over.** F1 0.78 against presumed Gaston labels became 0.27 against real
