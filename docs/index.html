@@ -429,7 +429,7 @@ footer p{max-width:none}
 <section class="hero" id="top" aria-labelledby="h1">
 <div class="wrap hero-grid">
 <div class="intro">
-<p class="kicker">Gaston County, NC · Student prototype · Dec 1, 2026</p>
+<p class="kicker">Gaston County, NC · Student prototype · Dec 2, 2026</p>
 <h1 id="h1">WellCheck uses AI and public property data to find homes on untested private wells and get them safe water.</h1>
 </div>
 <div class="hero-lede">
@@ -449,10 +449,10 @@ footer p{max-width:none}
 </div>
 </div>
 <div class="where">
-<h2>Where it stands on Dec 1, 2026</h2>
+<h2>Where it stands on Dec 2, 2026</h2>
 <ul>
 <li><span class="chip built">Built</span><span>A house-level table of <span data-t="homes">117,114</span> Gaston County homes from public data, compared with EPA's estimate.</span></li>
-<li><span class="chip wip">In progress</span><span>A first model, tested on presumed labels in Gaston and on 4,889 real permitted wells in neighboring Mecklenburg (<a href="#model-results">results</a>). Next: Gaston's own well records.</span></li>
+<li><span class="chip wip">In progress</span><span>A first model, tested on presumed labels in Gaston, on 4,889 real permitted wells in neighboring Mecklenburg, and against 1,045 Gaston homes with a state-lab well test (<a href="#model-results">results</a>). Next: Gaston's own well permits.</span></li>
 <li><span class="chip plan">Planned</span><span>A risk layer, and a pilot with the health department if it agrees to one.</span></li>
 </ul>
 <a class="go" href="#status">Full status and roadmap</a>
@@ -589,7 +589,7 @@ footer p{max-width:none}
 
 <section class="band" id="model-results" aria-labelledby="mr-h">
 <div class="wrap">
-<h2 id="mr-h">Model results <span class="chip wip">First version · presumed labels · Dec 1, 2026</span></h2>
+<h2 id="mr-h">Model results <span class="chip wip">First version · Dec 2, 2026</span></h2>
 <p><b>Labels.</b> Real well locations haven't arrived, so this version uses public water-connection records. Inside Gastonia's (Two Rivers Utilities) and Belmont's own water service areas, a home with a water meter or service line on or next to its lot counts as public water, and a home with none within 300 feet counts as a <em>presumed</em> well. These are presumptions, not well tests. 31,435 homes are labeled, 1,121 of them presumed wells. Apartments, townhomes, mobile-home parks and new builds are left out, because many homes can share one meter. The label rules were fixed before training, and the one revision is published.</p>
 <p><b>Test.</b> Whole census block groups are held out (5 folds), so every score is on neighborhoods the model never saw. The model is gradient boosting on 16 public inputs (service-area position, distance to a fire hydrant, lot size, year built, home type and others). None of them comes from the meter or service-line data.</p>
 <div class="scroll"><table class="groups">
@@ -613,13 +613,15 @@ footer p{max-width:none}
 <tr><th scope="row">WellCheck's simple rule</th><td class="n">0.24</td><td class="n">0.17</td><td class="n">0.20</td><td class="n">0.58</td></tr>
 </tbody></table></div>
 <p><b>What it shows.</b> On real wells, retrained on the county's own records, the model ranks homes far better than EPA's estimate (AUC 0.96 vs 0.59; F1 ahead by 0.05 to 0.30, 95% interval). Inside public-water service areas, where 77% of these wells are, it finds 42% of them; EPA's map finds 1% and the simple rule none. 81% of these permitted-well homes sit in census blocks where EPA's map counts no wells at all (63% of those built since 2005). Among homes built since 2005, where well records are most complete, it scores F1 0.57 (EPA 0.36). The bad news: WellCheck's simple rule, which worked in rural Gaston, fails in more urban Mecklenburg (F1 0.20), and the Gaston model applied unchanged is only slightly better than EPA there (F1 0.27 vs 0.23, within noise), though it ranks homes much better (AUC 0.90). The lesson: the model must be retrained on each county's own well records, which is why getting Gaston's permits matters. Mecklenburg is more urban than Gaston, so these are not accuracy numbers for Gaston.</p>
+<h3>First check on real Gaston wells: state-lab well tests</h3>
+<p>The state lab's private-well test records (NC DHHS, 2009 on) list wells that someone sent in for testing. 1,045 Gaston homes matched a test on file. WellCheck's list included 85% of them, the simple rule 80%, and EPA's block map 65%. EPA's map and WellCheck flag about as many homes (26,565 and 26,927), so that gap is not just a longer list. At exactly the rule's list size, the model includes 81%: in Gaston it is about even with the rule. 35% of these tested wells sit in census blocks where EPA's map counts no wells, and 18% are inside public-water service areas. These records only list wells someone tested, so they show how many real wells each method catches, not how many homes it flags by mistake. Gaston's permits are still the real test.</p>
 <div class="notyet">
-<p><b>Not done yet, in plain terms:</b> there are no real well labels for Gaston yet. Accuracy numbers come from presumed labels in Gaston and real permitted wells in Mecklenburg, and are marked that way. There is no health-department pilot. There are no partners. Gaston County Environmental Health talked with me on Dec 1, 2026, and its data analyst is to contact me about a data agreement; nothing is signed.</p>
+<p><b>Not done yet, in plain terms:</b> there is no full accuracy test for Gaston yet. The state-lab records above only count wells someone tested, so they can't show false alarms; accuracy numbers come from presumed labels in Gaston and real permitted wells in Mecklenburg, and are marked that way. There is no health-department pilot. There are no partners. Gaston County Environmental Health talked with me on Dec 1, 2026, and its data analyst is to contact me about a data agreement; nothing is signed.</p>
 </div>
-<p>Code, rules and every number: <a href="https://github.com/ROROK20/wellcheck/tree/main/model">model/ on GitHub</a> (METHOD.md, results.json, mecklenburg/results_meck.json).</p>
+<p>Code, rules and every number: <a href="https://github.com/ROROK20/wellcheck/tree/main/model">model/ on GitHub</a> (METHOD.md, results.json, mecklenburg/results_meck.json, dhhs/pwqd_gaston.json).</p>
 <h3>Limits</h3>
 <ul>
-<li>Nothing for Gaston has been checked against real well records yet. The Gaston model results use presumed labels; the only real-well test is in Mecklenburg, a more urban county.</li>
+<li>In Gaston, the only real-well check so far uses state-lab test records, which list only wells someone tested (new wells must be tested, and some programs offered free tests to known well owners), so they can't measure false alarms. The full real-well test is in Mecklenburg, a more urban county.</li>
 <li>EPA's service-area maps have gaps. Cramerton has no mapped service area, so its homes show as a map gap, not as wells.</li>
 <li>Like the county's own method, the current rule never counts a home inside town limits as a likely well: town homes outside EPA's mapped service areas are treated as a map gap. Wells inside town limits are a known blind spot that the trained model has to test.</li>
 <li>Being inside a service area doesn't always mean being connected to it, and being outside doesn't prove a home has a well.</li>
@@ -726,7 +728,7 @@ footer p{max-width:none}
 <h3 id="st-p"><span class="chip wip">In progress</span></h3>
 <ul>
 <li>Real well locations for training and testing. Gaston County Environmental Health and UNC's NCWELL team have been contacted about well permits and well-test records; neither has shared data yet.</li>
-<li>The model: a first version is trained and tested on presumed labels in Gaston and on real permitted wells in Mecklenburg (see <a href="#model-results">Model results</a>). It still has to be checked against Gaston's real well locations.</li>
+<li>The model: a first version is trained and tested on presumed labels in Gaston and on real permitted wells in Mecklenburg (see <a href="#model-results">Model results</a>). In Gaston it has been checked against state-lab well-test records, which list only wells someone tested; it still has to be checked against Gaston's well permits.</li>
 </ul>
 </section>
 <section aria-labelledby="st-l">
