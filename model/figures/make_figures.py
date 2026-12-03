@@ -8,6 +8,7 @@ Inputs (all public, all aggregate):
   ../mecklenburg/epa_gap_meck.json          where EPA's block estimate assigns no wells (Fig. 3)
   ../dhhs/statewide_epa_gap.json            statewide tested wells vs EPA zero-well blocks (Fig. 4; county
                                             boundaries: public Census cartographic file)
+  ../multicounty_summary.json               three counties: F1 and AUC by method (Fig. 5)
 
 Colors: model blue, EPA orange, rule aqua (validated all-pairs for color-vision deficiency);
 every series is also direct-labeled and baselines are dashed, so color is never the only cue.
@@ -208,8 +209,45 @@ def fig_statewide_map():
     save(fig, "fig4_statewide_epa_gap")
 
 
+def fig_three_counties():
+    """F1 and AUC by county: model trained on local records vs EPA's block estimate and the WellCheck rule."""
+    p = HERE.parent / "multicounty_summary.json"
+    if not p.exists():
+        print("skip fig5: run multicounty_summary.py first"); return
+    d = json.loads(p.read_text())
+    counties = ["Mecklenburg", "Wake", "Buncombe"]
+    methods = [("model", "WellCheck (local records)", BLUE), ("epa_block_050", "EPA block estimate", ORANGE),
+               ("rule_wellcheck", "Outside-waterline rule", AQUA)]
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
+    w = 0.26
+    for ax, metric, title, ylim in ((axes[0], "f1", "F1 (yes/no predictions)", (0, 0.65)),
+                                    (axes[1], "auc", "AUC (ranking quality)", (0.5, 1.0))):
+        for ci, c in enumerate(counties):
+            L = d[c]["local_model_heldout_block_groups"]
+            for mi, (m, _, col) in enumerate(methods):
+                v = L[m][metric]
+                x = ci + (mi - 1) * (w + 0.02)
+                base = ylim[0]
+                ax.bar(x, v - base, bottom=base, width=w, color=col, edgecolor="white", linewidth=2)
+                ax.text(x, v + 0.01, f"{v:.2f}", ha="center", va="bottom", fontsize=8, color=INK)
+        n = [d[c]["local_model_heldout_block_groups"]["model"]["n_well"] for c in counties]
+        ax.set_xticks(range(3), [f"{c}\n{k:,} wells" for c, k in zip(counties, n)], fontsize=8.5)
+        ax.set_ylim(*ylim)
+        ax.grid(axis="x", visible=False)
+        ax.set_title(title, loc="left", fontsize=10.5, color=INK)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for _, _, c in methods]
+    fig.legend(handles, [m[1] for m in methods], frameon=False, loc="lower center", ncol=3, fontsize=9,
+               bbox_to_anchor=(0.5, -0.13))
+    fig.suptitle("Trained on each county's own well records, WellCheck beats EPA's block estimate and the simple rule "
+                 "(held-out neighborhoods)", x=0.01, y=1.04, ha="left", fontsize=10.5, color=INK)
+    fig.text(0.01, -0.2, "F1 is a lower bound for every method: unrecorded wells count as 'no well'. AUC axis starts "
+             "at 0.5 (random ranking).", fontsize=8.5, color=INK2)
+    save(fig, "fig5_three_counties")
+
+
 if __name__ == "__main__":
     fig_learning_curve()
     fig_inside_outside()
     fig_epa_gap()
     fig_statewide_map()
+    fig_three_counties()
