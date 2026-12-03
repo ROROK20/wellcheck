@@ -1,0 +1,6094 @@
+{
+ "generated": "2026-12-02",
+ "what": "Real-label test in Wake County, NC: homes tied to a county private-well record as positives",
+ "positive_class": "home tied to a qualifying Wake County well record (labels_wake.py)",
+ "negative_class": "no well on record (noisy: unrecorded older wells exist)",
+ "precision_note": "precision is a LOWER bound for every method, because some negatives are unrecorded wells",
+ "suppression": "counts of 1 to 4 are shown as '<5'; metric rows with 1 to 4 wells or non-wells are suppressed",
+ "provenance": {
+  "scripts": [
+   "public/model/wake/fetch_wake.sh",
+   "public/model/wake/fetch_layer_wake.py",
+   "public/model/wake/prep_wake.py",
+   "public/model/wake/build_homes_wake.py",
+   "public/model/wake/labels_wake.py",
+   "public/model/wake/features_wake.py",
+   "public/model/wake/evaluate_wake.py",
+   "public/model/features.py",
+   "public/model/train.py",
+   "public/model/evaluate.py",
+   "public/model/mecklenburg/evaluate_meck.py"
+  ],
+  "label_rules": {
+   "qualifying_status": [
+    "",
+    "ACTIVE"
+   ],
+   "uncertain_status": [
+    "INACTIVE"
+   ],
+   "abandoned_status": [
+    "ABANDONED"
+   ],
+   "abandoned_only_homes": "left out (ambiguous); counted as public in 'abandoned_public'",
+   "orphan_well_radius_ft": 100,
+   "label_home_types": [
+    "DW",
+    "MOD",
+    "SFR",
+    "SW"
+   ],
+   "excluded_words": [
+    "TOWNHOUSE",
+    "TOWN HOUSE",
+    "CONDO"
+   ],
+   "max_homes_per_parcel": 2,
+   "new_build_year": 2024
+  },
+  "features": [
+   "in_service_area",
+   "signed_edge_ft",
+   "dist_hydrant_ft",
+   "acres",
+   "year_built",
+   "duse",
+   "bldg_value",
+   "n_buildings",
+   "largest_bldg_sqft",
+   "homes_500ft",
+   "homes_1500ft",
+   "epa_well_share",
+   "epa_prob_public",
+   "urban_block",
+   "unincorporated",
+   "in_flood"
+  ],
+  "model_params": {
+   "n_estimators": 300,
+   "learning_rate": 0.05,
+   "num_leaves": 31,
+   "min_child_samples": 40,
+   "subsample": 0.8,
+   "subsample_freq": 1,
+   "colsample_bytree": 0.8,
+   "reg_lambda": 1.0,
+   "random_state": 0,
+   "verbose": -1
+  },
+  "feature_not_built_identically": {
+   "dist_hydrant_ft": "county road-network distance to the nearest hydrant (no public countywide hydrant points); Gaston and Mecklenburg use straight-line distance",
+   "n_buildings, largest_bldg_sqft": "Microsoft roof footprints (Mecklenburg: county roof footprints; Gaston: assessor sketch pieces)"
+  },
+  "cleaner_subset_years": {
+   "permit_start_year": 1997,
+   "statewide_permit_law_year": 2009
+  },
+  "bootstrap": "1000 resamples of whole 2020 census block groups"
+ },
+ "label_counts": {
+  "excluded": 293964,
+  "public": 279264,
+  "well": 9603,
+  "ambiguous": 990
+ },
+ "label_counts_before_exclusions": {
+  "public": 559301,
+  "well": 16967,
+  "ambiguous": 7553
+ },
+ "homes_tied_only_to_abandoned_records": 2390,
+ "labeled_by_wellcheck_group": {
+  "edge_inside_within_500ft|public": 55461,
+  "edge_inside_within_500ft|well": 1362,
+  "gap_town_outside_polygons|public": 64931,
+  "gap_town_outside_polygons|well": 126,
+  "likely_public|public": 131730,
+  "likely_public|well": 577,
+  "likely_well|public": 27142,
+  "likely_well|well": 7538
+ },
+ "wells_among_labeled": {
+  "total": 9603,
+  "inside_epa_service_area": 1939,
+  "unincorporated": 9193,
+  "built_1997_or_later": 5902,
+  "built_2009_or_later": 2037
+ },
+ "labeled_homes": {
+  "total": 288867,
+  "block_groups": 579,
+  "built_1997_or_later": 161703
+ },
+ "epa_share_missing_among_labeled": 2907,
+ "permit_start_year_evidence": {
+  "rule": "first year built from which >= 50% of likely-well-group homes carry a qualifying record, every year through 2023; if none, the change point (largest rise in pooled share, 5 build years before vs from)",
+  "year_by_main_rule": null,
+  "year_used_and_rule": [
+   1997,
+   "fallback_change_point"
+  ],
+  "by_year_built": {
+   "1975": {
+    "homes": 366,
+    "share_with_record": 0.128
+   },
+   "1976": {
+    "homes": 406,
+    "share_with_record": 0.131
+   },
+   "1977": {
+    "homes": 544,
+    "share_with_record": 0.097
+   },
+   "1978": {
+    "homes": 605,
+    "share_with_record": 0.126
+   },
+   "1979": {
+    "homes": 649,
+    "share_with_record": 0.091
+   },
+   "1980": {
+    "homes": 461,
+    "share_with_record": 0.141
+   },
+   "1981": {
+    "homes": 392,
+    "share_with_record": 0.112
+   },
+   "1982": {
+    "homes": 307,
+    "share_with_record": 0.111
+   },
+   "1983": {
+    "homes": 654,
+    "share_with_record": 0.127
+   },
+   "1984": {
+    "homes": 776,
+    "share_with_record": 0.112
+   },
+   "1985": {
+    "homes": 941,
+    "share_with_record": 0.113
+   },
+   "1986": {
+    "homes": 947,
+    "share_with_record": 0.086
+   },
+   "1987": {
+    "homes": 837,
+    "share_with_record": 0.099
+   },
+   "1988": {
+    "homes": 692,
+    "share_with_record": 0.127
+   },
+   "1989": {
+    "homes": 572,
+    "share_with_record": 0.108
+   },
+   "1990": {
+    "homes": 561,
+    "share_with_record": 0.116
+   },
+   "1991": {
+    "homes": 457,
+    "share_with_record": 0.105
+   },
+   "1992": {
+    "homes": 662,
+    "share_with_record": 0.089
+   },
+   "1993": {
+    "homes": 846,
+    "share_with_record": 0.099
+   },
+   "1994": {
+    "homes": 1148,
+    "share_with_record": 0.1
+   },
+   "1995": {
+    "homes": 987,
+    "share_with_record": 0.094
+   },
+   "1996": {
+    "homes": 997,
+    "share_with_record": 0.131
+   },
+   "1997": {
+    "homes": 850,
+    "share_with_record": 0.418
+   },
+   "1998": {
+    "homes": 807,
+    "share_with_record": 0.494
+   },
+   "1999": {
+    "homes": 802,
+    "share_with_record": 0.476
+   },
+   "2000": {
+    "homes": 848,
+    "share_with_record": 0.439
+   },
+   "2001": {
+    "homes": 737,
+    "share_with_record": 0.426
+   },
+   "2002": {
+    "homes": 738,
+    "share_with_record": 0.423
+   },
+   "2003": {
+    "homes": 583,
+    "share_with_record": 0.477
+   },
+   "2004": {
+    "homes": 522,
+    "share_with_record": 0.427
+   },
+   "2005": {
+    "homes": 568,
+    "share_with_record": 0.445
+   },
+   "2006": {
+    "homes": 590,
+    "share_with_record": 0.125
+   },
+   "2007": {
+    "homes": 504,
+    "share_with_record": 0.107
+   },
+   "2008": {
+    "homes": 313,
+    "share_with_record": 0.249
+   },
+   "2009": {
+    "homes": 132,
+    "share_with_record": 0.227
+   },
+   "2010": {
+    "homes": 133,
+    "share_with_record": 0.391
+   },
+   "2011": {
+    "homes": 153,
+    "share_with_record": 0.327
+   },
+   "2012": {
+    "homes": 133,
+    "share_with_record": 0.383
+   },
+   "2013": {
+    "homes": 200,
+    "share_with_record": 0.265
+   },
+   "2014": {
+    "homes": 290,
+    "share_with_record": 0.566
+   },
+   "2015": {
+    "homes": 305,
+    "share_with_record": 0.577
+   },
+   "2016": {
+    "homes": 334,
+    "share_with_record": 0.404
+   },
+   "2017": {
+    "homes": 373,
+    "share_with_record": 0.314
+   },
+   "2018": {
+    "homes": 403,
+    "share_with_record": 0.372
+   },
+   "2019": {
+    "homes": 437,
+    "share_with_record": 0.293
+   },
+   "2020": {
+    "homes": 509,
+    "share_with_record": 0.295
+   },
+   "2021": {
+    "homes": 441,
+    "share_with_record": 0.249
+   },
+   "2022": {
+    "homes": 386,
+    "share_with_record": 0.415
+   },
+   "2023": {
+    "homes": 319,
+    "share_with_record": 0.42
+   }
+  }
+ },
+ "label_profile": {
+  "well": {
+   "homes": 9603,
+   "inside_epa_service_area": 0.2019,
+   "unincorporated": 0.9573,
+   "hydrant_road_distance_missing": 0.0,
+   "within_300ft_road_of_hydrant": 0.126,
+   "median_hydrant_road_ft": 2767.3,
+   "median_homes_500ft": 9.0,
+   "median_acres": 1.152,
+   "median_year_built": 1999.0
+  },
+  "public": {
+   "homes": 279264,
+   "inside_epa_service_area": 0.6703,
+   "unincorporated": 0.2157,
+   "hydrant_road_distance_missing": 0.0,
+   "within_300ft_road_of_hydrant": 0.7581,
+   "median_hydrant_road_ft": 153.8,
+   "median_homes_500ft": 39.0,
+   "median_acres": 0.28,
+   "median_year_built": 1999.0
+  },
+  "wells_within_300ft_road_of_hydrant_built_before_cleaner_year_or_unknown": 687
+ },
+ "hydrant_distance_check": {
+  "what": "labeled homes in Cary, Morrisville and Fuquay-Varina (the towns whose utility publishes hydrant points): county road distance vs straight-line distance to the nearest published hydrant",
+  "homes": 58495,
+  "median_road_ft": 132.9,
+  "median_straight_line_ft": 154.4,
+  "median_ratio_road_to_straight": 0.841,
+  "share_within_300ft_road": 0.9221,
+  "share_within_300ft_straight": 0.9393
+ },
+ "transfer_from_mecklenburg": {
+  "full16": {
+   "mecklenburg_cutoff": 0.1691,
+   "mecklenburg_own_bg5": {
+    "n": 270438,
+    "n_well": 4889,
+    "precision": 0.3167,
+    "recall": 0.5081,
+    "f1": 0.3902,
+    "auc": 0.956
+   },
+   "pooled": {
+    "model": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 8231,
+     "fp": 44677,
+     "fn": 1372,
+     "tn": 234587,
+     "precision": 0.1556,
+     "recall": 0.8571,
+     "f1": 0.2633,
+     "auc": 0.9102,
+     "avg_precision": 0.1983,
+     "balanced_accuracy": 0.8486
+    },
+    "epa_block_050": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 6062,
+     "fp": 39189,
+     "fn": 3541,
+     "tn": 240075,
+     "precision": 0.134,
+     "recall": 0.6313,
+     "f1": 0.221,
+     "auc": 0.7455,
+     "avg_precision": 0.0968,
+     "balanced_accuracy": 0.7455
+    },
+    "epa_block_cal": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 6062,
+     "fp": 39189,
+     "fn": 3541,
+     "tn": 240075,
+     "precision": 0.134,
+     "recall": 0.6313,
+     "f1": 0.221,
+     "auc": 0.7455,
+     "avg_precision": 0.0968,
+     "balanced_accuracy": 0.7455
+    },
+    "rule_outside": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7664,
+     "fp": 92073,
+     "fn": 1939,
+     "tn": 187191,
+     "precision": 0.0768,
+     "recall": 0.7981,
+     "f1": 0.1402,
+     "auc": 0.7342,
+     "avg_precision": 0.068,
+     "balanced_accuracy": 0.7342
+    },
+    "rule_wellcheck": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7538,
+     "fp": 27142,
+     "fn": 2065,
+     "tn": 252122,
+     "precision": 0.2174,
+     "recall": 0.785,
+     "f1": 0.3404,
+     "auc": 0.8439,
+     "avg_precision": 0.1778,
+     "balanced_accuracy": 0.8439
+    }
+   },
+   "subgroups": {
+    "inside_epa_service_area": {
+     "model": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 1343,
+      "fp": 22887,
+      "fn": 596,
+      "tn": 164304,
+      "precision": 0.0554,
+      "recall": 0.6926,
+      "f1": 0.1026,
+      "auc": 0.8984,
+      "avg_precision": 0.0569,
+      "balanced_accuracy": 0.7852
+     },
+     "epa_block_050": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 803,
+      "fp": 15727,
+      "fn": 1136,
+      "tn": 171464,
+      "precision": 0.0486,
+      "recall": 0.4141,
+      "f1": 0.087,
+      "auc": 0.6651,
+      "avg_precision": 0.0261,
+      "balanced_accuracy": 0.6651
+     },
+     "epa_block_cal": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 803,
+      "fp": 15727,
+      "fn": 1136,
+      "tn": 171464,
+      "precision": 0.0486,
+      "recall": 0.4141,
+      "f1": 0.087,
+      "auc": 0.6651,
+      "avg_precision": 0.0261,
+      "balanced_accuracy": 0.6651
+     },
+     "rule_outside": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1939,
+      "tn": 187191,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0103,
+      "balanced_accuracy": 0.5
+     },
+     "rule_wellcheck": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1939,
+      "tn": 187191,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0103,
+      "balanced_accuracy": 0.5
+     }
+    },
+    "outside_epa_service_area": {
+     "model": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 6888,
+      "fp": 21790,
+      "fn": 776,
+      "tn": 70283,
+      "precision": 0.2402,
+      "recall": 0.8987,
+      "f1": 0.3791,
+      "auc": 0.8818,
+      "avg_precision": 0.3084,
+      "balanced_accuracy": 0.831
+     },
+     "epa_block_050": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 5259,
+      "fp": 23462,
+      "fn": 2405,
+      "tn": 68611,
+      "precision": 0.1831,
+      "recall": 0.6862,
+      "f1": 0.2891,
+      "auc": 0.7157,
+      "avg_precision": 0.1498,
+      "balanced_accuracy": 0.7157
+     },
+     "epa_block_cal": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 5259,
+      "fp": 23462,
+      "fn": 2405,
+      "tn": 68611,
+      "precision": 0.1831,
+      "recall": 0.6862,
+      "f1": 0.2891,
+      "auc": 0.7157,
+      "avg_precision": 0.1498,
+      "balanced_accuracy": 0.7157
+     },
+     "rule_outside": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 7664,
+      "fp": 92073,
+      "fn": 0,
+      "tn": 0,
+      "precision": 0.0768,
+      "recall": 1.0,
+      "f1": 0.1427,
+      "auc": 0.5,
+      "avg_precision": 0.0768,
+      "balanced_accuracy": 0.5
+     },
+     "rule_wellcheck": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 126,
+      "tn": 64931,
+      "precision": 0.2174,
+      "recall": 0.9836,
+      "f1": 0.356,
+      "auc": 0.8444,
+      "avg_precision": 0.215,
+      "balanced_accuracy": 0.8444
+     }
+    },
+    "in_split_blocks": {
+     "model": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 4490,
+      "fp": 26041,
+      "fn": 481,
+      "tn": 8136,
+      "precision": 0.1471,
+      "recall": 0.9032,
+      "f1": 0.2529,
+      "auc": 0.6044,
+      "avg_precision": 0.1755,
+      "balanced_accuracy": 0.5706
+     },
+     "epa_block_050": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3074,
+      "fp": 18958,
+      "fn": 1897,
+      "tn": 15219,
+      "precision": 0.1395,
+      "recall": 0.6184,
+      "f1": 0.2277,
+      "auc": 0.5318,
+      "avg_precision": 0.1347,
+      "balanced_accuracy": 0.5318
+     },
+     "epa_block_cal": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3074,
+      "fp": 18958,
+      "fn": 1897,
+      "tn": 15219,
+      "precision": 0.1395,
+      "recall": 0.6184,
+      "f1": 0.2277,
+      "auc": 0.5318,
+      "avg_precision": 0.1347,
+      "balanced_accuracy": 0.5318
+     },
+     "rule_outside": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3792,
+      "fp": 13141,
+      "fn": 1179,
+      "tn": 21036,
+      "precision": 0.2239,
+      "recall": 0.7628,
+      "f1": 0.3462,
+      "auc": 0.6892,
+      "avg_precision": 0.2009,
+      "balanced_accuracy": 0.6892
+     },
+     "rule_wellcheck": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3786,
+      "fp": 11962,
+      "fn": 1185,
+      "tn": 22215,
+      "precision": 0.2404,
+      "recall": 0.7616,
+      "f1": 0.3655,
+      "auc": 0.7058,
+      "avg_precision": 0.2134,
+      "balanced_accuracy": 0.7058
+     }
+    },
+    "unincorporated": {
+     "model": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 8147,
+      "fp": 43102,
+      "fn": 1046,
+      "tn": 17145,
+      "precision": 0.159,
+      "recall": 0.8862,
+      "f1": 0.2696,
+      "auc": 0.6315,
+      "avg_precision": 0.2031,
+      "balanced_accuracy": 0.5854
+     },
+     "epa_block_050": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 6018,
+      "fp": 30276,
+      "fn": 3175,
+      "tn": 29971,
+      "precision": 0.1658,
+      "recall": 0.6546,
+      "f1": 0.2646,
+      "auc": 0.576,
+      "avg_precision": 0.1543,
+      "balanced_accuracy": 0.576
+     },
+     "epa_block_cal": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 6018,
+      "fp": 30276,
+      "fn": 3175,
+      "tn": 29971,
+      "precision": 0.1658,
+      "recall": 0.6546,
+      "f1": 0.2646,
+      "auc": 0.576,
+      "avg_precision": 0.1543,
+      "balanced_accuracy": 0.576
+     },
+     "rule_outside": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 1655,
+      "tn": 33105,
+      "precision": 0.2174,
+      "recall": 0.82,
+      "f1": 0.3436,
+      "auc": 0.6847,
+      "avg_precision": 0.2021,
+      "balanced_accuracy": 0.6847
+     },
+     "rule_wellcheck": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 1655,
+      "tn": 33105,
+      "precision": 0.2174,
+      "recall": 0.82,
+      "f1": 0.3436,
+      "auc": 0.6847,
+      "avg_precision": 0.2021,
+      "balanced_accuracy": 0.6847
+     }
+    },
+    "incorporated": {
+     "model": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 84,
+      "fp": 1575,
+      "fn": 326,
+      "tn": 217442,
+      "precision": 0.0506,
+      "recall": 0.2049,
+      "f1": 0.0812,
+      "auc": 0.8886,
+      "avg_precision": 0.0366,
+      "balanced_accuracy": 0.5988
+     },
+     "epa_block_050": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 44,
+      "fp": 8913,
+      "fn": 366,
+      "tn": 210104,
+      "precision": 0.0049,
+      "recall": 0.1073,
+      "f1": 0.0094,
+      "auc": 0.5333,
+      "avg_precision": 0.0022,
+      "balanced_accuracy": 0.5333
+     },
+     "epa_block_cal": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 44,
+      "fp": 8913,
+      "fn": 366,
+      "tn": 210104,
+      "precision": 0.0049,
+      "recall": 0.1073,
+      "f1": 0.0094,
+      "auc": 0.5333,
+      "avg_precision": 0.0022,
+      "balanced_accuracy": 0.5333
+     },
+     "rule_outside": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 126,
+      "fp": 64931,
+      "fn": 284,
+      "tn": 154086,
+      "precision": 0.0019,
+      "recall": 0.3073,
+      "f1": 0.0038,
+      "auc": 0.5054,
+      "avg_precision": 0.0019,
+      "balanced_accuracy": 0.5054
+     },
+     "rule_wellcheck": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 0,
+      "fp": 0,
+      "fn": 410,
+      "tn": 219017,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0019,
+      "balanced_accuracy": 0.5
+     }
+    },
+    "built_1997_or_later": {
+     "model": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 5143,
+      "fp": 16713,
+      "fn": 759,
+      "tn": 139088,
+      "precision": 0.2353,
+      "recall": 0.8714,
+      "f1": 0.3706,
+      "auc": 0.9346,
+      "avg_precision": 0.2526,
+      "balanced_accuracy": 0.8821
+     },
+     "epa_block_050": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 3949,
+      "fp": 20874,
+      "fn": 1953,
+      "tn": 134927,
+      "precision": 0.1591,
+      "recall": 0.6691,
+      "f1": 0.2571,
+      "auc": 0.7676,
+      "avg_precision": 0.1185,
+      "balanced_accuracy": 0.7676
+     },
+     "epa_block_cal": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 3949,
+      "fp": 20874,
+      "fn": 1953,
+      "tn": 134927,
+      "precision": 0.1591,
+      "recall": 0.6691,
+      "f1": 0.2571,
+      "auc": 0.7676,
+      "avg_precision": 0.1185,
+      "balanced_accuracy": 0.7676
+     },
+     "rule_outside": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 4827,
+      "fp": 66507,
+      "fn": 1075,
+      "tn": 89294,
+      "precision": 0.0677,
+      "recall": 0.8179,
+      "f1": 0.125,
+      "auc": 0.6955,
+      "avg_precision": 0.062,
+      "balanced_accuracy": 0.6955
+     },
+     "rule_wellcheck": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 4754,
+      "fp": 7488,
+      "fn": 1148,
+      "tn": 148313,
+      "precision": 0.3883,
+      "recall": 0.8055,
+      "f1": 0.524,
+      "auc": 0.8787,
+      "avg_precision": 0.3199,
+      "balanced_accuracy": 0.8787
+     }
+    },
+    "built_before_1997": {
+     "model": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 3051,
+      "fp": 27743,
+      "fn": 579,
+      "tn": 95175,
+      "precision": 0.0991,
+      "recall": 0.8405,
+      "f1": 0.1773,
+      "auc": 0.8709,
+      "avg_precision": 0.1142,
+      "balanced_accuracy": 0.8074
+     },
+     "epa_block_050": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2058,
+      "fp": 18012,
+      "fn": 1572,
+      "tn": 104906,
+      "precision": 0.1025,
+      "recall": 0.5669,
+      "f1": 0.1737,
+      "auc": 0.7102,
+      "avg_precision": 0.0706,
+      "balanced_accuracy": 0.7102
+     },
+     "epa_block_cal": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2058,
+      "fp": 18012,
+      "fn": 1572,
+      "tn": 104906,
+      "precision": 0.1025,
+      "recall": 0.5669,
+      "f1": 0.1737,
+      "auc": 0.7102,
+      "avg_precision": 0.0706,
+      "balanced_accuracy": 0.7102
+     },
+     "rule_outside": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2774,
+      "fp": 25206,
+      "fn": 856,
+      "tn": 97712,
+      "precision": 0.0991,
+      "recall": 0.7642,
+      "f1": 0.1755,
+      "auc": 0.7796,
+      "avg_precision": 0.0825,
+      "balanced_accuracy": 0.7796
+     },
+     "rule_wellcheck": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2724,
+      "fp": 19317,
+      "fn": 906,
+      "tn": 103601,
+      "precision": 0.1236,
+      "recall": 0.7504,
+      "f1": 0.2122,
+      "auc": 0.7966,
+      "avg_precision": 0.0999,
+      "balanced_accuracy": 0.7966
+     }
+    },
+    "built_2009_or_later": {
+     "model": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1871,
+      "fp": 6553,
+      "fn": 166,
+      "tn": 64700,
+      "precision": 0.2221,
+      "recall": 0.9185,
+      "f1": 0.3577,
+      "auc": 0.9548,
+      "avg_precision": 0.3213,
+      "balanced_accuracy": 0.9133
+     },
+     "epa_block_050": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1528,
+      "fp": 12747,
+      "fn": 509,
+      "tn": 58506,
+      "precision": 0.107,
+      "recall": 0.7501,
+      "f1": 0.1873,
+      "auc": 0.7856,
+      "avg_precision": 0.0872,
+      "balanced_accuracy": 0.7856
+     },
+     "epa_block_cal": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1528,
+      "fp": 12747,
+      "fn": 509,
+      "tn": 58506,
+      "precision": 0.107,
+      "recall": 0.7501,
+      "f1": 0.1873,
+      "auc": 0.7856,
+      "avg_precision": 0.0872,
+      "balanced_accuracy": 0.7856
+     },
+     "rule_outside": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1700,
+      "fp": 42171,
+      "fn": 337,
+      "tn": 29082,
+      "precision": 0.0387,
+      "recall": 0.8346,
+      "f1": 0.0741,
+      "auc": 0.6214,
+      "avg_precision": 0.0369,
+      "balanced_accuracy": 0.6214
+     },
+     "rule_wellcheck": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1660,
+      "fp": 2800,
+      "fn": 377,
+      "tn": 68453,
+      "precision": 0.3722,
+      "recall": 0.8149,
+      "f1": 0.511,
+      "auc": 0.8878,
+      "avg_precision": 0.3085,
+      "balanced_accuracy": 0.8878
+     }
+    }
+   },
+   "equal_budget": {
+    "rule_wellcheck": {
+     "homes_flagged": 34680,
+     "model_recall": 0.6144,
+     "model_precision": 0.1701,
+     "rule_wellcheck_recall": 0.785,
+     "rule_wellcheck_precision": 0.2174
+    },
+    "rule_outside": {
+     "homes_flagged": 99737,
+     "model_recall": 0.9918,
+     "model_precision": 0.0955,
+     "rule_outside_recall": 0.7981,
+     "rule_outside_precision": 0.0768
+    },
+    "epa_block_050": {
+     "homes_flagged": 45251,
+     "model_recall": 0.766,
+     "model_precision": 0.1626,
+     "epa_block_050_recall": 0.6313,
+     "epa_block_050_precision": 0.134
+    }
+   },
+   "bootstrap": {
+    "model_f1": [
+     0.2438,
+     0.2815
+    ],
+    "model_auc": [
+     0.8978,
+     0.921
+    ],
+    "epa_block_050_f1": [
+     0.2002,
+     0.241
+    ],
+    "epa_block_050_auc": [
+     0.7216,
+     0.7675
+    ],
+    "epa_block_cal_f1": [
+     0.2002,
+     0.241
+    ],
+    "epa_block_cal_auc": [
+     0.7216,
+     0.7675
+    ],
+    "rule_outside_f1": [
+     0.1189,
+     0.1623
+    ],
+    "rule_outside_auc": [
+     0.7168,
+     0.7521
+    ],
+    "rule_wellcheck_f1": [
+     0.3169,
+     0.3624
+    ],
+    "rule_wellcheck_auc": [
+     0.829,
+     0.8568
+    ],
+    "model_minus_epa_block_050_f1": [
+     0.0238,
+     0.0621
+    ],
+    "model_minus_epa_block_050_f1_share_above_0": 1.0,
+    "model_minus_epa_block_050_auc": [
+     0.1433,
+     0.188
+    ],
+    "model_minus_epa_block_050_auc_share_above_0": 1.0,
+    "model_minus_epa_block_cal_f1": [
+     0.0238,
+     0.0621
+    ],
+    "model_minus_epa_block_cal_f1_share_above_0": 1.0,
+    "model_minus_epa_block_cal_auc": [
+     0.1433,
+     0.188
+    ],
+    "model_minus_epa_block_cal_auc_share_above_0": 1.0,
+    "model_minus_rule_outside_f1": [
+     0.1001,
+     0.1454
+    ],
+    "model_minus_rule_outside_f1_share_above_0": 1.0,
+    "model_minus_rule_outside_auc": [
+     0.1551,
+     0.1974
+    ],
+    "model_minus_rule_outside_auc_share_above_0": 1.0,
+    "model_minus_rule_wellcheck_f1": [
+     -0.0958,
+     -0.0584
+    ],
+    "model_minus_rule_wellcheck_f1_share_above_0": 0.0,
+    "model_minus_rule_wellcheck_auc": [
+     0.0522,
+     0.0824
+    ],
+    "model_minus_rule_wellcheck_auc_share_above_0": 1.0,
+    "n_resamples": 1000,
+    "resampled_unit": "2020 census block group"
+   },
+   "bootstrap_cleaner_subset": {
+    "model_f1": [
+     0.3336,
+     0.4087
+    ],
+    "model_auc": [
+     0.9218,
+     0.9466
+    ],
+    "epa_block_050_f1": [
+     0.2225,
+     0.2928
+    ],
+    "epa_block_050_auc": [
+     0.736,
+     0.7957
+    ],
+    "epa_block_cal_f1": [
+     0.2225,
+     0.2928
+    ],
+    "epa_block_cal_auc": [
+     0.736,
+     0.7957
+    ],
+    "rule_outside_f1": [
+     0.1014,
+     0.1515
+    ],
+    "rule_outside_auc": [
+     0.6726,
+     0.7186
+    ],
+    "rule_wellcheck_f1": [
+     0.4782,
+     0.5679
+    ],
+    "rule_wellcheck_auc": [
+     0.8617,
+     0.8945
+    ],
+    "model_minus_epa_block_050_f1": [
+     0.0765,
+     0.1557
+    ],
+    "model_minus_epa_block_050_f1_share_above_0": 1.0,
+    "model_minus_epa_block_050_auc": [
+     0.1403,
+     0.1963
+    ],
+    "model_minus_epa_block_050_auc_share_above_0": 1.0,
+    "model_minus_epa_block_cal_f1": [
+     0.0765,
+     0.1557
+    ],
+    "model_minus_epa_block_cal_f1_share_above_0": 1.0,
+    "model_minus_epa_block_cal_auc": [
+     0.1403,
+     0.1963
+    ],
+    "model_minus_epa_block_cal_auc_share_above_0": 1.0,
+    "model_minus_rule_outside_f1": [
+     0.206,
+     0.2876
+    ],
+    "model_minus_rule_outside_f1_share_above_0": 1.0,
+    "model_minus_rule_outside_auc": [
+     0.2103,
+     0.2652
+    ],
+    "model_minus_rule_outside_auc_share_above_0": 1.0,
+    "model_minus_rule_wellcheck_f1": [
+     -0.196,
+     -0.1117
+    ],
+    "model_minus_rule_wellcheck_f1_share_above_0": 0.0,
+    "model_minus_rule_wellcheck_auc": [
+     0.0388,
+     0.0735
+    ],
+    "model_minus_rule_wellcheck_auc_share_above_0": 1.0,
+    "n_resamples": 1000,
+    "resampled_unit": "2020 census block group"
+   }
+  },
+  "no_bldg": {
+   "mecklenburg_cutoff": 0.1692,
+   "mecklenburg_own_bg5": {
+    "n": 270438,
+    "n_well": 4889,
+    "precision": 0.3173,
+    "recall": 0.5005,
+    "f1": 0.3884,
+    "auc": 0.9553
+   },
+   "pooled": {
+    "model": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 8426,
+     "fp": 46389,
+     "fn": 1177,
+     "tn": 232875,
+     "precision": 0.1537,
+     "recall": 0.8774,
+     "f1": 0.2616,
+     "auc": 0.9096,
+     "avg_precision": 0.1934,
+     "balanced_accuracy": 0.8557
+    },
+    "epa_block_050": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 6062,
+     "fp": 39189,
+     "fn": 3541,
+     "tn": 240075,
+     "precision": 0.134,
+     "recall": 0.6313,
+     "f1": 0.221,
+     "auc": 0.7455,
+     "avg_precision": 0.0968,
+     "balanced_accuracy": 0.7455
+    },
+    "epa_block_cal": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 6062,
+     "fp": 39189,
+     "fn": 3541,
+     "tn": 240075,
+     "precision": 0.134,
+     "recall": 0.6313,
+     "f1": 0.221,
+     "auc": 0.7455,
+     "avg_precision": 0.0968,
+     "balanced_accuracy": 0.7455
+    },
+    "rule_outside": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7664,
+     "fp": 92073,
+     "fn": 1939,
+     "tn": 187191,
+     "precision": 0.0768,
+     "recall": 0.7981,
+     "f1": 0.1402,
+     "auc": 0.7342,
+     "avg_precision": 0.068,
+     "balanced_accuracy": 0.7342
+    },
+    "rule_wellcheck": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7538,
+     "fp": 27142,
+     "fn": 2065,
+     "tn": 252122,
+     "precision": 0.2174,
+     "recall": 0.785,
+     "f1": 0.3404,
+     "auc": 0.8439,
+     "avg_precision": 0.1778,
+     "balanced_accuracy": 0.8439
+    }
+   },
+   "subgroups": {
+    "inside_epa_service_area": {
+     "model": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 1390,
+      "fp": 23666,
+      "fn": 549,
+      "tn": 163525,
+      "precision": 0.0555,
+      "recall": 0.7169,
+      "f1": 0.103,
+      "auc": 0.8979,
+      "avg_precision": 0.0573,
+      "balanced_accuracy": 0.7952
+     },
+     "epa_block_050": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 803,
+      "fp": 15727,
+      "fn": 1136,
+      "tn": 171464,
+      "precision": 0.0486,
+      "recall": 0.4141,
+      "f1": 0.087,
+      "auc": 0.6651,
+      "avg_precision": 0.0261,
+      "balanced_accuracy": 0.6651
+     },
+     "epa_block_cal": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 803,
+      "fp": 15727,
+      "fn": 1136,
+      "tn": 171464,
+      "precision": 0.0486,
+      "recall": 0.4141,
+      "f1": 0.087,
+      "auc": 0.6651,
+      "avg_precision": 0.0261,
+      "balanced_accuracy": 0.6651
+     },
+     "rule_outside": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1939,
+      "tn": 187191,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0103,
+      "balanced_accuracy": 0.5
+     },
+     "rule_wellcheck": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1939,
+      "tn": 187191,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0103,
+      "balanced_accuracy": 0.5
+     }
+    },
+    "outside_epa_service_area": {
+     "model": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 7036,
+      "fp": 22723,
+      "fn": 628,
+      "tn": 69350,
+      "precision": 0.2364,
+      "recall": 0.9181,
+      "f1": 0.376,
+      "auc": 0.8816,
+      "avg_precision": 0.3103,
+      "balanced_accuracy": 0.8356
+     },
+     "epa_block_050": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 5259,
+      "fp": 23462,
+      "fn": 2405,
+      "tn": 68611,
+      "precision": 0.1831,
+      "recall": 0.6862,
+      "f1": 0.2891,
+      "auc": 0.7157,
+      "avg_precision": 0.1498,
+      "balanced_accuracy": 0.7157
+     },
+     "epa_block_cal": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 5259,
+      "fp": 23462,
+      "fn": 2405,
+      "tn": 68611,
+      "precision": 0.1831,
+      "recall": 0.6862,
+      "f1": 0.2891,
+      "auc": 0.7157,
+      "avg_precision": 0.1498,
+      "balanced_accuracy": 0.7157
+     },
+     "rule_outside": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 7664,
+      "fp": 92073,
+      "fn": 0,
+      "tn": 0,
+      "precision": 0.0768,
+      "recall": 1.0,
+      "f1": 0.1427,
+      "auc": 0.5,
+      "avg_precision": 0.0768,
+      "balanced_accuracy": 0.5
+     },
+     "rule_wellcheck": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 126,
+      "tn": 64931,
+      "precision": 0.2174,
+      "recall": 0.9836,
+      "f1": 0.356,
+      "auc": 0.8444,
+      "avg_precision": 0.215,
+      "balanced_accuracy": 0.8444
+     }
+    },
+    "in_split_blocks": {
+     "model": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 4577,
+      "fp": 26596,
+      "fn": 394,
+      "tn": 7581,
+      "precision": 0.1468,
+      "recall": 0.9207,
+      "f1": 0.2533,
+      "auc": 0.6032,
+      "avg_precision": 0.1722,
+      "balanced_accuracy": 0.5713
+     },
+     "epa_block_050": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3074,
+      "fp": 18958,
+      "fn": 1897,
+      "tn": 15219,
+      "precision": 0.1395,
+      "recall": 0.6184,
+      "f1": 0.2277,
+      "auc": 0.5318,
+      "avg_precision": 0.1347,
+      "balanced_accuracy": 0.5318
+     },
+     "epa_block_cal": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3074,
+      "fp": 18958,
+      "fn": 1897,
+      "tn": 15219,
+      "precision": 0.1395,
+      "recall": 0.6184,
+      "f1": 0.2277,
+      "auc": 0.5318,
+      "avg_precision": 0.1347,
+      "balanced_accuracy": 0.5318
+     },
+     "rule_outside": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3792,
+      "fp": 13141,
+      "fn": 1179,
+      "tn": 21036,
+      "precision": 0.2239,
+      "recall": 0.7628,
+      "f1": 0.3462,
+      "auc": 0.6892,
+      "avg_precision": 0.2009,
+      "balanced_accuracy": 0.6892
+     },
+     "rule_wellcheck": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3786,
+      "fp": 11962,
+      "fn": 1185,
+      "tn": 22215,
+      "precision": 0.2404,
+      "recall": 0.7616,
+      "f1": 0.3655,
+      "auc": 0.7058,
+      "avg_precision": 0.2134,
+      "balanced_accuracy": 0.7058
+     }
+    },
+    "unincorporated": {
+     "model": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 8329,
+      "fp": 44399,
+      "fn": 864,
+      "tn": 15848,
+      "precision": 0.158,
+      "recall": 0.906,
+      "f1": 0.269,
+      "auc": 0.6304,
+      "avg_precision": 0.1984,
+      "balanced_accuracy": 0.5845
+     },
+     "epa_block_050": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 6018,
+      "fp": 30276,
+      "fn": 3175,
+      "tn": 29971,
+      "precision": 0.1658,
+      "recall": 0.6546,
+      "f1": 0.2646,
+      "auc": 0.576,
+      "avg_precision": 0.1543,
+      "balanced_accuracy": 0.576
+     },
+     "epa_block_cal": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 6018,
+      "fp": 30276,
+      "fn": 3175,
+      "tn": 29971,
+      "precision": 0.1658,
+      "recall": 0.6546,
+      "f1": 0.2646,
+      "auc": 0.576,
+      "avg_precision": 0.1543,
+      "balanced_accuracy": 0.576
+     },
+     "rule_outside": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 1655,
+      "tn": 33105,
+      "precision": 0.2174,
+      "recall": 0.82,
+      "f1": 0.3436,
+      "auc": 0.6847,
+      "avg_precision": 0.2021,
+      "balanced_accuracy": 0.6847
+     },
+     "rule_wellcheck": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 1655,
+      "tn": 33105,
+      "precision": 0.2174,
+      "recall": 0.82,
+      "f1": 0.3436,
+      "auc": 0.6847,
+      "avg_precision": 0.2021,
+      "balanced_accuracy": 0.6847
+     }
+    },
+    "incorporated": {
+     "model": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 97,
+      "fp": 1990,
+      "fn": 313,
+      "tn": 217027,
+      "precision": 0.0465,
+      "recall": 0.2366,
+      "f1": 0.0777,
+      "auc": 0.8845,
+      "avg_precision": 0.0348,
+      "balanced_accuracy": 0.6137
+     },
+     "epa_block_050": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 44,
+      "fp": 8913,
+      "fn": 366,
+      "tn": 210104,
+      "precision": 0.0049,
+      "recall": 0.1073,
+      "f1": 0.0094,
+      "auc": 0.5333,
+      "avg_precision": 0.0022,
+      "balanced_accuracy": 0.5333
+     },
+     "epa_block_cal": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 44,
+      "fp": 8913,
+      "fn": 366,
+      "tn": 210104,
+      "precision": 0.0049,
+      "recall": 0.1073,
+      "f1": 0.0094,
+      "auc": 0.5333,
+      "avg_precision": 0.0022,
+      "balanced_accuracy": 0.5333
+     },
+     "rule_outside": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 126,
+      "fp": 64931,
+      "fn": 284,
+      "tn": 154086,
+      "precision": 0.0019,
+      "recall": 0.3073,
+      "f1": 0.0038,
+      "auc": 0.5054,
+      "avg_precision": 0.0019,
+      "balanced_accuracy": 0.5054
+     },
+     "rule_wellcheck": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 0,
+      "fp": 0,
+      "fn": 410,
+      "tn": 219017,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0019,
+      "balanced_accuracy": 0.5
+     }
+    },
+    "built_1997_or_later": {
+     "model": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 5231,
+      "fp": 16568,
+      "fn": 671,
+      "tn": 139233,
+      "precision": 0.24,
+      "recall": 0.8863,
+      "f1": 0.3777,
+      "auc": 0.9351,
+      "avg_precision": 0.2477,
+      "balanced_accuracy": 0.89
+     },
+     "epa_block_050": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 3949,
+      "fp": 20874,
+      "fn": 1953,
+      "tn": 134927,
+      "precision": 0.1591,
+      "recall": 0.6691,
+      "f1": 0.2571,
+      "auc": 0.7676,
+      "avg_precision": 0.1185,
+      "balanced_accuracy": 0.7676
+     },
+     "epa_block_cal": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 3949,
+      "fp": 20874,
+      "fn": 1953,
+      "tn": 134927,
+      "precision": 0.1591,
+      "recall": 0.6691,
+      "f1": 0.2571,
+      "auc": 0.7676,
+      "avg_precision": 0.1185,
+      "balanced_accuracy": 0.7676
+     },
+     "rule_outside": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 4827,
+      "fp": 66507,
+      "fn": 1075,
+      "tn": 89294,
+      "precision": 0.0677,
+      "recall": 0.8179,
+      "f1": 0.125,
+      "auc": 0.6955,
+      "avg_precision": 0.062,
+      "balanced_accuracy": 0.6955
+     },
+     "rule_wellcheck": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 4754,
+      "fp": 7488,
+      "fn": 1148,
+      "tn": 148313,
+      "precision": 0.3883,
+      "recall": 0.8055,
+      "f1": 0.524,
+      "auc": 0.8787,
+      "avg_precision": 0.3199,
+      "balanced_accuracy": 0.8787
+     }
+    },
+    "built_before_1997": {
+     "model": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 3162,
+      "fp": 29614,
+      "fn": 468,
+      "tn": 93304,
+      "precision": 0.0965,
+      "recall": 0.8711,
+      "f1": 0.1737,
+      "auc": 0.8679,
+      "avg_precision": 0.1113,
+      "balanced_accuracy": 0.8151
+     },
+     "epa_block_050": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2058,
+      "fp": 18012,
+      "fn": 1572,
+      "tn": 104906,
+      "precision": 0.1025,
+      "recall": 0.5669,
+      "f1": 0.1737,
+      "auc": 0.7102,
+      "avg_precision": 0.0706,
+      "balanced_accuracy": 0.7102
+     },
+     "epa_block_cal": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2058,
+      "fp": 18012,
+      "fn": 1572,
+      "tn": 104906,
+      "precision": 0.1025,
+      "recall": 0.5669,
+      "f1": 0.1737,
+      "auc": 0.7102,
+      "avg_precision": 0.0706,
+      "balanced_accuracy": 0.7102
+     },
+     "rule_outside": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2774,
+      "fp": 25206,
+      "fn": 856,
+      "tn": 97712,
+      "precision": 0.0991,
+      "recall": 0.7642,
+      "f1": 0.1755,
+      "auc": 0.7796,
+      "avg_precision": 0.0825,
+      "balanced_accuracy": 0.7796
+     },
+     "rule_wellcheck": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2724,
+      "fp": 19317,
+      "fn": 906,
+      "tn": 103601,
+      "precision": 0.1236,
+      "recall": 0.7504,
+      "f1": 0.2122,
+      "auc": 0.7966,
+      "avg_precision": 0.0999,
+      "balanced_accuracy": 0.7966
+     }
+    },
+    "built_2009_or_later": {
+     "model": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1868,
+      "fp": 6312,
+      "fn": 169,
+      "tn": 64941,
+      "precision": 0.2284,
+      "recall": 0.917,
+      "f1": 0.3657,
+      "auc": 0.9544,
+      "avg_precision": 0.3043,
+      "balanced_accuracy": 0.9142
+     },
+     "epa_block_050": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1528,
+      "fp": 12747,
+      "fn": 509,
+      "tn": 58506,
+      "precision": 0.107,
+      "recall": 0.7501,
+      "f1": 0.1873,
+      "auc": 0.7856,
+      "avg_precision": 0.0872,
+      "balanced_accuracy": 0.7856
+     },
+     "epa_block_cal": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1528,
+      "fp": 12747,
+      "fn": 509,
+      "tn": 58506,
+      "precision": 0.107,
+      "recall": 0.7501,
+      "f1": 0.1873,
+      "auc": 0.7856,
+      "avg_precision": 0.0872,
+      "balanced_accuracy": 0.7856
+     },
+     "rule_outside": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1700,
+      "fp": 42171,
+      "fn": 337,
+      "tn": 29082,
+      "precision": 0.0387,
+      "recall": 0.8346,
+      "f1": 0.0741,
+      "auc": 0.6214,
+      "avg_precision": 0.0369,
+      "balanced_accuracy": 0.6214
+     },
+     "rule_wellcheck": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1660,
+      "fp": 2800,
+      "fn": 377,
+      "tn": 68453,
+      "precision": 0.3722,
+      "recall": 0.8149,
+      "f1": 0.511,
+      "auc": 0.8878,
+      "avg_precision": 0.3085,
+      "balanced_accuracy": 0.8878
+     }
+    }
+   },
+   "equal_budget": {
+    "rule_wellcheck": {
+     "homes_flagged": 34680,
+     "model_recall": 0.6156,
+     "model_precision": 0.1705,
+     "rule_wellcheck_recall": 0.785,
+     "rule_wellcheck_precision": 0.2174
+    },
+    "rule_outside": {
+     "homes_flagged": 99737,
+     "model_recall": 0.9913,
+     "model_precision": 0.0954,
+     "rule_outside_recall": 0.7981,
+     "rule_outside_precision": 0.0768
+    },
+    "epa_block_050": {
+     "homes_flagged": 45251,
+     "model_recall": 0.7678,
+     "model_precision": 0.1629,
+     "epa_block_050_recall": 0.6313,
+     "epa_block_050_precision": 0.134
+    }
+   }
+  },
+  "no_hydrant": {
+   "mecklenburg_cutoff": 0.1885,
+   "mecklenburg_own_bg5": {
+    "n": 270438,
+    "n_well": 4889,
+    "precision": 0.3025,
+    "recall": 0.5273,
+    "f1": 0.3845,
+    "auc": 0.9554
+   },
+   "pooled": {
+    "model": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7899,
+     "fp": 41297,
+     "fn": 1704,
+     "tn": 237967,
+     "precision": 0.1606,
+     "recall": 0.8226,
+     "f1": 0.2687,
+     "auc": 0.9142,
+     "avg_precision": 0.2166,
+     "balanced_accuracy": 0.8373
+    },
+    "epa_block_050": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 6062,
+     "fp": 39189,
+     "fn": 3541,
+     "tn": 240075,
+     "precision": 0.134,
+     "recall": 0.6313,
+     "f1": 0.221,
+     "auc": 0.7455,
+     "avg_precision": 0.0968,
+     "balanced_accuracy": 0.7455
+    },
+    "epa_block_cal": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 6062,
+     "fp": 39189,
+     "fn": 3541,
+     "tn": 240075,
+     "precision": 0.134,
+     "recall": 0.6313,
+     "f1": 0.221,
+     "auc": 0.7455,
+     "avg_precision": 0.0968,
+     "balanced_accuracy": 0.7455
+    },
+    "rule_outside": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7664,
+     "fp": 92073,
+     "fn": 1939,
+     "tn": 187191,
+     "precision": 0.0768,
+     "recall": 0.7981,
+     "f1": 0.1402,
+     "auc": 0.7342,
+     "avg_precision": 0.068,
+     "balanced_accuracy": 0.7342
+    },
+    "rule_wellcheck": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7538,
+     "fp": 27142,
+     "fn": 2065,
+     "tn": 252122,
+     "precision": 0.2174,
+     "recall": 0.785,
+     "f1": 0.3404,
+     "auc": 0.8439,
+     "avg_precision": 0.1778,
+     "balanced_accuracy": 0.8439
+    }
+   },
+   "subgroups": {
+    "inside_epa_service_area": {
+     "model": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 1255,
+      "fp": 19502,
+      "fn": 684,
+      "tn": 167689,
+      "precision": 0.0605,
+      "recall": 0.6472,
+      "f1": 0.1106,
+      "auc": 0.906,
+      "avg_precision": 0.0674,
+      "balanced_accuracy": 0.7715
+     },
+     "epa_block_050": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 803,
+      "fp": 15727,
+      "fn": 1136,
+      "tn": 171464,
+      "precision": 0.0486,
+      "recall": 0.4141,
+      "f1": 0.087,
+      "auc": 0.6651,
+      "avg_precision": 0.0261,
+      "balanced_accuracy": 0.6651
+     },
+     "epa_block_cal": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 803,
+      "fp": 15727,
+      "fn": 1136,
+      "tn": 171464,
+      "precision": 0.0486,
+      "recall": 0.4141,
+      "f1": 0.087,
+      "auc": 0.6651,
+      "avg_precision": 0.0261,
+      "balanced_accuracy": 0.6651
+     },
+     "rule_outside": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1939,
+      "tn": 187191,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0103,
+      "balanced_accuracy": 0.5
+     },
+     "rule_wellcheck": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1939,
+      "tn": 187191,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0103,
+      "balanced_accuracy": 0.5
+     }
+    },
+    "outside_epa_service_area": {
+     "model": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 6644,
+      "fp": 21795,
+      "fn": 1020,
+      "tn": 70278,
+      "precision": 0.2336,
+      "recall": 0.8669,
+      "f1": 0.3681,
+      "auc": 0.8754,
+      "avg_precision": 0.2917,
+      "balanced_accuracy": 0.8151
+     },
+     "epa_block_050": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 5259,
+      "fp": 23462,
+      "fn": 2405,
+      "tn": 68611,
+      "precision": 0.1831,
+      "recall": 0.6862,
+      "f1": 0.2891,
+      "auc": 0.7157,
+      "avg_precision": 0.1498,
+      "balanced_accuracy": 0.7157
+     },
+     "epa_block_cal": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 5259,
+      "fp": 23462,
+      "fn": 2405,
+      "tn": 68611,
+      "precision": 0.1831,
+      "recall": 0.6862,
+      "f1": 0.2891,
+      "auc": 0.7157,
+      "avg_precision": 0.1498,
+      "balanced_accuracy": 0.7157
+     },
+     "rule_outside": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 7664,
+      "fp": 92073,
+      "fn": 0,
+      "tn": 0,
+      "precision": 0.0768,
+      "recall": 1.0,
+      "f1": 0.1427,
+      "auc": 0.5,
+      "avg_precision": 0.0768,
+      "balanced_accuracy": 0.5
+     },
+     "rule_wellcheck": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 126,
+      "tn": 64931,
+      "precision": 0.2174,
+      "recall": 0.9836,
+      "f1": 0.356,
+      "auc": 0.8444,
+      "avg_precision": 0.215,
+      "balanced_accuracy": 0.8444
+     }
+    },
+    "in_split_blocks": {
+     "model": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 4251,
+      "fp": 23549,
+      "fn": 720,
+      "tn": 10628,
+      "precision": 0.1529,
+      "recall": 0.8552,
+      "f1": 0.2594,
+      "auc": 0.6315,
+      "avg_precision": 0.1982,
+      "balanced_accuracy": 0.5831
+     },
+     "epa_block_050": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3074,
+      "fp": 18958,
+      "fn": 1897,
+      "tn": 15219,
+      "precision": 0.1395,
+      "recall": 0.6184,
+      "f1": 0.2277,
+      "auc": 0.5318,
+      "avg_precision": 0.1347,
+      "balanced_accuracy": 0.5318
+     },
+     "epa_block_cal": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3074,
+      "fp": 18958,
+      "fn": 1897,
+      "tn": 15219,
+      "precision": 0.1395,
+      "recall": 0.6184,
+      "f1": 0.2277,
+      "auc": 0.5318,
+      "avg_precision": 0.1347,
+      "balanced_accuracy": 0.5318
+     },
+     "rule_outside": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3792,
+      "fp": 13141,
+      "fn": 1179,
+      "tn": 21036,
+      "precision": 0.2239,
+      "recall": 0.7628,
+      "f1": 0.3462,
+      "auc": 0.6892,
+      "avg_precision": 0.2009,
+      "balanced_accuracy": 0.6892
+     },
+     "rule_wellcheck": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3786,
+      "fp": 11962,
+      "fn": 1185,
+      "tn": 22215,
+      "precision": 0.2404,
+      "recall": 0.7616,
+      "f1": 0.3655,
+      "auc": 0.7058,
+      "avg_precision": 0.2134,
+      "balanced_accuracy": 0.7058
+     }
+    },
+    "unincorporated": {
+     "model": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 7797,
+      "fp": 39136,
+      "fn": 1396,
+      "tn": 21111,
+      "precision": 0.1661,
+      "recall": 0.8481,
+      "f1": 0.2778,
+      "auc": 0.657,
+      "avg_precision": 0.2246,
+      "balanced_accuracy": 0.5993
+     },
+     "epa_block_050": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 6018,
+      "fp": 30276,
+      "fn": 3175,
+      "tn": 29971,
+      "precision": 0.1658,
+      "recall": 0.6546,
+      "f1": 0.2646,
+      "auc": 0.576,
+      "avg_precision": 0.1543,
+      "balanced_accuracy": 0.576
+     },
+     "epa_block_cal": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 6018,
+      "fp": 30276,
+      "fn": 3175,
+      "tn": 29971,
+      "precision": 0.1658,
+      "recall": 0.6546,
+      "f1": 0.2646,
+      "auc": 0.576,
+      "avg_precision": 0.1543,
+      "balanced_accuracy": 0.576
+     },
+     "rule_outside": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 1655,
+      "tn": 33105,
+      "precision": 0.2174,
+      "recall": 0.82,
+      "f1": 0.3436,
+      "auc": 0.6847,
+      "avg_precision": 0.2021,
+      "balanced_accuracy": 0.6847
+     },
+     "rule_wellcheck": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 1655,
+      "tn": 33105,
+      "precision": 0.2174,
+      "recall": 0.82,
+      "f1": 0.3436,
+      "auc": 0.6847,
+      "avg_precision": 0.2021,
+      "balanced_accuracy": 0.6847
+     }
+    },
+    "incorporated": {
+     "model": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 102,
+      "fp": 2161,
+      "fn": 308,
+      "tn": 216856,
+      "precision": 0.0451,
+      "recall": 0.2488,
+      "f1": 0.0763,
+      "auc": 0.8883,
+      "avg_precision": 0.0319,
+      "balanced_accuracy": 0.6195
+     },
+     "epa_block_050": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 44,
+      "fp": 8913,
+      "fn": 366,
+      "tn": 210104,
+      "precision": 0.0049,
+      "recall": 0.1073,
+      "f1": 0.0094,
+      "auc": 0.5333,
+      "avg_precision": 0.0022,
+      "balanced_accuracy": 0.5333
+     },
+     "epa_block_cal": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 44,
+      "fp": 8913,
+      "fn": 366,
+      "tn": 210104,
+      "precision": 0.0049,
+      "recall": 0.1073,
+      "f1": 0.0094,
+      "auc": 0.5333,
+      "avg_precision": 0.0022,
+      "balanced_accuracy": 0.5333
+     },
+     "rule_outside": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 126,
+      "fp": 64931,
+      "fn": 284,
+      "tn": 154086,
+      "precision": 0.0019,
+      "recall": 0.3073,
+      "f1": 0.0038,
+      "auc": 0.5054,
+      "avg_precision": 0.0019,
+      "balanced_accuracy": 0.5054
+     },
+     "rule_wellcheck": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 0,
+      "fp": 0,
+      "fn": 410,
+      "tn": 219017,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0019,
+      "balanced_accuracy": 0.5
+     }
+    },
+    "built_1997_or_later": {
+     "model": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 4865,
+      "fp": 14095,
+      "fn": 1037,
+      "tn": 141706,
+      "precision": 0.2566,
+      "recall": 0.8243,
+      "f1": 0.3914,
+      "auc": 0.9434,
+      "avg_precision": 0.2946,
+      "balanced_accuracy": 0.8669
+     },
+     "epa_block_050": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 3949,
+      "fp": 20874,
+      "fn": 1953,
+      "tn": 134927,
+      "precision": 0.1591,
+      "recall": 0.6691,
+      "f1": 0.2571,
+      "auc": 0.7676,
+      "avg_precision": 0.1185,
+      "balanced_accuracy": 0.7676
+     },
+     "epa_block_cal": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 3949,
+      "fp": 20874,
+      "fn": 1953,
+      "tn": 134927,
+      "precision": 0.1591,
+      "recall": 0.6691,
+      "f1": 0.2571,
+      "auc": 0.7676,
+      "avg_precision": 0.1185,
+      "balanced_accuracy": 0.7676
+     },
+     "rule_outside": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 4827,
+      "fp": 66507,
+      "fn": 1075,
+      "tn": 89294,
+      "precision": 0.0677,
+      "recall": 0.8179,
+      "f1": 0.125,
+      "auc": 0.6955,
+      "avg_precision": 0.062,
+      "balanced_accuracy": 0.6955
+     },
+     "rule_wellcheck": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 4754,
+      "fp": 7488,
+      "fn": 1148,
+      "tn": 148313,
+      "precision": 0.3883,
+      "recall": 0.8055,
+      "f1": 0.524,
+      "auc": 0.8787,
+      "avg_precision": 0.3199,
+      "balanced_accuracy": 0.8787
+     }
+    },
+    "built_before_1997": {
+     "model": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2994,
+      "fp": 26979,
+      "fn": 636,
+      "tn": 95939,
+      "precision": 0.0999,
+      "recall": 0.8248,
+      "f1": 0.1782,
+      "auc": 0.87,
+      "avg_precision": 0.1125,
+      "balanced_accuracy": 0.8027
+     },
+     "epa_block_050": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2058,
+      "fp": 18012,
+      "fn": 1572,
+      "tn": 104906,
+      "precision": 0.1025,
+      "recall": 0.5669,
+      "f1": 0.1737,
+      "auc": 0.7102,
+      "avg_precision": 0.0706,
+      "balanced_accuracy": 0.7102
+     },
+     "epa_block_cal": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2058,
+      "fp": 18012,
+      "fn": 1572,
+      "tn": 104906,
+      "precision": 0.1025,
+      "recall": 0.5669,
+      "f1": 0.1737,
+      "auc": 0.7102,
+      "avg_precision": 0.0706,
+      "balanced_accuracy": 0.7102
+     },
+     "rule_outside": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2774,
+      "fp": 25206,
+      "fn": 856,
+      "tn": 97712,
+      "precision": 0.0991,
+      "recall": 0.7642,
+      "f1": 0.1755,
+      "auc": 0.7796,
+      "avg_precision": 0.0825,
+      "balanced_accuracy": 0.7796
+     },
+     "rule_wellcheck": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2724,
+      "fp": 19317,
+      "fn": 906,
+      "tn": 103601,
+      "precision": 0.1236,
+      "recall": 0.7504,
+      "f1": 0.2122,
+      "auc": 0.7966,
+      "avg_precision": 0.0999,
+      "balanced_accuracy": 0.7966
+     }
+    },
+    "built_2009_or_later": {
+     "model": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1815,
+      "fp": 5074,
+      "fn": 222,
+      "tn": 66179,
+      "precision": 0.2635,
+      "recall": 0.891,
+      "f1": 0.4067,
+      "auc": 0.9611,
+      "avg_precision": 0.3891,
+      "balanced_accuracy": 0.9099
+     },
+     "epa_block_050": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1528,
+      "fp": 12747,
+      "fn": 509,
+      "tn": 58506,
+      "precision": 0.107,
+      "recall": 0.7501,
+      "f1": 0.1873,
+      "auc": 0.7856,
+      "avg_precision": 0.0872,
+      "balanced_accuracy": 0.7856
+     },
+     "epa_block_cal": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1528,
+      "fp": 12747,
+      "fn": 509,
+      "tn": 58506,
+      "precision": 0.107,
+      "recall": 0.7501,
+      "f1": 0.1873,
+      "auc": 0.7856,
+      "avg_precision": 0.0872,
+      "balanced_accuracy": 0.7856
+     },
+     "rule_outside": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1700,
+      "fp": 42171,
+      "fn": 337,
+      "tn": 29082,
+      "precision": 0.0387,
+      "recall": 0.8346,
+      "f1": 0.0741,
+      "auc": 0.6214,
+      "avg_precision": 0.0369,
+      "balanced_accuracy": 0.6214
+     },
+     "rule_wellcheck": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1660,
+      "fp": 2800,
+      "fn": 377,
+      "tn": 68453,
+      "precision": 0.3722,
+      "recall": 0.8149,
+      "f1": 0.511,
+      "auc": 0.8878,
+      "avg_precision": 0.3085,
+      "balanced_accuracy": 0.8878
+     }
+    }
+   },
+   "equal_budget": {
+    "rule_wellcheck": {
+     "homes_flagged": 34680,
+     "model_recall": 0.6433,
+     "model_precision": 0.1781,
+     "rule_wellcheck_recall": 0.785,
+     "rule_wellcheck_precision": 0.2174
+    },
+    "rule_outside": {
+     "homes_flagged": 99737,
+     "model_recall": 0.9915,
+     "model_precision": 0.0955,
+     "rule_outside_recall": 0.7981,
+     "rule_outside_precision": 0.0768
+    },
+    "epa_block_050": {
+     "homes_flagged": 45251,
+     "model_recall": 0.7784,
+     "model_precision": 0.1652,
+     "epa_block_050_recall": 0.6313,
+     "epa_block_050_precision": 0.134
+    }
+   }
+  }
+ },
+ "transfer_from_gaston_presumed_labels": {
+  "gaston_cutoff": 0.4151,
+  "pooled": {
+   "model": {
+    "n": 288867,
+    "n_well": 9603,
+    "tp": 7839,
+    "fp": 33705,
+    "fn": 1764,
+    "tn": 245559,
+    "precision": 0.1887,
+    "recall": 0.8163,
+    "f1": 0.3065,
+    "auc": 0.9187,
+    "avg_precision": 0.1879,
+    "balanced_accuracy": 0.8478
+   },
+   "epa_block_050": {
+    "n": 288867,
+    "n_well": 9603,
+    "tp": 6062,
+    "fp": 39189,
+    "fn": 3541,
+    "tn": 240075,
+    "precision": 0.134,
+    "recall": 0.6313,
+    "f1": 0.221,
+    "auc": 0.7455,
+    "avg_precision": 0.0968,
+    "balanced_accuracy": 0.7455
+   },
+   "epa_block_cal": {
+    "n": 288867,
+    "n_well": 9603,
+    "tp": 6062,
+    "fp": 39189,
+    "fn": 3541,
+    "tn": 240075,
+    "precision": 0.134,
+    "recall": 0.6313,
+    "f1": 0.221,
+    "auc": 0.7455,
+    "avg_precision": 0.0968,
+    "balanced_accuracy": 0.7455
+   },
+   "rule_outside": {
+    "n": 288867,
+    "n_well": 9603,
+    "tp": 7664,
+    "fp": 92073,
+    "fn": 1939,
+    "tn": 187191,
+    "precision": 0.0768,
+    "recall": 0.7981,
+    "f1": 0.1402,
+    "auc": 0.7342,
+    "avg_precision": 0.068,
+    "balanced_accuracy": 0.7342
+   },
+   "rule_wellcheck": {
+    "n": 288867,
+    "n_well": 9603,
+    "tp": 7538,
+    "fp": 27142,
+    "fn": 2065,
+    "tn": 252122,
+    "precision": 0.2174,
+    "recall": 0.785,
+    "f1": 0.3404,
+    "auc": 0.8439,
+    "avg_precision": 0.1778,
+    "balanced_accuracy": 0.8439
+   }
+  },
+  "subgroups": {
+   "inside_epa_service_area": {
+    "model": {
+     "n": 189130,
+     "n_well": 1939,
+     "tp": 730,
+     "fp": 10828,
+     "fn": 1209,
+     "tn": 176363,
+     "precision": 0.0632,
+     "recall": 0.3765,
+     "f1": 0.1082,
+     "auc": 0.8885,
+     "avg_precision": 0.0647,
+     "balanced_accuracy": 0.6593
+    },
+    "epa_block_050": {
+     "n": 189130,
+     "n_well": 1939,
+     "tp": 803,
+     "fp": 15727,
+     "fn": 1136,
+     "tn": 171464,
+     "precision": 0.0486,
+     "recall": 0.4141,
+     "f1": 0.087,
+     "auc": 0.6651,
+     "avg_precision": 0.0261,
+     "balanced_accuracy": 0.6651
+    },
+    "epa_block_cal": {
+     "n": 189130,
+     "n_well": 1939,
+     "tp": 803,
+     "fp": 15727,
+     "fn": 1136,
+     "tn": 171464,
+     "precision": 0.0486,
+     "recall": 0.4141,
+     "f1": 0.087,
+     "auc": 0.6651,
+     "avg_precision": 0.0261,
+     "balanced_accuracy": 0.6651
+    },
+    "rule_outside": {
+     "n": 189130,
+     "n_well": 1939,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1939,
+     "tn": 187191,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "auc": 0.5,
+     "avg_precision": 0.0103,
+     "balanced_accuracy": 0.5
+    },
+    "rule_wellcheck": {
+     "n": 189130,
+     "n_well": 1939,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1939,
+     "tn": 187191,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "auc": 0.5,
+     "avg_precision": 0.0103,
+     "balanced_accuracy": 0.5
+    }
+   },
+   "outside_epa_service_area": {
+    "model": {
+     "n": 99737,
+     "n_well": 7664,
+     "tp": 7109,
+     "fp": 22877,
+     "fn": 555,
+     "tn": 69196,
+     "precision": 0.2371,
+     "recall": 0.9276,
+     "f1": 0.3776,
+     "auc": 0.85,
+     "avg_precision": 0.203,
+     "balanced_accuracy": 0.8396
+    },
+    "epa_block_050": {
+     "n": 99737,
+     "n_well": 7664,
+     "tp": 5259,
+     "fp": 23462,
+     "fn": 2405,
+     "tn": 68611,
+     "precision": 0.1831,
+     "recall": 0.6862,
+     "f1": 0.2891,
+     "auc": 0.7157,
+     "avg_precision": 0.1498,
+     "balanced_accuracy": 0.7157
+    },
+    "epa_block_cal": {
+     "n": 99737,
+     "n_well": 7664,
+     "tp": 5259,
+     "fp": 23462,
+     "fn": 2405,
+     "tn": 68611,
+     "precision": 0.1831,
+     "recall": 0.6862,
+     "f1": 0.2891,
+     "auc": 0.7157,
+     "avg_precision": 0.1498,
+     "balanced_accuracy": 0.7157
+    },
+    "rule_outside": {
+     "n": 99737,
+     "n_well": 7664,
+     "tp": 7664,
+     "fp": 92073,
+     "fn": 0,
+     "tn": 0,
+     "precision": 0.0768,
+     "recall": 1.0,
+     "f1": 0.1427,
+     "auc": 0.5,
+     "avg_precision": 0.0768,
+     "balanced_accuracy": 0.5
+    },
+    "rule_wellcheck": {
+     "n": 99737,
+     "n_well": 7664,
+     "tp": 7538,
+     "fp": 27142,
+     "fn": 126,
+     "tn": 64931,
+     "precision": 0.2174,
+     "recall": 0.9836,
+     "f1": 0.356,
+     "auc": 0.8444,
+     "avg_precision": 0.215,
+     "balanced_accuracy": 0.8444
+    }
+   },
+   "in_split_blocks": {
+    "model": {
+     "n": 39148,
+     "n_well": 4971,
+     "tp": 4216,
+     "fp": 18520,
+     "fn": 755,
+     "tn": 15657,
+     "precision": 0.1854,
+     "recall": 0.8481,
+     "f1": 0.3043,
+     "auc": 0.6953,
+     "avg_precision": 0.1959,
+     "balanced_accuracy": 0.6531
+    },
+    "epa_block_050": {
+     "n": 39148,
+     "n_well": 4971,
+     "tp": 3074,
+     "fp": 18958,
+     "fn": 1897,
+     "tn": 15219,
+     "precision": 0.1395,
+     "recall": 0.6184,
+     "f1": 0.2277,
+     "auc": 0.5318,
+     "avg_precision": 0.1347,
+     "balanced_accuracy": 0.5318
+    },
+    "epa_block_cal": {
+     "n": 39148,
+     "n_well": 4971,
+     "tp": 3074,
+     "fp": 18958,
+     "fn": 1897,
+     "tn": 15219,
+     "precision": 0.1395,
+     "recall": 0.6184,
+     "f1": 0.2277,
+     "auc": 0.5318,
+     "avg_precision": 0.1347,
+     "balanced_accuracy": 0.5318
+    },
+    "rule_outside": {
+     "n": 39148,
+     "n_well": 4971,
+     "tp": 3792,
+     "fp": 13141,
+     "fn": 1179,
+     "tn": 21036,
+     "precision": 0.2239,
+     "recall": 0.7628,
+     "f1": 0.3462,
+     "auc": 0.6892,
+     "avg_precision": 0.2009,
+     "balanced_accuracy": 0.6892
+    },
+    "rule_wellcheck": {
+     "n": 39148,
+     "n_well": 4971,
+     "tp": 3786,
+     "fp": 11962,
+     "fn": 1185,
+     "tn": 22215,
+     "precision": 0.2404,
+     "recall": 0.7616,
+     "f1": 0.3655,
+     "auc": 0.7058,
+     "avg_precision": 0.2134,
+     "balanced_accuracy": 0.7058
+    }
+   },
+   "unincorporated": {
+    "model": {
+     "n": 69440,
+     "n_well": 9193,
+     "tp": 7831,
+     "fp": 33613,
+     "fn": 1362,
+     "tn": 26634,
+     "precision": 0.189,
+     "recall": 0.8518,
+     "f1": 0.3093,
+     "auc": 0.6794,
+     "avg_precision": 0.1919,
+     "balanced_accuracy": 0.647
+    },
+    "epa_block_050": {
+     "n": 69440,
+     "n_well": 9193,
+     "tp": 6018,
+     "fp": 30276,
+     "fn": 3175,
+     "tn": 29971,
+     "precision": 0.1658,
+     "recall": 0.6546,
+     "f1": 0.2646,
+     "auc": 0.576,
+     "avg_precision": 0.1543,
+     "balanced_accuracy": 0.576
+    },
+    "epa_block_cal": {
+     "n": 69440,
+     "n_well": 9193,
+     "tp": 6018,
+     "fp": 30276,
+     "fn": 3175,
+     "tn": 29971,
+     "precision": 0.1658,
+     "recall": 0.6546,
+     "f1": 0.2646,
+     "auc": 0.576,
+     "avg_precision": 0.1543,
+     "balanced_accuracy": 0.576
+    },
+    "rule_outside": {
+     "n": 69440,
+     "n_well": 9193,
+     "tp": 7538,
+     "fp": 27142,
+     "fn": 1655,
+     "tn": 33105,
+     "precision": 0.2174,
+     "recall": 0.82,
+     "f1": 0.3436,
+     "auc": 0.6847,
+     "avg_precision": 0.2021,
+     "balanced_accuracy": 0.6847
+    },
+    "rule_wellcheck": {
+     "n": 69440,
+     "n_well": 9193,
+     "tp": 7538,
+     "fp": 27142,
+     "fn": 1655,
+     "tn": 33105,
+     "precision": 0.2174,
+     "recall": 0.82,
+     "f1": 0.3436,
+     "auc": 0.6847,
+     "avg_precision": 0.2021,
+     "balanced_accuracy": 0.6847
+    }
+   },
+   "incorporated": {
+    "model": {
+     "n": 219427,
+     "n_well": 410,
+     "tp": 8,
+     "fp": 92,
+     "fn": 402,
+     "tn": 218925,
+     "precision": 0.08,
+     "recall": 0.0195,
+     "f1": 0.0314,
+     "auc": 0.8212,
+     "avg_precision": 0.0233,
+     "balanced_accuracy": 0.5095
+    },
+    "epa_block_050": {
+     "n": 219427,
+     "n_well": 410,
+     "tp": 44,
+     "fp": 8913,
+     "fn": 366,
+     "tn": 210104,
+     "precision": 0.0049,
+     "recall": 0.1073,
+     "f1": 0.0094,
+     "auc": 0.5333,
+     "avg_precision": 0.0022,
+     "balanced_accuracy": 0.5333
+    },
+    "epa_block_cal": {
+     "n": 219427,
+     "n_well": 410,
+     "tp": 44,
+     "fp": 8913,
+     "fn": 366,
+     "tn": 210104,
+     "precision": 0.0049,
+     "recall": 0.1073,
+     "f1": 0.0094,
+     "auc": 0.5333,
+     "avg_precision": 0.0022,
+     "balanced_accuracy": 0.5333
+    },
+    "rule_outside": {
+     "n": 219427,
+     "n_well": 410,
+     "tp": 126,
+     "fp": 64931,
+     "fn": 284,
+     "tn": 154086,
+     "precision": 0.0019,
+     "recall": 0.3073,
+     "f1": 0.0038,
+     "auc": 0.5054,
+     "avg_precision": 0.0019,
+     "balanced_accuracy": 0.5054
+    },
+    "rule_wellcheck": {
+     "n": 219427,
+     "n_well": 410,
+     "tp": 0,
+     "fp": 0,
+     "fn": 410,
+     "tn": 219017,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "auc": 0.5,
+     "avg_precision": 0.0019,
+     "balanced_accuracy": 0.5
+    }
+   },
+   "built_1997_or_later": {
+    "model": {
+     "n": 161703,
+     "n_well": 5902,
+     "tp": 4988,
+     "fp": 9585,
+     "fn": 914,
+     "tn": 146216,
+     "precision": 0.3423,
+     "recall": 0.8451,
+     "f1": 0.4872,
+     "auc": 0.9613,
+     "avg_precision": 0.4265,
+     "balanced_accuracy": 0.8918
+    },
+    "epa_block_050": {
+     "n": 161703,
+     "n_well": 5902,
+     "tp": 3949,
+     "fp": 20874,
+     "fn": 1953,
+     "tn": 134927,
+     "precision": 0.1591,
+     "recall": 0.6691,
+     "f1": 0.2571,
+     "auc": 0.7676,
+     "avg_precision": 0.1185,
+     "balanced_accuracy": 0.7676
+    },
+    "epa_block_cal": {
+     "n": 161703,
+     "n_well": 5902,
+     "tp": 3949,
+     "fp": 20874,
+     "fn": 1953,
+     "tn": 134927,
+     "precision": 0.1591,
+     "recall": 0.6691,
+     "f1": 0.2571,
+     "auc": 0.7676,
+     "avg_precision": 0.1185,
+     "balanced_accuracy": 0.7676
+    },
+    "rule_outside": {
+     "n": 161703,
+     "n_well": 5902,
+     "tp": 4827,
+     "fp": 66507,
+     "fn": 1075,
+     "tn": 89294,
+     "precision": 0.0677,
+     "recall": 0.8179,
+     "f1": 0.125,
+     "auc": 0.6955,
+     "avg_precision": 0.062,
+     "balanced_accuracy": 0.6955
+    },
+    "rule_wellcheck": {
+     "n": 161703,
+     "n_well": 5902,
+     "tp": 4754,
+     "fp": 7488,
+     "fn": 1148,
+     "tn": 148313,
+     "precision": 0.3883,
+     "recall": 0.8055,
+     "f1": 0.524,
+     "auc": 0.8787,
+     "avg_precision": 0.3199,
+     "balanced_accuracy": 0.8787
+    }
+   },
+   "built_before_1997": {
+    "model": {
+     "n": 126548,
+     "n_well": 3630,
+     "tp": 2792,
+     "fp": 23758,
+     "fn": 838,
+     "tn": 99160,
+     "precision": 0.1052,
+     "recall": 0.7691,
+     "f1": 0.185,
+     "auc": 0.8689,
+     "avg_precision": 0.1105,
+     "balanced_accuracy": 0.7879
+    },
+    "epa_block_050": {
+     "n": 126548,
+     "n_well": 3630,
+     "tp": 2058,
+     "fp": 18012,
+     "fn": 1572,
+     "tn": 104906,
+     "precision": 0.1025,
+     "recall": 0.5669,
+     "f1": 0.1737,
+     "auc": 0.7102,
+     "avg_precision": 0.0706,
+     "balanced_accuracy": 0.7102
+    },
+    "epa_block_cal": {
+     "n": 126548,
+     "n_well": 3630,
+     "tp": 2058,
+     "fp": 18012,
+     "fn": 1572,
+     "tn": 104906,
+     "precision": 0.1025,
+     "recall": 0.5669,
+     "f1": 0.1737,
+     "auc": 0.7102,
+     "avg_precision": 0.0706,
+     "balanced_accuracy": 0.7102
+    },
+    "rule_outside": {
+     "n": 126548,
+     "n_well": 3630,
+     "tp": 2774,
+     "fp": 25206,
+     "fn": 856,
+     "tn": 97712,
+     "precision": 0.0991,
+     "recall": 0.7642,
+     "f1": 0.1755,
+     "auc": 0.7796,
+     "avg_precision": 0.0825,
+     "balanced_accuracy": 0.7796
+    },
+    "rule_wellcheck": {
+     "n": 126548,
+     "n_well": 3630,
+     "tp": 2724,
+     "fp": 19317,
+     "fn": 906,
+     "tn": 103601,
+     "precision": 0.1236,
+     "recall": 0.7504,
+     "f1": 0.2122,
+     "auc": 0.7966,
+     "avg_precision": 0.0999,
+     "balanced_accuracy": 0.7966
+    }
+   },
+   "built_2009_or_later": {
+    "model": {
+     "n": 73290,
+     "n_well": 2037,
+     "tp": 1669,
+     "fp": 2742,
+     "fn": 368,
+     "tn": 68511,
+     "precision": 0.3784,
+     "recall": 0.8193,
+     "f1": 0.5177,
+     "auc": 0.9649,
+     "avg_precision": 0.4104,
+     "balanced_accuracy": 0.8904
+    },
+    "epa_block_050": {
+     "n": 73290,
+     "n_well": 2037,
+     "tp": 1528,
+     "fp": 12747,
+     "fn": 509,
+     "tn": 58506,
+     "precision": 0.107,
+     "recall": 0.7501,
+     "f1": 0.1873,
+     "auc": 0.7856,
+     "avg_precision": 0.0872,
+     "balanced_accuracy": 0.7856
+    },
+    "epa_block_cal": {
+     "n": 73290,
+     "n_well": 2037,
+     "tp": 1528,
+     "fp": 12747,
+     "fn": 509,
+     "tn": 58506,
+     "precision": 0.107,
+     "recall": 0.7501,
+     "f1": 0.1873,
+     "auc": 0.7856,
+     "avg_precision": 0.0872,
+     "balanced_accuracy": 0.7856
+    },
+    "rule_outside": {
+     "n": 73290,
+     "n_well": 2037,
+     "tp": 1700,
+     "fp": 42171,
+     "fn": 337,
+     "tn": 29082,
+     "precision": 0.0387,
+     "recall": 0.8346,
+     "f1": 0.0741,
+     "auc": 0.6214,
+     "avg_precision": 0.0369,
+     "balanced_accuracy": 0.6214
+    },
+    "rule_wellcheck": {
+     "n": 73290,
+     "n_well": 2037,
+     "tp": 1660,
+     "fp": 2800,
+     "fn": 377,
+     "tn": 68453,
+     "precision": 0.3722,
+     "recall": 0.8149,
+     "f1": 0.511,
+     "auc": 0.8878,
+     "avg_precision": 0.3085,
+     "balanced_accuracy": 0.8878
+    }
+   }
+  },
+  "equal_budget": {
+   "rule_wellcheck": {
+    "homes_flagged": 34680,
+    "model_recall": 0.7608,
+    "model_precision": 0.2107,
+    "rule_wellcheck_recall": 0.785,
+    "rule_wellcheck_precision": 0.2174
+   },
+   "rule_outside": {
+    "homes_flagged": 99737,
+    "model_recall": 0.9844,
+    "model_precision": 0.0948,
+    "rule_outside_recall": 0.7981,
+    "rule_outside_precision": 0.0768
+   },
+   "epa_block_050": {
+    "homes_flagged": 45251,
+    "model_recall": 0.8432,
+    "model_precision": 0.1789,
+    "epa_block_050_recall": 0.6313,
+    "epa_block_050_precision": 0.134
+   }
+  }
+ },
+ "local": {
+  "bg5": {
+   "pooled": {
+    "model": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 4863,
+     "fp": 5166,
+     "fn": 4740,
+     "tn": 274098,
+     "precision": 0.4849,
+     "recall": 0.5064,
+     "f1": 0.4954,
+     "auc": 0.9565,
+     "avg_precision": 0.4378,
+     "balanced_accuracy": 0.744
+    },
+    "epa_block_050": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 6062,
+     "fp": 39189,
+     "fn": 3541,
+     "tn": 240075,
+     "precision": 0.134,
+     "recall": 0.6313,
+     "f1": 0.221,
+     "auc": 0.7455,
+     "avg_precision": 0.0968,
+     "balanced_accuracy": 0.7455
+    },
+    "epa_block_cal": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 6062,
+     "fp": 39189,
+     "fn": 3541,
+     "tn": 240075,
+     "precision": 0.134,
+     "recall": 0.6313,
+     "f1": 0.221,
+     "auc": 0.7455,
+     "avg_precision": 0.0968,
+     "balanced_accuracy": 0.7455
+    },
+    "rule_outside": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7664,
+     "fp": 92073,
+     "fn": 1939,
+     "tn": 187191,
+     "precision": 0.0768,
+     "recall": 0.7981,
+     "f1": 0.1402,
+     "auc": 0.7342,
+     "avg_precision": 0.068,
+     "balanced_accuracy": 0.7342
+    },
+    "rule_wellcheck": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7538,
+     "fp": 27142,
+     "fn": 2065,
+     "tn": 252122,
+     "precision": 0.2174,
+     "recall": 0.785,
+     "f1": 0.3404,
+     "auc": 0.8439,
+     "avg_precision": 0.1778,
+     "balanced_accuracy": 0.8439
+    }
+   },
+   "subgroups": {
+    "inside_epa_service_area": {
+     "model": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 453,
+      "fp": 619,
+      "fn": 1486,
+      "tn": 186572,
+      "precision": 0.4226,
+      "recall": 0.2336,
+      "f1": 0.3009,
+      "auc": 0.9426,
+      "avg_precision": 0.2541,
+      "balanced_accuracy": 0.6152
+     },
+     "epa_block_050": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 803,
+      "fp": 15727,
+      "fn": 1136,
+      "tn": 171464,
+      "precision": 0.0486,
+      "recall": 0.4141,
+      "f1": 0.087,
+      "auc": 0.6651,
+      "avg_precision": 0.0261,
+      "balanced_accuracy": 0.6651
+     },
+     "epa_block_cal": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 803,
+      "fp": 15727,
+      "fn": 1136,
+      "tn": 171464,
+      "precision": 0.0486,
+      "recall": 0.4141,
+      "f1": 0.087,
+      "auc": 0.6651,
+      "avg_precision": 0.0261,
+      "balanced_accuracy": 0.6651
+     },
+     "rule_outside": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1939,
+      "tn": 187191,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0103,
+      "balanced_accuracy": 0.5
+     },
+     "rule_wellcheck": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1939,
+      "tn": 187191,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0103,
+      "balanced_accuracy": 0.5
+     }
+    },
+    "outside_epa_service_area": {
+     "model": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 4410,
+      "fp": 4547,
+      "fn": 3254,
+      "tn": 87526,
+      "precision": 0.4924,
+      "recall": 0.5754,
+      "f1": 0.5307,
+      "auc": 0.9279,
+      "avg_precision": 0.4749,
+      "balanced_accuracy": 0.763
+     },
+     "epa_block_050": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 5259,
+      "fp": 23462,
+      "fn": 2405,
+      "tn": 68611,
+      "precision": 0.1831,
+      "recall": 0.6862,
+      "f1": 0.2891,
+      "auc": 0.7157,
+      "avg_precision": 0.1498,
+      "balanced_accuracy": 0.7157
+     },
+     "epa_block_cal": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 5259,
+      "fp": 23462,
+      "fn": 2405,
+      "tn": 68611,
+      "precision": 0.1831,
+      "recall": 0.6862,
+      "f1": 0.2891,
+      "auc": 0.7157,
+      "avg_precision": 0.1498,
+      "balanced_accuracy": 0.7157
+     },
+     "rule_outside": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 7664,
+      "fp": 92073,
+      "fn": 0,
+      "tn": 0,
+      "precision": 0.0768,
+      "recall": 1.0,
+      "f1": 0.1427,
+      "auc": 0.5,
+      "avg_precision": 0.0768,
+      "balanced_accuracy": 0.5
+     },
+     "rule_wellcheck": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 126,
+      "tn": 64931,
+      "precision": 0.2174,
+      "recall": 0.9836,
+      "f1": 0.356,
+      "auc": 0.8444,
+      "avg_precision": 0.215,
+      "balanced_accuracy": 0.8444
+     }
+    },
+    "in_split_blocks": {
+     "model": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 2678,
+      "fp": 2783,
+      "fn": 2293,
+      "tn": 31394,
+      "precision": 0.4904,
+      "recall": 0.5387,
+      "f1": 0.5134,
+      "auc": 0.8552,
+      "avg_precision": 0.4585,
+      "balanced_accuracy": 0.7286
+     },
+     "epa_block_050": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3074,
+      "fp": 18958,
+      "fn": 1897,
+      "tn": 15219,
+      "precision": 0.1395,
+      "recall": 0.6184,
+      "f1": 0.2277,
+      "auc": 0.5318,
+      "avg_precision": 0.1347,
+      "balanced_accuracy": 0.5318
+     },
+     "epa_block_cal": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3074,
+      "fp": 18958,
+      "fn": 1897,
+      "tn": 15219,
+      "precision": 0.1395,
+      "recall": 0.6184,
+      "f1": 0.2277,
+      "auc": 0.5318,
+      "avg_precision": 0.1347,
+      "balanced_accuracy": 0.5318
+     },
+     "rule_outside": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3792,
+      "fp": 13141,
+      "fn": 1179,
+      "tn": 21036,
+      "precision": 0.2239,
+      "recall": 0.7628,
+      "f1": 0.3462,
+      "auc": 0.6892,
+      "avg_precision": 0.2009,
+      "balanced_accuracy": 0.6892
+     },
+     "rule_wellcheck": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3786,
+      "fp": 11962,
+      "fn": 1185,
+      "tn": 22215,
+      "precision": 0.2404,
+      "recall": 0.7616,
+      "f1": 0.3655,
+      "auc": 0.7058,
+      "avg_precision": 0.2134,
+      "balanced_accuracy": 0.7058
+     }
+    },
+    "unincorporated": {
+     "model": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 4858,
+      "fp": 5150,
+      "fn": 4335,
+      "tn": 55097,
+      "precision": 0.4854,
+      "recall": 0.5284,
+      "f1": 0.506,
+      "auc": 0.8409,
+      "avg_precision": 0.4511,
+      "balanced_accuracy": 0.7215
+     },
+     "epa_block_050": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 6018,
+      "fp": 30276,
+      "fn": 3175,
+      "tn": 29971,
+      "precision": 0.1658,
+      "recall": 0.6546,
+      "f1": 0.2646,
+      "auc": 0.576,
+      "avg_precision": 0.1543,
+      "balanced_accuracy": 0.576
+     },
+     "epa_block_cal": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 6018,
+      "fp": 30276,
+      "fn": 3175,
+      "tn": 29971,
+      "precision": 0.1658,
+      "recall": 0.6546,
+      "f1": 0.2646,
+      "auc": 0.576,
+      "avg_precision": 0.1543,
+      "balanced_accuracy": 0.576
+     },
+     "rule_outside": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 1655,
+      "tn": 33105,
+      "precision": 0.2174,
+      "recall": 0.82,
+      "f1": 0.3436,
+      "auc": 0.6847,
+      "avg_precision": 0.2021,
+      "balanced_accuracy": 0.6847
+     },
+     "rule_wellcheck": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 1655,
+      "tn": 33105,
+      "precision": 0.2174,
+      "recall": 0.82,
+      "f1": 0.3436,
+      "auc": 0.6847,
+      "avg_precision": 0.2021,
+      "balanced_accuracy": 0.6847
+     }
+    },
+    "incorporated": {
+     "model": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 5,
+      "fp": 16,
+      "fn": 405,
+      "tn": 219001,
+      "precision": 0.2381,
+      "recall": 0.0122,
+      "f1": 0.0232,
+      "auc": 0.9099,
+      "avg_precision": 0.0493,
+      "balanced_accuracy": 0.5061
+     },
+     "epa_block_050": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 44,
+      "fp": 8913,
+      "fn": 366,
+      "tn": 210104,
+      "precision": 0.0049,
+      "recall": 0.1073,
+      "f1": 0.0094,
+      "auc": 0.5333,
+      "avg_precision": 0.0022,
+      "balanced_accuracy": 0.5333
+     },
+     "epa_block_cal": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 44,
+      "fp": 8913,
+      "fn": 366,
+      "tn": 210104,
+      "precision": 0.0049,
+      "recall": 0.1073,
+      "f1": 0.0094,
+      "auc": 0.5333,
+      "avg_precision": 0.0022,
+      "balanced_accuracy": 0.5333
+     },
+     "rule_outside": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 126,
+      "fp": 64931,
+      "fn": 284,
+      "tn": 154086,
+      "precision": 0.0019,
+      "recall": 0.3073,
+      "f1": 0.0038,
+      "auc": 0.5054,
+      "avg_precision": 0.0019,
+      "balanced_accuracy": 0.5054
+     },
+     "rule_wellcheck": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 0,
+      "fp": 0,
+      "fn": 410,
+      "tn": 219017,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0019,
+      "balanced_accuracy": 0.5
+     }
+    },
+    "built_1997_or_later": {
+     "model": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 4741,
+      "fp": 4672,
+      "fn": 1161,
+      "tn": 151129,
+      "precision": 0.5037,
+      "recall": 0.8033,
+      "f1": 0.6191,
+      "auc": 0.9753,
+      "avg_precision": 0.5361,
+      "balanced_accuracy": 0.8867
+     },
+     "epa_block_050": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 3949,
+      "fp": 20874,
+      "fn": 1953,
+      "tn": 134927,
+      "precision": 0.1591,
+      "recall": 0.6691,
+      "f1": 0.2571,
+      "auc": 0.7676,
+      "avg_precision": 0.1185,
+      "balanced_accuracy": 0.7676
+     },
+     "epa_block_cal": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 3949,
+      "fp": 20874,
+      "fn": 1953,
+      "tn": 134927,
+      "precision": 0.1591,
+      "recall": 0.6691,
+      "f1": 0.2571,
+      "auc": 0.7676,
+      "avg_precision": 0.1185,
+      "balanced_accuracy": 0.7676
+     },
+     "rule_outside": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 4827,
+      "fp": 66507,
+      "fn": 1075,
+      "tn": 89294,
+      "precision": 0.0677,
+      "recall": 0.8179,
+      "f1": 0.125,
+      "auc": 0.6955,
+      "avg_precision": 0.062,
+      "balanced_accuracy": 0.6955
+     },
+     "rule_wellcheck": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 4754,
+      "fp": 7488,
+      "fn": 1148,
+      "tn": 148313,
+      "precision": 0.3883,
+      "recall": 0.8055,
+      "f1": 0.524,
+      "auc": 0.8787,
+      "avg_precision": 0.3199,
+      "balanced_accuracy": 0.8787
+     }
+    },
+    "built_before_1997": {
+     "model": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 119,
+      "fp": 480,
+      "fn": 3511,
+      "tn": 122438,
+      "precision": 0.1987,
+      "recall": 0.0328,
+      "f1": 0.0563,
+      "auc": 0.9041,
+      "avg_precision": 0.1638,
+      "balanced_accuracy": 0.5144
+     },
+     "epa_block_050": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2058,
+      "fp": 18012,
+      "fn": 1572,
+      "tn": 104906,
+      "precision": 0.1025,
+      "recall": 0.5669,
+      "f1": 0.1737,
+      "auc": 0.7102,
+      "avg_precision": 0.0706,
+      "balanced_accuracy": 0.7102
+     },
+     "epa_block_cal": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2058,
+      "fp": 18012,
+      "fn": 1572,
+      "tn": 104906,
+      "precision": 0.1025,
+      "recall": 0.5669,
+      "f1": 0.1737,
+      "auc": 0.7102,
+      "avg_precision": 0.0706,
+      "balanced_accuracy": 0.7102
+     },
+     "rule_outside": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2774,
+      "fp": 25206,
+      "fn": 856,
+      "tn": 97712,
+      "precision": 0.0991,
+      "recall": 0.7642,
+      "f1": 0.1755,
+      "auc": 0.7796,
+      "avg_precision": 0.0825,
+      "balanced_accuracy": 0.7796
+     },
+     "rule_wellcheck": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2724,
+      "fp": 19317,
+      "fn": 906,
+      "tn": 103601,
+      "precision": 0.1236,
+      "recall": 0.7504,
+      "f1": 0.2122,
+      "auc": 0.7966,
+      "avg_precision": 0.0999,
+      "balanced_accuracy": 0.7966
+     }
+    },
+    "built_2009_or_later": {
+     "model": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1569,
+      "fp": 1664,
+      "fn": 468,
+      "tn": 69589,
+      "precision": 0.4853,
+      "recall": 0.7703,
+      "f1": 0.5954,
+      "auc": 0.9754,
+      "avg_precision": 0.523,
+      "balanced_accuracy": 0.8734
+     },
+     "epa_block_050": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1528,
+      "fp": 12747,
+      "fn": 509,
+      "tn": 58506,
+      "precision": 0.107,
+      "recall": 0.7501,
+      "f1": 0.1873,
+      "auc": 0.7856,
+      "avg_precision": 0.0872,
+      "balanced_accuracy": 0.7856
+     },
+     "epa_block_cal": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1528,
+      "fp": 12747,
+      "fn": 509,
+      "tn": 58506,
+      "precision": 0.107,
+      "recall": 0.7501,
+      "f1": 0.1873,
+      "auc": 0.7856,
+      "avg_precision": 0.0872,
+      "balanced_accuracy": 0.7856
+     },
+     "rule_outside": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1700,
+      "fp": 42171,
+      "fn": 337,
+      "tn": 29082,
+      "precision": 0.0387,
+      "recall": 0.8346,
+      "f1": 0.0741,
+      "auc": 0.6214,
+      "avg_precision": 0.0369,
+      "balanced_accuracy": 0.6214
+     },
+     "rule_wellcheck": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1660,
+      "fp": 2800,
+      "fn": 377,
+      "tn": 68453,
+      "precision": 0.3722,
+      "recall": 0.8149,
+      "f1": 0.511,
+      "auc": 0.8878,
+      "avg_precision": 0.3085,
+      "balanced_accuracy": 0.8878
+     }
+    }
+   },
+   "equal_budget": {
+    "rule_wellcheck": {
+     "homes_flagged": 34680,
+     "model_recall": 0.8655,
+     "model_precision": 0.2396,
+     "rule_wellcheck_recall": 0.785,
+     "rule_wellcheck_precision": 0.2174
+    },
+    "rule_outside": {
+     "homes_flagged": 99737,
+     "model_recall": 0.9934,
+     "model_precision": 0.0957,
+     "rule_outside_recall": 0.7981,
+     "rule_outside_precision": 0.0768
+    },
+    "epa_block_050": {
+     "homes_flagged": 45251,
+     "model_recall": 0.9306,
+     "model_precision": 0.1975,
+     "epa_block_050_recall": 0.6313,
+     "epa_block_050_precision": 0.134
+    }
+   },
+   "bootstrap": {
+    "model_f1": [
+     0.4703,
+     0.5195
+    ],
+    "model_auc": [
+     0.9515,
+     0.9608
+    ],
+    "epa_block_050_f1": [
+     0.2002,
+     0.241
+    ],
+    "epa_block_050_auc": [
+     0.7216,
+     0.7675
+    ],
+    "epa_block_cal_f1": [
+     0.2002,
+     0.241
+    ],
+    "epa_block_cal_auc": [
+     0.7216,
+     0.7675
+    ],
+    "rule_outside_f1": [
+     0.1189,
+     0.1623
+    ],
+    "rule_outside_auc": [
+     0.7168,
+     0.7521
+    ],
+    "rule_wellcheck_f1": [
+     0.3169,
+     0.3624
+    ],
+    "rule_wellcheck_auc": [
+     0.829,
+     0.8568
+    ],
+    "model_minus_epa_block_050_f1": [
+     0.2476,
+     0.3007
+    ],
+    "model_minus_epa_block_050_f1_share_above_0": 1.0,
+    "model_minus_epa_block_050_auc": [
+     0.1886,
+     0.2339
+    ],
+    "model_minus_epa_block_050_auc_share_above_0": 1.0,
+    "model_minus_epa_block_cal_f1": [
+     0.2476,
+     0.3007
+    ],
+    "model_minus_epa_block_cal_f1_share_above_0": 1.0,
+    "model_minus_epa_block_cal_auc": [
+     0.1886,
+     0.2339
+    ],
+    "model_minus_epa_block_cal_auc_share_above_0": 1.0,
+    "model_minus_rule_outside_f1": [
+     0.3304,
+     0.3796
+    ],
+    "model_minus_rule_outside_f1_share_above_0": 1.0,
+    "model_minus_rule_outside_auc": [
+     0.204,
+     0.2393
+    ],
+    "model_minus_rule_outside_auc_share_above_0": 1.0,
+    "model_minus_rule_wellcheck_f1": [
+     0.1347,
+     0.1759
+    ],
+    "model_minus_rule_wellcheck_f1_share_above_0": 1.0,
+    "model_minus_rule_wellcheck_auc": [
+     0.1009,
+     0.126
+    ],
+    "model_minus_rule_wellcheck_auc_share_above_0": 1.0,
+    "n_resamples": 1000,
+    "resampled_unit": "2020 census block group"
+   },
+   "bootstrap_cleaner_subset": {
+    "model_f1": [
+     0.5989,
+     0.6382
+    ],
+    "model_auc": [
+     0.9721,
+     0.9784
+    ],
+    "epa_block_050_f1": [
+     0.2225,
+     0.2928
+    ],
+    "epa_block_050_auc": [
+     0.736,
+     0.7957
+    ],
+    "epa_block_cal_f1": [
+     0.2225,
+     0.2928
+    ],
+    "epa_block_cal_auc": [
+     0.736,
+     0.7957
+    ],
+    "rule_outside_f1": [
+     0.1014,
+     0.1515
+    ],
+    "rule_outside_auc": [
+     0.6726,
+     0.7186
+    ],
+    "rule_wellcheck_f1": [
+     0.4782,
+     0.5679
+    ],
+    "rule_wellcheck_auc": [
+     0.8617,
+     0.8945
+    ],
+    "model_minus_epa_block_050_f1": [
+     0.3277,
+     0.396
+    ],
+    "model_minus_epa_block_050_f1_share_above_0": 1.0,
+    "model_minus_epa_block_050_auc": [
+     0.1801,
+     0.2387
+    ],
+    "model_minus_epa_block_050_auc_share_above_0": 1.0,
+    "model_minus_epa_block_cal_f1": [
+     0.3277,
+     0.396
+    ],
+    "model_minus_epa_block_cal_f1_share_above_0": 1.0,
+    "model_minus_epa_block_cal_auc": [
+     0.1801,
+     0.2387
+    ],
+    "model_minus_epa_block_cal_auc_share_above_0": 1.0,
+    "model_minus_rule_outside_f1": [
+     0.4677,
+     0.5181
+    ],
+    "model_minus_rule_outside_f1_share_above_0": 1.0,
+    "model_minus_rule_outside_auc": [
+     0.2562,
+     0.3028
+    ],
+    "model_minus_rule_outside_auc_share_above_0": 1.0,
+    "model_minus_rule_wellcheck_f1": [
+     0.0596,
+     0.1333
+    ],
+    "model_minus_rule_wellcheck_f1_share_above_0": 1.0,
+    "model_minus_rule_wellcheck_auc": [
+     0.0815,
+     0.1131
+    ],
+    "model_minus_rule_wellcheck_auc_share_above_0": 1.0,
+    "n_resamples": 1000,
+    "resampled_unit": "2020 census block group"
+   },
+   "folds": [
+    {
+     "fold": "bg5_f0",
+     "n": 57781,
+     "n_well": 1917,
+     "model_threshold": 0.2875,
+     "model": {
+      "precision": 0.4863,
+      "recall": 0.5545,
+      "f1": 0.5182,
+      "auc": 0.9593
+     },
+     "epa_block_050": {
+      "precision": 0.1353,
+      "recall": 0.6724,
+      "f1": 0.2253,
+      "auc": 0.7625
+     },
+     "epa_block_cal": {
+      "precision": 0.1353,
+      "recall": 0.6724,
+      "f1": 0.2253,
+      "auc": 0.7625
+     },
+     "rule_outside": {
+      "precision": 0.0847,
+      "recall": 0.8247,
+      "f1": 0.1537,
+      "auc": 0.7595
+     },
+     "rule_wellcheck": {
+      "precision": 0.2265,
+      "recall": 0.8174,
+      "f1": 0.3547,
+      "auc": 0.8608
+     }
+    },
+    {
+     "fold": "bg5_f1",
+     "n": 57763,
+     "n_well": 1914,
+     "model_threshold": 0.2881,
+     "model": {
+      "precision": 0.514,
+      "recall": 0.4896,
+      "f1": 0.5015,
+      "auc": 0.9592
+     },
+     "epa_block_050": {
+      "precision": 0.1399,
+      "recall": 0.5768,
+      "f1": 0.2251,
+      "auc": 0.7276
+     },
+     "epa_block_cal": {
+      "precision": 0.1399,
+      "recall": 0.5768,
+      "f1": 0.2251,
+      "auc": 0.7276
+     },
+     "rule_outside": {
+      "precision": 0.0743,
+      "recall": 0.7884,
+      "f1": 0.1357,
+      "auc": 0.7258
+     },
+     "rule_wellcheck": {
+      "precision": 0.2286,
+      "recall": 0.779,
+      "f1": 0.3535,
+      "auc": 0.8445
+     }
+    },
+    {
+     "fold": "bg5_f2",
+     "n": 57793,
+     "n_well": 1945,
+     "model_threshold": 0.2743,
+     "model": {
+      "precision": 0.4509,
+      "recall": 0.5054,
+      "f1": 0.4766,
+      "auc": 0.9523
+     },
+     "epa_block_050": {
+      "precision": 0.1204,
+      "recall": 0.5326,
+      "f1": 0.1964,
+      "auc": 0.6986
+     },
+     "epa_block_cal": {
+      "precision": 0.1204,
+      "recall": 0.5326,
+      "f1": 0.1964,
+      "auc": 0.6986
+     },
+     "rule_outside": {
+      "precision": 0.0675,
+      "recall": 0.7851,
+      "f1": 0.1243,
+      "auc": 0.7036
+     },
+     "rule_wellcheck": {
+      "precision": 0.1929,
+      "recall": 0.7712,
+      "f1": 0.3086,
+      "auc": 0.8294
+     }
+    },
+    {
+     "fold": "bg5_f3",
+     "n": 57762,
+     "n_well": 1914,
+     "model_threshold": 0.2698,
+     "model": {
+      "precision": 0.5283,
+      "recall": 0.5078,
+      "f1": 0.5178,
+      "auc": 0.9591
+     },
+     "epa_block_050": {
+      "precision": 0.1506,
+      "recall": 0.7038,
+      "f1": 0.2481,
+      "auc": 0.7839
+     },
+     "epa_block_cal": {
+      "precision": 0.1506,
+      "recall": 0.7038,
+      "f1": 0.2481,
+      "auc": 0.7839
+     },
+     "rule_outside": {
+      "precision": 0.0761,
+      "recall": 0.8166,
+      "f1": 0.1393,
+      "auc": 0.7385
+     },
+     "rule_wellcheck": {
+      "precision": 0.2357,
+      "recall": 0.7968,
+      "f1": 0.3638,
+      "auc": 0.8541
+     }
+    },
+    {
+     "fold": "bg5_f4",
+     "n": 57768,
+     "n_well": 1913,
+     "model_threshold": 0.2884,
+     "model": {
+      "precision": 0.454,
+      "recall": 0.4746,
+      "f1": 0.4641,
+      "auc": 0.9531
+     },
+     "epa_block_050": {
+      "precision": 0.125,
+      "recall": 0.6722,
+      "f1": 0.2109,
+      "auc": 0.7556
+     },
+     "epa_block_cal": {
+      "precision": 0.125,
+      "recall": 0.6722,
+      "f1": 0.2109,
+      "auc": 0.7556
+     },
+     "rule_outside": {
+      "precision": 0.0843,
+      "recall": 0.7757,
+      "f1": 0.1521,
+      "auc": 0.7437
+     },
+     "rule_wellcheck": {
+      "precision": 0.208,
+      "recall": 0.7606,
+      "f1": 0.3266,
+      "auc": 0.8307
+     }
+    }
+   ]
+  },
+  "tile2km5": {
+   "pooled": {
+    "model": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 4931,
+     "fp": 5156,
+     "fn": 4672,
+     "tn": 274108,
+     "precision": 0.4888,
+     "recall": 0.5135,
+     "f1": 0.5009,
+     "auc": 0.957,
+     "avg_precision": 0.4415,
+     "balanced_accuracy": 0.7475
+    },
+    "epa_block_050": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 6062,
+     "fp": 39189,
+     "fn": 3541,
+     "tn": 240075,
+     "precision": 0.134,
+     "recall": 0.6313,
+     "f1": 0.221,
+     "auc": 0.7455,
+     "avg_precision": 0.0968,
+     "balanced_accuracy": 0.7455
+    },
+    "epa_block_cal": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 6062,
+     "fp": 39189,
+     "fn": 3541,
+     "tn": 240075,
+     "precision": 0.134,
+     "recall": 0.6313,
+     "f1": 0.221,
+     "auc": 0.7455,
+     "avg_precision": 0.0968,
+     "balanced_accuracy": 0.7455
+    },
+    "rule_outside": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7664,
+     "fp": 92073,
+     "fn": 1939,
+     "tn": 187191,
+     "precision": 0.0768,
+     "recall": 0.7981,
+     "f1": 0.1402,
+     "auc": 0.7342,
+     "avg_precision": 0.068,
+     "balanced_accuracy": 0.7342
+    },
+    "rule_wellcheck": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7538,
+     "fp": 27142,
+     "fn": 2065,
+     "tn": 252122,
+     "precision": 0.2174,
+     "recall": 0.785,
+     "f1": 0.3404,
+     "auc": 0.8439,
+     "avg_precision": 0.1778,
+     "balanced_accuracy": 0.8439
+    }
+   },
+   "subgroups": {
+    "inside_epa_service_area": {
+     "model": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 454,
+      "fp": 566,
+      "fn": 1485,
+      "tn": 186625,
+      "precision": 0.4451,
+      "recall": 0.2341,
+      "f1": 0.3069,
+      "auc": 0.9434,
+      "avg_precision": 0.2573,
+      "balanced_accuracy": 0.6156
+     },
+     "epa_block_050": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 803,
+      "fp": 15727,
+      "fn": 1136,
+      "tn": 171464,
+      "precision": 0.0486,
+      "recall": 0.4141,
+      "f1": 0.087,
+      "auc": 0.6651,
+      "avg_precision": 0.0261,
+      "balanced_accuracy": 0.6651
+     },
+     "epa_block_cal": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 803,
+      "fp": 15727,
+      "fn": 1136,
+      "tn": 171464,
+      "precision": 0.0486,
+      "recall": 0.4141,
+      "f1": 0.087,
+      "auc": 0.6651,
+      "avg_precision": 0.0261,
+      "balanced_accuracy": 0.6651
+     },
+     "rule_outside": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1939,
+      "tn": 187191,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0103,
+      "balanced_accuracy": 0.5
+     },
+     "rule_wellcheck": {
+      "n": 189130,
+      "n_well": 1939,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1939,
+      "tn": 187191,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0103,
+      "balanced_accuracy": 0.5
+     }
+    },
+    "outside_epa_service_area": {
+     "model": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 4477,
+      "fp": 4590,
+      "fn": 3187,
+      "tn": 87483,
+      "precision": 0.4938,
+      "recall": 0.5842,
+      "f1": 0.5352,
+      "auc": 0.9287,
+      "avg_precision": 0.4791,
+      "balanced_accuracy": 0.7672
+     },
+     "epa_block_050": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 5259,
+      "fp": 23462,
+      "fn": 2405,
+      "tn": 68611,
+      "precision": 0.1831,
+      "recall": 0.6862,
+      "f1": 0.2891,
+      "auc": 0.7157,
+      "avg_precision": 0.1498,
+      "balanced_accuracy": 0.7157
+     },
+     "epa_block_cal": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 5259,
+      "fp": 23462,
+      "fn": 2405,
+      "tn": 68611,
+      "precision": 0.1831,
+      "recall": 0.6862,
+      "f1": 0.2891,
+      "auc": 0.7157,
+      "avg_precision": 0.1498,
+      "balanced_accuracy": 0.7157
+     },
+     "rule_outside": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 7664,
+      "fp": 92073,
+      "fn": 0,
+      "tn": 0,
+      "precision": 0.0768,
+      "recall": 1.0,
+      "f1": 0.1427,
+      "auc": 0.5,
+      "avg_precision": 0.0768,
+      "balanced_accuracy": 0.5
+     },
+     "rule_wellcheck": {
+      "n": 99737,
+      "n_well": 7664,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 126,
+      "tn": 64931,
+      "precision": 0.2174,
+      "recall": 0.9836,
+      "f1": 0.356,
+      "auc": 0.8444,
+      "avg_precision": 0.215,
+      "balanced_accuracy": 0.8444
+     }
+    },
+    "in_split_blocks": {
+     "model": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 2709,
+      "fp": 2812,
+      "fn": 2262,
+      "tn": 31365,
+      "precision": 0.4907,
+      "recall": 0.545,
+      "f1": 0.5164,
+      "auc": 0.8567,
+      "avg_precision": 0.4616,
+      "balanced_accuracy": 0.7313
+     },
+     "epa_block_050": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3074,
+      "fp": 18958,
+      "fn": 1897,
+      "tn": 15219,
+      "precision": 0.1395,
+      "recall": 0.6184,
+      "f1": 0.2277,
+      "auc": 0.5318,
+      "avg_precision": 0.1347,
+      "balanced_accuracy": 0.5318
+     },
+     "epa_block_cal": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3074,
+      "fp": 18958,
+      "fn": 1897,
+      "tn": 15219,
+      "precision": 0.1395,
+      "recall": 0.6184,
+      "f1": 0.2277,
+      "auc": 0.5318,
+      "avg_precision": 0.1347,
+      "balanced_accuracy": 0.5318
+     },
+     "rule_outside": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3792,
+      "fp": 13141,
+      "fn": 1179,
+      "tn": 21036,
+      "precision": 0.2239,
+      "recall": 0.7628,
+      "f1": 0.3462,
+      "auc": 0.6892,
+      "avg_precision": 0.2009,
+      "balanced_accuracy": 0.6892
+     },
+     "rule_wellcheck": {
+      "n": 39148,
+      "n_well": 4971,
+      "tp": 3786,
+      "fp": 11962,
+      "fn": 1185,
+      "tn": 22215,
+      "precision": 0.2404,
+      "recall": 0.7616,
+      "f1": 0.3655,
+      "auc": 0.7058,
+      "avg_precision": 0.2134,
+      "balanced_accuracy": 0.7058
+     }
+    },
+    "unincorporated": {
+     "model": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 4928,
+      "fp": 5146,
+      "fn": 4265,
+      "tn": 55101,
+      "precision": 0.4892,
+      "recall": 0.5361,
+      "f1": 0.5115,
+      "auc": 0.8436,
+      "avg_precision": 0.4549,
+      "balanced_accuracy": 0.7253
+     },
+     "epa_block_050": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 6018,
+      "fp": 30276,
+      "fn": 3175,
+      "tn": 29971,
+      "precision": 0.1658,
+      "recall": 0.6546,
+      "f1": 0.2646,
+      "auc": 0.576,
+      "avg_precision": 0.1543,
+      "balanced_accuracy": 0.576
+     },
+     "epa_block_cal": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 6018,
+      "fp": 30276,
+      "fn": 3175,
+      "tn": 29971,
+      "precision": 0.1658,
+      "recall": 0.6546,
+      "f1": 0.2646,
+      "auc": 0.576,
+      "avg_precision": 0.1543,
+      "balanced_accuracy": 0.576
+     },
+     "rule_outside": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 1655,
+      "tn": 33105,
+      "precision": 0.2174,
+      "recall": 0.82,
+      "f1": 0.3436,
+      "auc": 0.6847,
+      "avg_precision": 0.2021,
+      "balanced_accuracy": 0.6847
+     },
+     "rule_wellcheck": {
+      "n": 69440,
+      "n_well": 9193,
+      "tp": 7538,
+      "fp": 27142,
+      "fn": 1655,
+      "tn": 33105,
+      "precision": 0.2174,
+      "recall": 0.82,
+      "f1": 0.3436,
+      "auc": 0.6847,
+      "avg_precision": 0.2021,
+      "balanced_accuracy": 0.6847
+     }
+    },
+    "incorporated": {
+     "model": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": "<5",
+      "fp": 10,
+      "fn": 407,
+      "tn": 219007,
+      "precision": 0.2308,
+      "recall": 0.0073,
+      "f1": 0.0142,
+      "auc": 0.9072,
+      "avg_precision": 0.0495,
+      "balanced_accuracy": 0.5036
+     },
+     "epa_block_050": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 44,
+      "fp": 8913,
+      "fn": 366,
+      "tn": 210104,
+      "precision": 0.0049,
+      "recall": 0.1073,
+      "f1": 0.0094,
+      "auc": 0.5333,
+      "avg_precision": 0.0022,
+      "balanced_accuracy": 0.5333
+     },
+     "epa_block_cal": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 44,
+      "fp": 8913,
+      "fn": 366,
+      "tn": 210104,
+      "precision": 0.0049,
+      "recall": 0.1073,
+      "f1": 0.0094,
+      "auc": 0.5333,
+      "avg_precision": 0.0022,
+      "balanced_accuracy": 0.5333
+     },
+     "rule_outside": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 126,
+      "fp": 64931,
+      "fn": 284,
+      "tn": 154086,
+      "precision": 0.0019,
+      "recall": 0.3073,
+      "f1": 0.0038,
+      "auc": 0.5054,
+      "avg_precision": 0.0019,
+      "balanced_accuracy": 0.5054
+     },
+     "rule_wellcheck": {
+      "n": 219427,
+      "n_well": 410,
+      "tp": 0,
+      "fp": 0,
+      "fn": 410,
+      "tn": 219017,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": 0.5,
+      "avg_precision": 0.0019,
+      "balanced_accuracy": 0.5
+     }
+    },
+    "built_1997_or_later": {
+     "model": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 4775,
+      "fp": 4662,
+      "fn": 1127,
+      "tn": 151139,
+      "precision": 0.506,
+      "recall": 0.809,
+      "f1": 0.6226,
+      "auc": 0.9757,
+      "avg_precision": 0.5403,
+      "balanced_accuracy": 0.8896
+     },
+     "epa_block_050": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 3949,
+      "fp": 20874,
+      "fn": 1953,
+      "tn": 134927,
+      "precision": 0.1591,
+      "recall": 0.6691,
+      "f1": 0.2571,
+      "auc": 0.7676,
+      "avg_precision": 0.1185,
+      "balanced_accuracy": 0.7676
+     },
+     "epa_block_cal": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 3949,
+      "fp": 20874,
+      "fn": 1953,
+      "tn": 134927,
+      "precision": 0.1591,
+      "recall": 0.6691,
+      "f1": 0.2571,
+      "auc": 0.7676,
+      "avg_precision": 0.1185,
+      "balanced_accuracy": 0.7676
+     },
+     "rule_outside": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 4827,
+      "fp": 66507,
+      "fn": 1075,
+      "tn": 89294,
+      "precision": 0.0677,
+      "recall": 0.8179,
+      "f1": 0.125,
+      "auc": 0.6955,
+      "avg_precision": 0.062,
+      "balanced_accuracy": 0.6955
+     },
+     "rule_wellcheck": {
+      "n": 161703,
+      "n_well": 5902,
+      "tp": 4754,
+      "fp": 7488,
+      "fn": 1148,
+      "tn": 148313,
+      "precision": 0.3883,
+      "recall": 0.8055,
+      "f1": 0.524,
+      "auc": 0.8787,
+      "avg_precision": 0.3199,
+      "balanced_accuracy": 0.8787
+     }
+    },
+    "built_before_1997": {
+     "model": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 149,
+      "fp": 473,
+      "fn": 3481,
+      "tn": 122445,
+      "precision": 0.2395,
+      "recall": 0.041,
+      "f1": 0.0701,
+      "auc": 0.9052,
+      "avg_precision": 0.1675,
+      "balanced_accuracy": 0.5186
+     },
+     "epa_block_050": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2058,
+      "fp": 18012,
+      "fn": 1572,
+      "tn": 104906,
+      "precision": 0.1025,
+      "recall": 0.5669,
+      "f1": 0.1737,
+      "auc": 0.7102,
+      "avg_precision": 0.0706,
+      "balanced_accuracy": 0.7102
+     },
+     "epa_block_cal": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2058,
+      "fp": 18012,
+      "fn": 1572,
+      "tn": 104906,
+      "precision": 0.1025,
+      "recall": 0.5669,
+      "f1": 0.1737,
+      "auc": 0.7102,
+      "avg_precision": 0.0706,
+      "balanced_accuracy": 0.7102
+     },
+     "rule_outside": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2774,
+      "fp": 25206,
+      "fn": 856,
+      "tn": 97712,
+      "precision": 0.0991,
+      "recall": 0.7642,
+      "f1": 0.1755,
+      "auc": 0.7796,
+      "avg_precision": 0.0825,
+      "balanced_accuracy": 0.7796
+     },
+     "rule_wellcheck": {
+      "n": 126548,
+      "n_well": 3630,
+      "tp": 2724,
+      "fp": 19317,
+      "fn": 906,
+      "tn": 103601,
+      "precision": 0.1236,
+      "recall": 0.7504,
+      "f1": 0.2122,
+      "auc": 0.7966,
+      "avg_precision": 0.0999,
+      "balanced_accuracy": 0.7966
+     }
+    },
+    "built_2009_or_later": {
+     "model": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1624,
+      "fp": 1709,
+      "fn": 413,
+      "tn": 69544,
+      "precision": 0.4872,
+      "recall": 0.7973,
+      "f1": 0.6048,
+      "auc": 0.9755,
+      "avg_precision": 0.5352,
+      "balanced_accuracy": 0.8866
+     },
+     "epa_block_050": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1528,
+      "fp": 12747,
+      "fn": 509,
+      "tn": 58506,
+      "precision": 0.107,
+      "recall": 0.7501,
+      "f1": 0.1873,
+      "auc": 0.7856,
+      "avg_precision": 0.0872,
+      "balanced_accuracy": 0.7856
+     },
+     "epa_block_cal": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1528,
+      "fp": 12747,
+      "fn": 509,
+      "tn": 58506,
+      "precision": 0.107,
+      "recall": 0.7501,
+      "f1": 0.1873,
+      "auc": 0.7856,
+      "avg_precision": 0.0872,
+      "balanced_accuracy": 0.7856
+     },
+     "rule_outside": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1700,
+      "fp": 42171,
+      "fn": 337,
+      "tn": 29082,
+      "precision": 0.0387,
+      "recall": 0.8346,
+      "f1": 0.0741,
+      "auc": 0.6214,
+      "avg_precision": 0.0369,
+      "balanced_accuracy": 0.6214
+     },
+     "rule_wellcheck": {
+      "n": 73290,
+      "n_well": 2037,
+      "tp": 1660,
+      "fp": 2800,
+      "fn": 377,
+      "tn": 68453,
+      "precision": 0.3722,
+      "recall": 0.8149,
+      "f1": 0.511,
+      "auc": 0.8878,
+      "avg_precision": 0.3085,
+      "balanced_accuracy": 0.8878
+     }
+    }
+   },
+   "equal_budget": {
+    "rule_wellcheck": {
+     "homes_flagged": 34680,
+     "model_recall": 0.8707,
+     "model_precision": 0.2411,
+     "rule_wellcheck_recall": 0.785,
+     "rule_wellcheck_precision": 0.2174
+    },
+    "rule_outside": {
+     "homes_flagged": 99737,
+     "model_recall": 0.9935,
+     "model_precision": 0.0957,
+     "rule_outside_recall": 0.7981,
+     "rule_outside_precision": 0.0768
+    },
+    "epa_block_050": {
+     "homes_flagged": 45251,
+     "model_recall": 0.9336,
+     "model_precision": 0.1981,
+     "epa_block_050_recall": 0.6313,
+     "epa_block_050_precision": 0.134
+    }
+   },
+   "folds": [
+    {
+     "fold": "tile2km5_f0",
+     "n": 57737,
+     "n_well": 1917,
+     "model_threshold": 0.2789,
+     "model": {
+      "precision": 0.4823,
+      "recall": 0.5535,
+      "f1": 0.5154,
+      "auc": 0.9583
+     },
+     "epa_block_050": {
+      "precision": 0.1086,
+      "recall": 0.5999,
+      "f1": 0.1839,
+      "auc": 0.7154
+     },
+     "epa_block_cal": {
+      "precision": 0.1086,
+      "recall": 0.5999,
+      "f1": 0.1839,
+      "auc": 0.7154
+     },
+     "rule_outside": {
+      "precision": 0.0687,
+      "recall": 0.7913,
+      "f1": 0.1265,
+      "auc": 0.7116
+     },
+     "rule_wellcheck": {
+      "precision": 0.1887,
+      "recall": 0.7783,
+      "f1": 0.3038,
+      "auc": 0.8317
+     }
+    },
+    {
+     "fold": "tile2km5_f1",
+     "n": 57735,
+     "n_well": 1917,
+     "model_threshold": 0.2776,
+     "model": {
+      "precision": 0.5206,
+      "recall": 0.5284,
+      "f1": 0.5245,
+      "auc": 0.9616
+     },
+     "epa_block_050": {
+      "precision": 0.1277,
+      "recall": 0.6249,
+      "f1": 0.2121,
+      "auc": 0.7392
+     },
+     "epa_block_cal": {
+      "precision": 0.1277,
+      "recall": 0.6249,
+      "f1": 0.2121,
+      "auc": 0.7392
+     },
+     "rule_outside": {
+      "precision": 0.0834,
+      "recall": 0.796,
+      "f1": 0.151,
+      "auc": 0.7478
+     },
+     "rule_wellcheck": {
+      "precision": 0.2374,
+      "recall": 0.7814,
+      "f1": 0.3642,
+      "auc": 0.8476
+     }
+    },
+    {
+     "fold": "tile2km5_f2",
+     "n": 57795,
+     "n_well": 1925,
+     "model_threshold": 0.2732,
+     "model": {
+      "precision": 0.4855,
+      "recall": 0.5564,
+      "f1": 0.5185,
+      "auc": 0.9612
+     },
+     "epa_block_050": {
+      "precision": 0.1631,
+      "recall": 0.6374,
+      "f1": 0.2598,
+      "auc": 0.7624
+     },
+     "epa_block_cal": {
+      "precision": 0.1631,
+      "recall": 0.6374,
+      "f1": 0.2598,
+      "auc": 0.7624
+     },
+     "rule_outside": {
+      "precision": 0.0775,
+      "recall": 0.8468,
+      "f1": 0.142,
+      "auc": 0.7498
+     },
+     "rule_wellcheck": {
+      "precision": 0.2282,
+      "recall": 0.8353,
+      "f1": 0.3584,
+      "auc": 0.869
+     }
+    },
+    {
+     "fold": "tile2km5_f3",
+     "n": 57810,
+     "n_well": 1917,
+     "model_threshold": 0.2597,
+     "model": {
+      "precision": 0.4997,
+      "recall": 0.4877,
+      "f1": 0.4937,
+      "auc": 0.9549
+     },
+     "epa_block_050": {
+      "precision": 0.1474,
+      "recall": 0.6834,
+      "f1": 0.2425,
+      "auc": 0.7739
+     },
+     "epa_block_cal": {
+      "precision": 0.1474,
+      "recall": 0.6834,
+      "f1": 0.2425,
+      "auc": 0.7739
+     },
+     "rule_outside": {
+      "precision": 0.0874,
+      "recall": 0.7809,
+      "f1": 0.1573,
+      "auc": 0.7507
+     },
+     "rule_wellcheck": {
+      "precision": 0.2308,
+      "recall": 0.7679,
+      "f1": 0.3549,
+      "auc": 0.84
+     }
+    },
+    {
+     "fold": "tile2km5_f4",
+     "n": 57790,
+     "n_well": 1927,
+     "model_threshold": 0.2831,
+     "model": {
+      "precision": 0.4565,
+      "recall": 0.4416,
+      "f1": 0.449,
+      "auc": 0.9493
+     },
+     "epa_block_050": {
+      "precision": 0.1327,
+      "recall": 0.6108,
+      "f1": 0.218,
+      "auc": 0.7365
+     },
+     "epa_block_cal": {
+      "precision": 0.1327,
+      "recall": 0.6108,
+      "f1": 0.218,
+      "auc": 0.7365
+     },
+     "rule_outside": {
+      "precision": 0.0704,
+      "recall": 0.7753,
+      "f1": 0.1291,
+      "auc": 0.7111
+     },
+     "rule_wellcheck": {
+      "precision": 0.2086,
+      "recall": 0.7618,
+      "f1": 0.3275,
+      "auc": 0.831
+     }
+    }
+   ]
+  },
+  "bg5_no_bldg": {
+   "pooled": {
+    "model": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 4955,
+     "fp": 5447,
+     "fn": 4648,
+     "tn": 273817,
+     "precision": 0.4764,
+     "recall": 0.516,
+     "f1": 0.4954,
+     "auc": 0.9563,
+     "avg_precision": 0.4369,
+     "balanced_accuracy": 0.7482
+    },
+    "epa_block_050": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 6062,
+     "fp": 39189,
+     "fn": 3541,
+     "tn": 240075,
+     "precision": 0.134,
+     "recall": 0.6313,
+     "f1": 0.221,
+     "auc": 0.7455,
+     "avg_precision": 0.0968,
+     "balanced_accuracy": 0.7455
+    },
+    "epa_block_cal": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 6062,
+     "fp": 39189,
+     "fn": 3541,
+     "tn": 240075,
+     "precision": 0.134,
+     "recall": 0.6313,
+     "f1": 0.221,
+     "auc": 0.7455,
+     "avg_precision": 0.0968,
+     "balanced_accuracy": 0.7455
+    },
+    "rule_outside": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7664,
+     "fp": 92073,
+     "fn": 1939,
+     "tn": 187191,
+     "precision": 0.0768,
+     "recall": 0.7981,
+     "f1": 0.1402,
+     "auc": 0.7342,
+     "avg_precision": 0.068,
+     "balanced_accuracy": 0.7342
+    },
+    "rule_wellcheck": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7538,
+     "fp": 27142,
+     "fn": 2065,
+     "tn": 252122,
+     "precision": 0.2174,
+     "recall": 0.785,
+     "f1": 0.3404,
+     "auc": 0.8439,
+     "avg_precision": 0.1778,
+     "balanced_accuracy": 0.8439
+    }
+   }
+  },
+  "bg5_no_hydrant": {
+   "pooled": {
+    "model": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 4912,
+     "fp": 5493,
+     "fn": 4691,
+     "tn": 273771,
+     "precision": 0.4721,
+     "recall": 0.5115,
+     "f1": 0.491,
+     "auc": 0.9553,
+     "avg_precision": 0.4327,
+     "balanced_accuracy": 0.7459
+    },
+    "epa_block_050": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 6062,
+     "fp": 39189,
+     "fn": 3541,
+     "tn": 240075,
+     "precision": 0.134,
+     "recall": 0.6313,
+     "f1": 0.221,
+     "auc": 0.7455,
+     "avg_precision": 0.0968,
+     "balanced_accuracy": 0.7455
+    },
+    "epa_block_cal": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 6062,
+     "fp": 39189,
+     "fn": 3541,
+     "tn": 240075,
+     "precision": 0.134,
+     "recall": 0.6313,
+     "f1": 0.221,
+     "auc": 0.7455,
+     "avg_precision": 0.0968,
+     "balanced_accuracy": 0.7455
+    },
+    "rule_outside": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7664,
+     "fp": 92073,
+     "fn": 1939,
+     "tn": 187191,
+     "precision": 0.0768,
+     "recall": 0.7981,
+     "f1": 0.1402,
+     "auc": 0.7342,
+     "avg_precision": 0.068,
+     "balanced_accuracy": 0.7342
+    },
+    "rule_wellcheck": {
+     "n": 288867,
+     "n_well": 9603,
+     "tp": 7538,
+     "fp": 27142,
+     "fn": 2065,
+     "tn": 252122,
+     "precision": 0.2174,
+     "recall": 0.785,
+     "f1": 0.3404,
+     "auc": 0.8439,
+     "avg_precision": 0.1778,
+     "balanced_accuracy": 0.8439
+    }
+   }
+  }
+ },
+ "local_feature_importance_gain_share": {
+  "unincorporated": 0.3464,
+  "acres": 0.214,
+  "signed_edge_ft": 0.1572,
+  "year_built": 0.1236,
+  "dist_hydrant_ft": 0.0373,
+  "homes_500ft": 0.03,
+  "bldg_value": 0.0247,
+  "largest_bldg_sqft": 0.0216,
+  "homes_1500ft": 0.0174,
+  "epa_prob_public": 0.0146,
+  "in_service_area": 0.0047,
+  "n_buildings": 0.0031,
+  "duse": 0.0022,
+  "urban_block": 0.0017,
+  "epa_well_share": 0.0014,
+  "in_flood": 0.0
+ },
+ "local_deployment_cutoff": 0.2526,
+ "reverse_wake_to_mecklenburg": {
+  "wake_cutoff": 0.2526,
+  "full16": {
+   "pooled": {
+    "model": {
+     "n": 270438,
+     "n_well": 4889,
+     "tp": 387,
+     "fp": 499,
+     "fn": 4502,
+     "tn": 265050,
+     "precision": 0.4368,
+     "recall": 0.0792,
+     "f1": 0.134,
+     "auc": 0.941,
+     "avg_precision": 0.2487,
+     "balanced_accuracy": 0.5386
+    },
+    "epa_block_050": {
+     "n": 270438,
+     "n_well": 4889,
+     "tp": 950,
+     "fp": 2266,
+     "fn": 3939,
+     "tn": 263283,
+     "precision": 0.2954,
+     "recall": 0.1943,
+     "f1": 0.2344,
+     "auc": 0.5929,
+     "avg_precision": 0.072,
+     "balanced_accuracy": 0.5929
+    },
+    "epa_block_cal": {
+     "n": 270438,
+     "n_well": 4889,
+     "tp": 950,
+     "fp": 2266,
+     "fn": 3939,
+     "tn": 263283,
+     "precision": 0.2954,
+     "recall": 0.1943,
+     "f1": 0.2344,
+     "auc": 0.5929,
+     "avg_precision": 0.072,
+     "balanced_accuracy": 0.5929
+    },
+    "rule_outside": {
+     "n": 270438,
+     "n_well": 4889,
+     "tp": 1123,
+     "fp": 7636,
+     "fn": 3766,
+     "tn": 257913,
+     "precision": 0.1282,
+     "recall": 0.2297,
+     "f1": 0.1646,
+     "auc": 0.6005,
+     "avg_precision": 0.0434,
+     "balanced_accuracy": 0.6005
+    },
+    "rule_wellcheck": {
+     "n": 270438,
+     "n_well": 4889,
+     "tp": 824,
+     "fp": 2668,
+     "fn": 4065,
+     "tn": 262881,
+     "precision": 0.236,
+     "recall": 0.1685,
+     "f1": 0.1966,
+     "auc": 0.5792,
+     "avg_precision": 0.0548,
+     "balanced_accuracy": 0.5792
+    }
+   },
+   "equal_budget": {
+    "rule_wellcheck": {
+     "homes_flagged": 3492,
+     "model_recall": 0.2209,
+     "model_precision": 0.3093,
+     "rule_wellcheck_recall": 0.1685,
+     "rule_wellcheck_precision": 0.236
+    },
+    "epa_block_050": {
+     "homes_flagged": 3216,
+     "model_recall": 0.2072,
+     "model_precision": 0.315,
+     "epa_block_050_recall": 0.1943,
+     "epa_block_050_precision": 0.2954
+    }
+   },
+   "bootstrap": {
+    "model_f1": [
+     0.0601,
+     0.2082
+    ],
+    "model_auc": [
+     0.9311,
+     0.9491
+    ],
+    "epa_block_050_f1": [
+     0.0893,
+     0.3451
+    ],
+    "epa_block_050_auc": [
+     0.5277,
+     0.661
+    ],
+    "epa_block_cal_f1": [
+     0.0893,
+     0.3451
+    ],
+    "epa_block_cal_auc": [
+     0.5277,
+     0.661
+    ],
+    "rule_outside_f1": [
+     0.0722,
+     0.2587
+    ],
+    "rule_outside_auc": [
+     0.5336,
+     0.6677
+    ],
+    "rule_wellcheck_f1": [
+     0.071,
+     0.3252
+    ],
+    "rule_wellcheck_auc": [
+     0.5217,
+     0.6465
+    ],
+    "model_minus_epa_block_050_f1": [
+     -0.1672,
+     -0.009
+    ],
+    "model_minus_epa_block_050_f1_share_above_0": 0.012,
+    "model_minus_epa_block_050_auc": [
+     0.2867,
+     0.4093
+    ],
+    "model_minus_epa_block_050_auc_share_above_0": 1.0,
+    "model_minus_epa_block_cal_f1": [
+     -0.1672,
+     -0.009
+    ],
+    "model_minus_epa_block_cal_f1_share_above_0": 0.012,
+    "model_minus_epa_block_cal_auc": [
+     0.2867,
+     0.4093
+    ],
+    "model_minus_epa_block_cal_auc_share_above_0": 1.0,
+    "model_minus_rule_outside_f1": [
+     -0.085,
+     0.017
+    ],
+    "model_minus_rule_outside_f1_share_above_0": 0.13,
+    "model_minus_rule_outside_auc": [
+     0.2797,
+     0.4014
+    ],
+    "model_minus_rule_outside_auc_share_above_0": 1.0,
+    "model_minus_rule_wellcheck_f1": [
+     -0.1296,
+     -0.0017
+    ],
+    "model_minus_rule_wellcheck_f1_share_above_0": 0.019,
+    "model_minus_rule_wellcheck_auc": [
+     0.2988,
+     0.416
+    ],
+    "model_minus_rule_wellcheck_auc_share_above_0": 1.0,
+    "n_resamples": 1000,
+    "resampled_unit": "2020 census block group"
+   }
+  },
+  "no_hydrant": {
+   "wake_cutoff": 0.2746,
+   "pooled": {
+    "model": {
+     "n": 270438,
+     "n_well": 4889,
+     "tp": 347,
+     "fp": 501,
+     "fn": 4542,
+     "tn": 265048,
+     "precision": 0.4092,
+     "recall": 0.071,
+     "f1": 0.121,
+     "auc": 0.9413,
+     "avg_precision": 0.2431,
+     "balanced_accuracy": 0.5345
+    },
+    "epa_block_050": {
+     "n": 270438,
+     "n_well": 4889,
+     "tp": 950,
+     "fp": 2266,
+     "fn": 3939,
+     "tn": 263283,
+     "precision": 0.2954,
+     "recall": 0.1943,
+     "f1": 0.2344,
+     "auc": 0.5929,
+     "avg_precision": 0.072,
+     "balanced_accuracy": 0.5929
+    },
+    "epa_block_cal": {
+     "n": 270438,
+     "n_well": 4889,
+     "tp": 950,
+     "fp": 2266,
+     "fn": 3939,
+     "tn": 263283,
+     "precision": 0.2954,
+     "recall": 0.1943,
+     "f1": 0.2344,
+     "auc": 0.5929,
+     "avg_precision": 0.072,
+     "balanced_accuracy": 0.5929
+    },
+    "rule_outside": {
+     "n": 270438,
+     "n_well": 4889,
+     "tp": 1123,
+     "fp": 7636,
+     "fn": 3766,
+     "tn": 257913,
+     "precision": 0.1282,
+     "recall": 0.2297,
+     "f1": 0.1646,
+     "auc": 0.6005,
+     "avg_precision": 0.0434,
+     "balanced_accuracy": 0.6005
+    },
+    "rule_wellcheck": {
+     "n": 270438,
+     "n_well": 4889,
+     "tp": 824,
+     "fp": 2668,
+     "fn": 4065,
+     "tn": 262881,
+     "precision": 0.236,
+     "recall": 0.1685,
+     "f1": 0.1966,
+     "auc": 0.5792,
+     "avg_precision": 0.0548,
+     "balanced_accuracy": 0.5792
+    }
+   }
+  }
+ },
+ "label_sensitivity": {
+  "active_only": {
+   "n": 283279,
+   "n_well": 4015,
+   "transfer_from_mecklenburg_full16": {
+    "model": {
+     "n": 283279,
+     "n_well": 4015,
+     "precision": 0.0746,
+     "recall": 0.8969,
+     "f1": 0.1377,
+     "auc": 0.9365
+    },
+    "epa_block_050": {
+     "n": 283279,
+     "n_well": 4015,
+     "precision": 0.0646,
+     "recall": 0.6742,
+     "f1": 0.1179,
+     "auc": 0.7669
+    },
+    "epa_block_cal": {
+     "n": 283279,
+     "n_well": 4015,
+     "precision": 0.0646,
+     "recall": 0.6742,
+     "f1": 0.1179,
+     "auc": 0.7669
+    },
+    "rule_outside": {
+     "n": 283279,
+     "n_well": 4015,
+     "precision": 0.0343,
+     "recall": 0.8149,
+     "f1": 0.0659,
+     "auc": 0.7426
+    },
+    "rule_wellcheck": {
+     "n": 283279,
+     "n_well": 4015,
+     "precision": 0.1061,
+     "recall": 0.8025,
+     "f1": 0.1874,
+     "auc": 0.8526
+    }
+   },
+   "local_bg5": {
+    "model": {
+     "n": 283279,
+     "n_well": 4015,
+     "precision": 0.4313,
+     "recall": 0.462,
+     "f1": 0.4461,
+     "auc": 0.9656
+    },
+    "epa_block_050": {
+     "n": 283279,
+     "n_well": 4015,
+     "precision": 0.0646,
+     "recall": 0.6742,
+     "f1": 0.1179,
+     "auc": 0.7669
+    },
+    "epa_block_cal": {
+     "n": 283279,
+     "n_well": 4015,
+     "precision": 0.0646,
+     "recall": 0.6742,
+     "f1": 0.1179,
+     "auc": 0.7669
+    },
+    "rule_outside": {
+     "n": 283279,
+     "n_well": 4015,
+     "precision": 0.0343,
+     "recall": 0.8149,
+     "f1": 0.0659,
+     "auc": 0.7426
+    },
+    "rule_wellcheck": {
+     "n": 283279,
+     "n_well": 4015,
+     "precision": 0.1061,
+     "recall": 0.8025,
+     "f1": 0.1874,
+     "auc": 0.8526
+    }
+   }
+  },
+  "drilled_only": {
+   "n": 282159,
+   "n_well": 2895,
+   "transfer_from_mecklenburg_full16": {
+    "model": {
+     "n": 282159,
+     "n_well": 2895,
+     "precision": 0.0555,
+     "recall": 0.9067,
+     "f1": 0.1046,
+     "auc": 0.9461
+    },
+    "epa_block_050": {
+     "n": 282159,
+     "n_well": 2895,
+     "precision": 0.0498,
+     "recall": 0.7102,
+     "f1": 0.0932,
+     "auc": 0.7849
+    },
+    "epa_block_cal": {
+     "n": 282159,
+     "n_well": 2895,
+     "precision": 0.0498,
+     "recall": 0.7102,
+     "f1": 0.0932,
+     "auc": 0.7849
+    },
+    "rule_outside": {
+     "n": 282159,
+     "n_well": 2895,
+     "precision": 0.025,
+     "recall": 0.8152,
+     "f1": 0.0485,
+     "auc": 0.7427
+    },
+    "rule_wellcheck": {
+     "n": 282159,
+     "n_well": 2895,
+     "precision": 0.079,
+     "recall": 0.8041,
+     "f1": 0.1439,
+     "auc": 0.8535
+    }
+   },
+   "local_bg5": {
+    "model": {
+     "n": 282159,
+     "n_well": 2895,
+     "precision": 0.4286,
+     "recall": 0.5855,
+     "f1": 0.4949,
+     "auc": 0.9736
+    },
+    "epa_block_050": {
+     "n": 282159,
+     "n_well": 2895,
+     "precision": 0.0498,
+     "recall": 0.7102,
+     "f1": 0.0932,
+     "auc": 0.7849
+    },
+    "epa_block_cal": {
+     "n": 282159,
+     "n_well": 2895,
+     "precision": 0.0498,
+     "recall": 0.7102,
+     "f1": 0.0932,
+     "auc": 0.7849
+    },
+    "rule_outside": {
+     "n": 282159,
+     "n_well": 2895,
+     "precision": 0.025,
+     "recall": 0.8152,
+     "f1": 0.0485,
+     "auc": 0.7427
+    },
+    "rule_wellcheck": {
+     "n": 282159,
+     "n_well": 2895,
+     "precision": 0.079,
+     "recall": 0.8041,
+     "f1": 0.1439,
+     "auc": 0.8535
+    }
+   }
+  },
+  "abandoned_public": {
+   "n": 288993,
+   "n_well": 9603,
+   "transfer_from_mecklenburg_full16": {
+    "model": {
+     "n": 288993,
+     "n_well": 9603,
+     "precision": 0.1554,
+     "recall": 0.8571,
+     "f1": 0.2631,
+     "auc": 0.9102
+    },
+    "epa_block_050": {
+     "n": 288993,
+     "n_well": 9603,
+     "precision": 0.1338,
+     "recall": 0.6313,
+     "f1": 0.2208,
+     "auc": 0.7454
+    },
+    "epa_block_cal": {
+     "n": 288993,
+     "n_well": 9603,
+     "precision": 0.1338,
+     "recall": 0.6313,
+     "f1": 0.2208,
+     "auc": 0.7454
+    },
+    "rule_outside": {
+     "n": 288993,
+     "n_well": 9603,
+     "precision": 0.0768,
+     "recall": 0.7981,
+     "f1": 0.1401,
+     "auc": 0.7341
+    },
+    "rule_wellcheck": {
+     "n": 288993,
+     "n_well": 9603,
+     "precision": 0.2173,
+     "recall": 0.785,
+     "f1": 0.3403,
+     "auc": 0.8439
+    }
+   },
+   "local_bg5": {
+    "model": {
+     "n": 288993,
+     "n_well": 9603,
+     "precision": 0.4745,
+     "recall": 0.5166,
+     "f1": 0.4947,
+     "auc": 0.9564
+    },
+    "epa_block_050": {
+     "n": 288993,
+     "n_well": 9603,
+     "precision": 0.1338,
+     "recall": 0.6313,
+     "f1": 0.2208,
+     "auc": 0.7454
+    },
+    "epa_block_cal": {
+     "n": 288993,
+     "n_well": 9603,
+     "precision": 0.1338,
+     "recall": 0.6313,
+     "f1": 0.2208,
+     "auc": 0.7454
+    },
+    "rule_outside": {
+     "n": 288993,
+     "n_well": 9603,
+     "precision": 0.0768,
+     "recall": 0.7981,
+     "f1": 0.1401,
+     "auc": 0.7341
+    },
+    "rule_wellcheck": {
+     "n": 288993,
+     "n_well": 9603,
+     "precision": 0.2173,
+     "recall": 0.785,
+     "f1": 0.3403,
+     "auc": 0.8439
+    }
+   }
+  },
+  "near100_pos": {
+   "n": 289696,
+   "n_well": 10432,
+   "transfer_from_mecklenburg_full16": {
+    "model": {
+     "n": 289696,
+     "n_well": 10432,
+     "precision": 0.1643,
+     "recall": 0.8422,
+     "f1": 0.275,
+     "auc": 0.9012
+    },
+    "epa_block_050": {
+     "n": 289696,
+     "n_well": 10432,
+     "precision": 0.1425,
+     "recall": 0.624,
+     "f1": 0.232,
+     "auc": 0.7419
+    },
+    "epa_block_cal": {
+     "n": 289696,
+     "n_well": 10432,
+     "precision": 0.1425,
+     "recall": 0.624,
+     "f1": 0.232,
+     "auc": 0.7419
+    },
+    "rule_outside": {
+     "n": 289696,
+     "n_well": 10432,
+     "precision": 0.0825,
+     "recall": 0.7933,
+     "f1": 0.1494,
+     "auc": 0.7318
+    },
+    "rule_wellcheck": {
+     "n": 289696,
+     "n_well": 10432,
+     "precision": 0.2275,
+     "recall": 0.7661,
+     "f1": 0.3508,
+     "auc": 0.8345
+    }
+   },
+   "local_bg5": {
+    "model": {
+     "n": 289696,
+     "n_well": 10432,
+     "precision": 0.4714,
+     "recall": 0.4968,
+     "f1": 0.4838,
+     "auc": 0.9468
+    },
+    "epa_block_050": {
+     "n": 289696,
+     "n_well": 10432,
+     "precision": 0.1425,
+     "recall": 0.624,
+     "f1": 0.232,
+     "auc": 0.7419
+    },
+    "epa_block_cal": {
+     "n": 289696,
+     "n_well": 10432,
+     "precision": 0.1425,
+     "recall": 0.624,
+     "f1": 0.232,
+     "auc": 0.7419
+    },
+    "rule_outside": {
+     "n": 289696,
+     "n_well": 10432,
+     "precision": 0.0825,
+     "recall": 0.7933,
+     "f1": 0.1494,
+     "auc": 0.7318
+    },
+    "rule_wellcheck": {
+     "n": 289696,
+     "n_well": 10432,
+     "precision": 0.2275,
+     "recall": 0.7661,
+     "f1": 0.3508,
+     "auc": 0.8345
+    }
+   }
+  },
+  "alltypes": {
+   "n": 537876,
+   "n_well": 15932,
+   "transfer_from_mecklenburg_full16": {
+    "model": {
+     "n": 537876,
+     "n_well": 15932,
+     "precision": 0.1495,
+     "recall": 0.657,
+     "f1": 0.2436,
+     "auc": 0.8864
+    },
+    "epa_block_050": {
+     "n": 537876,
+     "n_well": 15932,
+     "precision": 0.1393,
+     "recall": 0.4811,
+     "f1": 0.216,
+     "auc": 0.6952
+    },
+    "epa_block_cal": {
+     "n": 537876,
+     "n_well": 15932,
+     "precision": 0.1393,
+     "recall": 0.4811,
+     "f1": 0.216,
+     "auc": 0.6952
+    },
+    "rule_outside": {
+     "n": 537876,
+     "n_well": 15932,
+     "precision": 0.0694,
+     "recall": 0.7157,
+     "f1": 0.1266,
+     "auc": 0.7114
+    },
+    "rule_wellcheck": {
+     "n": 537876,
+     "n_well": 15932,
+     "precision": 0.2155,
+     "recall": 0.526,
+     "f1": 0.3058,
+     "auc": 0.7338
+    }
+   },
+   "local_bg5": {
+    "model": {
+     "n": 537876,
+     "n_well": 15932,
+     "precision": 0.3883,
+     "recall": 0.3937,
+     "f1": 0.391,
+     "auc": 0.8695
+    },
+    "epa_block_050": {
+     "n": 537876,
+     "n_well": 15932,
+     "precision": 0.1393,
+     "recall": 0.4811,
+     "f1": 0.216,
+     "auc": 0.6952
+    },
+    "epa_block_cal": {
+     "n": 537876,
+     "n_well": 15932,
+     "precision": 0.1393,
+     "recall": 0.4811,
+     "f1": 0.216,
+     "auc": 0.6952
+    },
+    "rule_outside": {
+     "n": 537876,
+     "n_well": 15932,
+     "precision": 0.0694,
+     "recall": 0.7157,
+     "f1": 0.1266,
+     "auc": 0.7114
+    },
+    "rule_wellcheck": {
+     "n": 537876,
+     "n_well": 15932,
+     "precision": 0.2155,
+     "recall": 0.526,
+     "f1": 0.3058,
+     "auc": 0.7338
+    }
+   }
+  }
+ },
+ "home_table": {
+  "homes": 583821,
+  "homes_by_group": {
+   "likely_public": 287071,
+   "gap_town_outside_polygons": 154406,
+   "edge_inside_within_500ft": 102059,
+   "likely_well": 40285
+  },
+  "inside_epa_service_area": 389130,
+  "unincorporated": 78163,
+  "in_fema_1pct_flood_zone": 1899,
+  "home_types": {
+   "SFR": 375544,
+   "APT": 165561,
+   "MFR": 31803,
+   "MHP": 6365,
+   "DW": 3778,
+   "SW": 422,
+   "MOD": 348
+  },
+  "split_blocks": 573,
+  "likely_well_homes_in_split_blocks": 18366,
+  "epa_well_households_county": 40232,
+  "epa_housing_units_county": 462582,
+  "epa_cws_polygons_touching_wake_nc_only": 299,
+  "homes_with_county_hydrant_distance_share": 0.9999,
+  "homes_on_a_parcel_with_a_footprint_share": 0.7579,
+  "median_footprints_per_home_parcel": 1.0
+ },
+ "well_records": {
+  "layer_rows": {
+   "wells_full": 13276,
+   "wells_wellseptic": 9318
+  },
+  "pooled_records": 13313,
+  "pooled_by_layer": {
+   "full": 13276,
+   "wellseptic": 37
+  },
+  "by_status": {
+   "blank": 7384,
+   "ACTIVE": 5189,
+   "ABANDONED": 675,
+   "INACTIVE": 65
+  },
+  "by_class": {
+   "qualifying": 12573,
+   "abandoned": 675,
+   "uncertain": 65
+  },
+  "by_permit_series": {
+   "D": 9141,
+   "GW": 2009,
+   "I": 933,
+   "blank": 602,
+   "WS": 493,
+   "NWOOD": 36
+  },
+  "by_location_source": {
+   "ESTIMATED": 6947,
+   "GPS": 6308,
+   "blank": 49,
+   "MANUAL": 9
+  },
+  "with_well_depth": 3952,
+  "tied_to_a_home": {
+   "qualifying": 11179,
+   "uncertain": 46,
+   "abandoned": 317
+  },
+  "orphans": {
+   "qualifying": 1394,
+   "uncertain": 19,
+   "abandoned": 358
+  }
+ },
+ "sources": {
+  "mar_address_points": 696590,
+  "parcels": 439944,
+  "fire_protection_rows_rank1": 696296,
+  "corporate_limit_polygons": 4271,
+  "fema_sfha_polygons_37183C": 3565,
+  "microsoft_footprints_in_wake": 338183,
+  "census_blocks": 14470,
+  "hydrant_points_cary": 11450,
+  "hydrant_points_fuquay_varina": 4944
+ }
+}

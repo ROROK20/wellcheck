@@ -1,0 +1,40 @@
+{
+  "generated": "2026-12-02",
+  "what": "Wake homes tied to a county well record, in census blocks where EPA's 2020 block estimate assigns no well households.",
+  "epa_well_households_county_all_blocks": 40232,
+  "epa_housing_units_county_all_blocks": 462582,
+  "epa_well_households_blocks_with_a_home": 40190,
+  "epa_housing_units_blocks_with_a_home": 460055,
+  "labeled_recorded_well_homes": {
+    "homes": 9603,
+    "in_blocks_epa_assigns_no_wells": 3541,
+    "share": 0.3687
+  },
+  "all_addresses_tied_to_a_record": {
+    "homes": 16967,
+    "in_blocks_epa_assigns_no_wells": 8867,
+    "share": 0.5226
+  },
+  "recorded_well_homes_built_1997_or_later": {
+    "homes": 5902,
+    "in_blocks_epa_assigns_no_wells": 1953,
+    "share": 0.3309
+  },
+  "recorded_well_homes_inside_epa_service_area": {
+    "homes": 1939,
+    "in_blocks_epa_assigns_no_wells": 1136,
+    "share": 0.5859
+  },
+  "recorded_well_homes_outside_epa_service_area": {
+    "homes": 7664,
+    "in_blocks_epa_assigns_no_wells": 2405,
+    "share": 0.3138
+  },
+  "blocks_with_a_recorded_well_home": 1697,
+  "of_those_blocks_epa_assigns_no_wells": 871,
+  "epa_blocks_all_wells_none_or_partial": {
+    "all_housing_units_wells": 1366,
+    "no_wells": 13104,
+    "partial": 0
+  }
+}

@@ -520,3 +520,41 @@ the Coastal Plain), 71% of tested wells are in zero-well blocks and 89% of those
 the estimate effectively treats "inside a service area" as "connected", and a home can sit inside a service area,
 often a large county or rural system, and still use its own well. This is the case WellCheck's house-level model is
 built for.
+
+## Three counties with real well records: Mecklenburg, Wake, Buncombe (`multicounty_summary.py`)
+
+Added Dec 2, 2026. Wake (`wake/`, county WellSeptic wells plus Raleigh's well layer) and Buncombe (`buncombe/`, the
+county's well-record layer) were built with the Mecklenburg protocol: label rules written before any model run, the
+same 16 features, spatial cross-validation by whole 2020 block groups, block-group bootstrap intervals, baselines on
+identical homes. Details and every caveat: `wake/README_wake.md`, `buncombe/README_buncombe.md`. Summary:
+`multicounty_summary.json`. Precision is a lower bound everywhere (unrecorded wells count as "no well").
+
+| County | Well homes | Local model F1 (95% CI) | EPA F1 | Rule F1 | Local AUC | EPA AUC | Mecklenburg model, no local labels: F1 / AUC / recall | EPA gap |
+|---|---|---|---|---|---|---|---|---|
+| Mecklenburg | 4,889 | 0.39 (0.31–0.46) | 0.23 | 0.20 | 0.96 | 0.59 | (trained here) | 81% |
+| Wake | 9,603 | 0.50 (0.47–0.52) | 0.22 | 0.34 | 0.96 | 0.75 | 0.26 / 0.91 / 86% | 37% |
+| Buncombe | 7,908 | 0.51 (0.48–0.54) | 0.34 | 0.35 | 0.89 | 0.70 | 0.34 / 0.87 / 90% | 43% |
+
+"EPA gap" = share of well homes in blocks where EPA's 2020 estimate assigns zero wells.
+
+What holds across all three counties:
+- **Trained on the county's own records, the model beats EPA's block estimate and the WellCheck rule** on F1 and
+  ranking (AUC), in held-out neighborhoods. Homes built after each county's records become fairly complete: Wake
+  (1997+) F1 0.62 vs rule 0.52 and EPA 0.26; Buncombe (2005+) 0.68 vs rule 0.60 and EPA 0.58; Mecklenburg (2005+)
+  0.57 vs EPA 0.36.
+- **Ranking carries over between counties; yes/no cutoffs don't.** With no local labels, the Mecklenburg model ranks
+  homes better than EPA (AUC 0.91 in Wake, 0.87 in Buncombe vs 0.75 and 0.70) and flags most recorded wells (86%,
+  90%), but its cutoff flags too many homes, so its F1 does not beat the simple rule (0.26 vs 0.34 in Wake; 0.34 vs
+  0.35 in Buncombe). Wake's model applied to Mecklenburg ranks well (AUC 0.94) but scores F1 0.13. A few hundred local
+  records fix the cutoff: with about 340 Wake wells, F1 0.38 (AUC 0.94) beats EPA and the Mecklenburg model in every
+  one of 5 draws (it passes the rule in every draw only with all labels); with about 360 Buncombe records, F1
+  0.40–0.43 beats EPA, the rule and the Mecklenburg model in every draw. This matches the Mecklenburg learning curve.
+- **Wells inside mapped service areas:** without local labels, the Mecklenburg model flags 69% (Wake) and 74%
+  (Buncombe) of recorded wells there; EPA's estimate 41% and 3%; the rule none by design.
+
+The main caveat: Wake's and Buncombe's well records are far from complete for older homes (in Wake, no build year
+reaches 50% record coverage, change point 1997; Buncombe's records become fairly complete from 2005). A model trained
+on those records partly learns *where records exist*: the local models find only 3% (Wake, built before 1997) and 2%
+(Buncombe, before 2005) of the recorded wells at older homes, while the Mecklenburg model finds 84% in Wake. So for
+older homes the useful tools are a model trained where records are more complete, or better local records; and every
+precision number here is a loose floor. Wake's layer has no well-use field, so some irrigation wells may count.

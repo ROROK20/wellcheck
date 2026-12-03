@@ -55,6 +55,16 @@ def main():
     # objectIds batch. Never ask for more than that, and check every batch comes back complete.
     batch = min(a.batch, int(meta.get("maxRecordCount") or 1000))
     ids = sorted(post(url + "/query", {"where": a.where, "returnIdsOnly": "true", "f": "json"}).json()["objectIds"] or [])
+    # ArcGIS Online returns at most 100,000 ids per request: page by object id until the server count is reached.
+    count = post(url + "/query", {"where": a.where, "returnCountOnly": "true", "f": "json"}).json().get("count")
+    while count is not None and ids and len(ids) < count:
+        more = post(url + "/query", {"where": f"({a.where}) AND {oid} > {ids[-1]}", "returnIdsOnly": "true",
+                                     "f": "json"}).json()["objectIds"] or []
+        if not more:
+            break
+        ids = sorted(set(ids) | set(more))
+    if count is not None and len(ids) != count:
+        raise SystemExit(f"id list has {len(ids)} ids but the server counts {count}")
     print(url, "ids:", len(ids), "batch:", batch, file=sys.stderr)
     cache = a.out + ".parts"
     os.makedirs(cache, exist_ok=True)

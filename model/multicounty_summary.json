@@ -1,0 +1,169 @@
+{
+  "what": "Real-label tests in three NC counties: model trained on the county's own well records (spatial CV by 2020 block group) vs EPA's 2020 block estimate and the WellCheck rule; and the Mecklenburg-trained model applied with no local labels. Precision is a lower bound everywhere (unrecorded wells count as 'no well').",
+  "Mecklenburg": {
+    "local_model_heldout_block_groups": {
+      "model": {
+        "f1": 0.3902,
+        "recall": 0.5081,
+        "precision": 0.3167,
+        "auc": 0.956,
+        "n_well": 4889
+      },
+      "epa_block_050": {
+        "f1": 0.2344,
+        "recall": 0.1943,
+        "precision": 0.2954,
+        "auc": 0.5929,
+        "n_well": 4889
+      },
+      "rule_wellcheck": {
+        "f1": 0.1966,
+        "recall": 0.1685,
+        "precision": 0.236,
+        "auc": 0.5792,
+        "n_well": 4889
+      }
+    },
+    "local_model_f1_ci95": [
+      0.305,
+      0.4567
+    ],
+    "inside_epa_service_area_recall": {
+      "model": 0.4161,
+      "epa_block_050": 0.0141,
+      "rule_wellcheck": 0.0
+    },
+    "epa_gap_share": 0.8057
+  },
+  "Wake": {
+    "local_model_heldout_block_groups": {
+      "model": {
+        "f1": 0.4954,
+        "recall": 0.5064,
+        "precision": 0.4849,
+        "auc": 0.9565,
+        "n_well": 9603
+      },
+      "epa_block_050": {
+        "f1": 0.221,
+        "recall": 0.6313,
+        "precision": 0.134,
+        "auc": 0.7455,
+        "n_well": 9603
+      },
+      "rule_wellcheck": {
+        "f1": 0.3404,
+        "recall": 0.785,
+        "precision": 0.2174,
+        "auc": 0.8439,
+        "n_well": 9603
+      }
+    },
+    "local_model_f1_ci95": [
+      0.4703,
+      0.5195
+    ],
+    "inside_epa_service_area_recall": {
+      "model": 0.2336,
+      "epa_block_050": 0.4141,
+      "rule_wellcheck": 0.0
+    },
+    "epa_gap_share": 0.3687,
+    "recent_homes_built_1997_or_later": {
+      "model": 0.6191,
+      "epa_block_050": 0.2571,
+      "rule_wellcheck": 0.524
+    },
+    "transfer_no_local_labels": {
+      "model": {
+        "f1": 0.2633,
+        "recall": 0.8571,
+        "precision": 0.1556,
+        "auc": 0.9102,
+        "n_well": 9603
+      },
+      "epa_block_050": {
+        "f1": 0.221,
+        "recall": 0.6313,
+        "precision": 0.134,
+        "auc": 0.7455,
+        "n_well": 9603
+      },
+      "rule_wellcheck": {
+        "f1": 0.3404,
+        "recall": 0.785,
+        "precision": 0.2174,
+        "auc": 0.8439,
+        "n_well": 9603
+      }
+    },
+    "transfer_inside_epa_service_area_recall": {
+      "model": 0.6926,
+      "epa_block_050": 0.4141,
+      "rule_wellcheck": 0.0
+    }
+  },
+  "Buncombe": {
+    "local_model_heldout_block_groups": {
+      "model": {
+        "f1": 0.5103,
+        "recall": 0.4772,
+        "precision": 0.5483,
+        "auc": 0.8941,
+        "n_well": 7908
+      },
+      "epa_block_050": {
+        "f1": 0.3439,
+        "recall": 0.574,
+        "precision": 0.2455,
+        "auc": 0.7037,
+        "n_well": 7908
+      },
+      "rule_wellcheck": {
+        "f1": 0.347,
+        "recall": 0.6946,
+        "precision": 0.2312,
+        "auc": 0.7383,
+        "n_well": 7908
+      }
+    },
+    "local_model_f1_ci95": [
+      0.4771,
+      0.5378
+    ],
+    "inside_epa_service_area_recall": {
+      "model": 0.3146,
+      "epa_block_050": 0.0344,
+      "rule_wellcheck": 0.0
+    },
+    "epa_gap_share": 0.426,
+    "transfer_no_local_labels": {
+      "model": {
+        "f1": 0.3371,
+        "recall": 0.8963,
+        "precision": 0.2076,
+        "auc": 0.8735,
+        "n_well": 7908
+      },
+      "epa_block_050": {
+        "f1": 0.3439,
+        "recall": 0.574,
+        "precision": 0.2455,
+        "auc": 0.7037,
+        "n_well": 7908
+      },
+      "rule_wellcheck": {
+        "f1": 0.347,
+        "recall": 0.6946,
+        "precision": 0.2312,
+        "auc": 0.7383,
+        "n_well": 7908
+      }
+    },
+    "transfer_inside_epa_service_area_recall": {
+      "model": 0.7372,
+      "epa_block_050": 0.0344,
+      "rule_wellcheck": 0.0
+    }
+  }
+}

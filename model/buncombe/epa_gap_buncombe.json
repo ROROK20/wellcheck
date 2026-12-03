@@ -1,0 +1,41 @@
+{
+  "generated": "2026-12-02",
+  "what": "Well-record homes in census blocks where EPA's 2020 block estimate assigns no well households.",
+  "epa_well_households_county": 20416,
+  "epa_housing_units_county": 129141,
+  "epa_blocks_with_any_wells": 564,
+  "epa_blocks": 4841,
+  "labeled_well_record_homes": {
+    "homes": 7908,
+    "in_blocks_epa_assigns_no_wells": 3369,
+    "share": 0.426
+  },
+  "all_addresses_tied_to_a_well_record": {
+    "homes": 10986,
+    "in_blocks_epa_assigns_no_wells": 5435,
+    "share": 0.4947
+  },
+  "well_record_homes_built_2005_or_later": {
+    "homes": 4306,
+    "in_blocks_epa_assigns_no_wells": 1759,
+    "share": 0.4085
+  },
+  "well_record_homes_built_2009_or_later": {
+    "homes": 3064,
+    "in_blocks_epa_assigns_no_wells": 1276,
+    "share": 0.4164
+  },
+  "well_record_homes_inside_epa_service_area": {
+    "homes": 2352,
+    "in_blocks_epa_assigns_no_wells": 2271,
+    "share": 0.9656
+  },
+  "well_record_homes_outside_epa_service_area": {
+    "homes": 5556,
+    "in_blocks_epa_assigns_no_wells": 1098,
+    "share": 0.1976
+  },
+  "blocks_with_a_well_record_home": 1035,
+  "of_those_blocks_epa_assigns_no_wells": 636,
+  "note": "positives are homes with a recorded individual or shared well; many wells have no record, so these counts are a floor on well homes, not a count of them"
+}
