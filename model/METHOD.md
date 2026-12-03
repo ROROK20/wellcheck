@@ -558,3 +558,26 @@ on those records partly learns *where records exist*: the local models find only
 (Buncombe, before 2005) of the recorded wells at older homes, while the Mecklenburg model finds 84% in Wake. So for
 older homes the useful tools are a model trained where records are more complete, or better local records; and every
 precision number here is a loose floor. Wake's layer has no well-use field, so some irrigation wells may count.
+
+## Arsenic risk ranking: first test against the county's postcard method (`risk/`)
+
+Added Dec 2, 2026. Gaston County currently mails free-test postcards to every parcel within 1,000 ft of a well with
+an elevated arsenic result (county data analyst, Dec 2 call). WellCheck's first risk score is the smoothed share of
+nearby tested wells that ever exceeded 0.010 mg/L (NC DHHS state-lab results, geocoded 2009–2018; smoothing distance
+5,000 ft chosen by cross-validation on training-period wells only; well age was tested and left out because it made
+predictions worse). Test that mimics use: fit on wells tested 2009–2013, score Gaston wells first tested 2014–2018
+(593 wells, 11 over the limit). Details, every count and caveat: `risk/README_risk.md`, `risk/results_risk.json`.
+
+- Ranking held-out wells by arsenic: AUC 0.95 (0.84–0.99). But plain distance to the nearest earlier high well scores
+  0.94; the difference is within noise. Being inside a 1,000-ft circle scores 0.54.
+- At the same mailing size, there are too few new over-limit wells in Gaston to show that either list finds more
+  arsenic (counts under 5 are hidden; see the README). Statewide (13,636 held-out wells, 197 over the limit), a
+  1,000-ft buffer drawn within each county finds more new over-limit wells than the risk score (17 vs 9), so the
+  score is not better at finding arsenic.
+- What the list does change: 34% of the homes inside the county-style 1,000-ft circles are homes the model predicts
+  are on city water. Restricting a mailing to likely-well homes would save about a third of the postcards; the
+  model's well predictions in Gaston are not yet checked against permits.
+
+So the honest claim for the "Rank" step today is narrow: keep the county's circles, skip homes likely on city water,
+and add likely-well homes with no permit nearby. A block-group arsenic summary exists but stays private until Gaston
+County agrees to a public arsenic map (the county keeps its own off the web).
