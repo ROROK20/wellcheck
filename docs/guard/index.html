@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WellCheck Guard: design simulation</title>
+<meta name="description" content="WellCheck Guard: a clip-on box for a private well that stays red after the cap is lifted or the vent breaks, until a clean water test. A simulation of the v1 design; nothing has been built.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0b3a57">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32">
+<style>
+/* WellCheck Guard page: the v1 mockup in the WellCheck site's own look (light, system fonts,
+   no third-party requests; three.js 0.160.0 is bundled in vendor/). */
+:root{color-scheme:light;
+--bg:#fff;--raise:#fff;--ink:#14202b;--soft:#4f5b66;--line:#d9e0e6;--accent:#0b3a57;--on-accent:#fff;--focus:#c2410c;
+--stage-hi:#fff;--stage-lo:#e3e9ee;
+--red:oklch(61% .21 27);--yel:oklch(82% .16 85);--grn:oklch(63% .16 150);
+--ease:cubic-bezier(.22,1,.36,1);
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{width:min(1320px,100% - 2*clamp(14px,4vw,48px));margin-inline:auto}
+h1,h2{margin:0;line-height:1.15;letter-spacing:-.015em;font-weight:750}
+h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.025em}
+h2{font-size:21px}
+button{font:600 16px var(--sans);color:var(--ink);background:var(--raise);border:1.5px solid color-mix(in oklch,var(--ink) 80%,transparent);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;transition:background .15s}
+button:hover{background:color-mix(in oklch,var(--ink) 7%,var(--raise))}
+a:focus-visible,button:focus-visible,.toggle:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;padding-block:clamp(18px,3vw,34px) clamp(12px,1.6vw,18px)}
+.lede{margin:6px 0 0;max-width:62ch;color:var(--soft);font-size:17px}
+.sim{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--raise);border-radius:999px;padding:5px 13px;font-weight:600;font-size:14px}
+.sim::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+.stage{position:relative;height:clamp(440px,74vh,800px);border-radius:20px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 95% at 50% 34%,var(--stage-hi),var(--stage-lo) 74%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);padding:24px;text-align:center}
+.views{position:absolute;top:14px;left:14px;display:flex;gap:2px;padding:3px;border-radius:13px;background:var(--raise);border:1px solid var(--line)}
+.views button{border:0;min-height:38px;padding:6px 13px;border-radius:10px;background:transparent;font-size:15px}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.toggle{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 14px 4px 8px;border-radius:13px;background:var(--raise);border:1px solid var(--line);font-weight:600;font-size:15px;cursor:pointer;user-select:none}
+.toggle input{appearance:none;flex:none;width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .2s}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--raise);box-shadow:0 1px 2px rgb(0 0 0/.25);transition:transform .3s var(--ease)}
+.toggle input:checked{background:var(--accent)}
+.toggle input:checked::after{transform:translateX(16px)}
+.hint{position:absolute;left:14px;bottom:14px;margin:0;font-size:13px;color:var(--soft);background:var(--raise);border:1px solid var(--line);border-radius:9px;padding:4px 10px;pointer-events:none}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin,.legend b{min-width:24px;height:24px;padding:0 6px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:700 12.5px/1 var(--sans)}
+.pin{position:absolute;left:0;top:0;margin:-12px 0 0 -12px;box-shadow:0 0 0 2px var(--raise),0 2px 8px rgb(0 0 0/.22);transition:opacity .25s}
+.legend{margin-top:14px}
+.legend p{margin:0 0 8px;font-size:14px;color:var(--soft)}
+.legend ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 28px;font-size:15px}
+.legend li{display:flex;gap:10px;align-items:start;line-height:1.35}
+.legend b{flex:none;margin-top:-2px}
+.legend small{display:block;color:var(--soft);font-size:13.5px}
+
+.deck{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.05fr) minmax(0,1.25fr);margin-top:clamp(18px,2.4vw,30px);border-block:1px solid var(--line)}
+.deck>section{padding:22px clamp(16px,2vw,30px)}
+.deck>section:first-child{padding-left:0}
+.deck>section:last-child{padding-right:0}
+.deck>section+section{border-left:1px solid var(--line)}
+.deck h2{margin-bottom:12px}
+.status{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+.lamp{width:30px;height:30px;border-radius:50%;margin-top:1px;background:#888;border:2px solid var(--line);filter:brightness(.5) saturate(.7);transition:box-shadow .1s,filter .1s}
+.lamp.on{filter:none}
+.lamp.r{background:var(--red)}.lamp.r.on{box-shadow:0 0 20px var(--red)}
+.lamp.y{background:var(--yel)}.lamp.y.on{box-shadow:0 0 20px var(--yel)}
+.lamp.g{background:var(--grn)}.lamp.g.on{box-shadow:0 0 20px var(--grn)}
+.status strong{font:750 26px/1.1 var(--sans);display:block}
+.status p{margin:5px 0 0;color:var(--soft);max-width:36ch}
+.day{margin-top:18px;color:var(--soft)}
+.day b{color:var(--ink);font-variant-numeric:tabular-nums;font-size:19px}
+.ctrl{display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row button{flex:1 1 auto}
+.hold{position:relative;overflow:hidden;background:var(--accent);border-color:var(--accent);color:var(--on-accent);user-select:none;-webkit-user-select:none;touch-action:none}
+.hold:hover{background:var(--accent)}
+.hold .fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--grn)}
+.hold .lbl{position:relative}
+.note{font-size:13.5px;color:var(--soft);margin:2px 0 0}
+.log{list-style:none;margin:0;padding:0;max-height:236px;overflow:auto;border-top:1px solid var(--line)}
+.log li{display:grid;grid-template-columns:5.4em 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.log time{font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+.check{display:flex;gap:8px;align-items:baseline;font-size:14px;margin:12px 0 0}
+.check::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--grn)}
+.check.bad::before{background:var(--red)}
+
+.info{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);padding-block:clamp(36px,5vw,64px)}
+.info h2{margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+.sw{display:inline-flex;gap:4px;align-items:center;white-space:nowrap;font-weight:600}
+.sw i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.info ul{margin:0;padding-left:20px}
+.info li{margin-bottom:9px;max-width:64ch}
+.foot{font-size:14px;color:var(--soft);padding-bottom:40px}
+.foot a{color:#0a58a8}
+.sitebar{background:var(--accent);color:#fff}
+.sitebar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;padding-block:10px}
+.sitebar a{display:flex;align-items:center;gap:10px;min-height:44px;color:#fff;text-decoration:none;font-weight:600;font-size:15px;border-radius:6px}
+.sitebar .brand{font-weight:750;font-size:19px;letter-spacing:-.01em}
+.sitebar a.back{padding:0 10px}.sitebar a.back:hover{background:rgba(255,255,255,.14)}
+.sitebar a:focus-visible{outline-color:#fff}
+body.still .sitebar{display:none!important}
+
+@media(max-width:980px){.deck{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.deck>section:nth-child(2){padding-right:0}.deck>section:last-child{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding-left:0}.info{grid-template-columns:1fr}}
+@media(max-width:640px){.stage{height:460px;border-radius:16px}.deck{grid-template-columns:1fr}.deck>section{padding-inline:0!important}.deck>section+section{border-left:0;border-top:1px solid var(--line)}.toggle{top:auto;bottom:12px;right:12px}.hint{display:none}.views{left:10px;top:10px}.views button{padding:6px 10px;font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
+@media(prefers-reduced-motion:reduce){.lamp,.toggle input::after{transition:none}}
+/* ?still=hero|well|inside : the canvas alone, for saving renders */
+body.still>:not(.hero){display:none!important}
+body.still .hero{width:100vw;margin:0}
+body.still .stage{height:100vh;border:0;border-radius:0}
+body.still .views,body.still .toggle,body.still .hint,body.still .legend,body.still .pins,body.still .msg{display:none!important}
+</style>
+</head>
+<body>
+<div class="sitebar"><div class="wrap"><a class="brand" href="../" aria-label="WellCheck home"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fff"/><path d="M16 6c-4.2 5.6-7 9.4-7 12.8a7 7 0 0 0 14 0C23 15.4 20.2 11.6 16 6z" fill="#0b3a57"/><circle cx="20.5" cy="22.5" r="3.2" fill="#e66100"/></svg>WellCheck</a><a class="back" href="../#guard">Back to the WellCheck site</a></div></div>
+<header class="top wrap">
+  <div>
+    <h1>WellCheck Guard</h1>
+    <p class="lede">A clip-on box for a private well. It turns red when the cap is lifted or the vent breaks, and stays red until a clean water test.</p>
+  </div>
+  <span class="sim">Simulation of the v1 design, not a built device</span>
+</header>
+
+<section class="hero wrap" aria-label="3D model of the Guard on a wellhead">
+  <div class="stage" id="fig">
+    <div class="msg" id="msg">Loading the 3D model…</div>
+    <div class="pins" id="pins" hidden></div>
+    <div class="views" role="group" aria-label="Camera view">
+      <button type="button" data-view="close" aria-pressed="true">Close-up</button>
+      <button type="button" data-view="well" aria-pressed="false">On the well</button>
+      <button type="button" data-view="inside" aria-pressed="false">Inside</button>
+    </div>
+    <label class="toggle"><input type="checkbox" id="partsT"><span>Show parts</span></label>
+    <p class="hint" id="hint" hidden>Drag to turn. Scroll or pinch to zoom. The button on the box works too.</p>
+  </div>
+  <div class="legend" id="legend" hidden>
+    <p>Numbers match the Guard's parts list. Letters are parts of the wellhead itself.</p>
+    <ol id="legendList"></ol>
+  </div>
+</section>
+
+<main class="deck wrap">
+  <section aria-live="polite">
+    <div class="status">
+      <span class="lamp" id="lamp" aria-hidden="true"></span>
+      <div><strong id="stTitle">All OK</strong><p id="stText"></p></div>
+    </div>
+    <div class="day">Day <b id="day">0</b> since the Guard was installed</div>
+  </section>
+  <section aria-label="Try it">
+    <h2>Try it</h2>
+    <div class="ctrl">
+      <button id="capBtn" type="button">Lift the cap (pump work)</button>
+      <button id="ventBtn" type="button">Knock the vent off</button>
+      <button id="holdBtn" class="hold" type="button"><span class="fill" id="fill"></span><span class="lbl">Hold 5 s after a clean test: reset</span></button>
+      <div class="row">
+        <button id="d30" type="button">+30 days</button>
+        <button id="y1" type="button">+1 year</button>
+        <button id="restart" type="button">Start over</button>
+      </div>
+      <p class="note">Blinks are sped up for the demo. The real Guard blinks green every 60 s, yellow every 10 s and red every 4 s.</p>
+    </div>
+  </section>
+  <section>
+    <h2>Event log</h2>
+    <ol class="log" id="log"></ol>
+    <p class="note">Newest first. The first entries are an example history: a pump replaced on day 112.</p>
+    <p class="check" id="check">Logic self-check running…</p>
+  </section>
+</main>
+
+<section class="info wrap">
+  <div>
+    <h2>What the lights mean</h2>
+    <table class="stack">
+      <thead><tr><th>Light</th><th>Meaning</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw"><i style="background:var(--grn)"></i>Short green</span></td><td>All OK</td><td>Nothing</td></tr>
+        <tr><td><span class="sw"><i style="background:var(--red)"></i>Red</span></td><td>The cap was lifted</td><td>Check that the well was disinfected, test the water, hold the button 5 s after a clean result</td></tr>
+        <tr><td><span class="sw"><i style="background:var(--red)"></i><i style="background:var(--red)"></i>Double red</span></td><td>The vent loop is broken with the cap on</td><td>Fix the vent and re-thread the loop, disinfect, test, then hold the button 5 s</td></tr>
+        <tr><td><span class="sw"><i style="background:var(--yel)"></i>Yellow</span></td><td>A year since the last clean test</td><td>Test the water, then hold the button 5 s</td></tr>
+        <tr><td><span class="sw"><i style="background:var(--red)"></i>Fast flicker</span></td><td>Reset refused</td><td>Put the cap back and re-thread the loop first</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h2>What is real here</h2>
+    <ul>
+      <li>The lights follow the Guard's actual decision rules, ported line for line from its C++ code. The same 15 test cases pass in C++ and in this page.</li>
+      <li>The model uses the sizes in the parts list (a 100 × 68 × 50 mm box, a 6-1/4 in. casing), but it is a sketch, not a CAD drawing. Nothing has been built or bought.</li>
+      <li>Two stainless hose clamps and a magnet hold it on, so nothing is drilled into the cap or casing. It stays clear of the contractor's well ID plate.</li>
+      <li>Limits: bacteria only. It does nothing for arsenic, which comes from the rock. It misses a pump swap that never lifts the cap, and a crack that neither moves the magnet nor breaks the wire.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="wrap foot">WellCheck Guard v1 design, Dec 2026. A simulation: nothing has been built or bought. <a href="../">Back to WellCheck</a>. 3D library: three.js 0.160.0 (MIT), served from this site.</footer>
+
+<script src="guard_logic.js"></script>
+<script src="guard_tests.js"></script>
+<script>
+{
+const G = window.GuardLogic;
+const $ = (id) => document.getElementById(id);
+const STILL = ['hero', 'well', 'inside'].includes(new URLSearchParams(location.search).get('still')) ? new URLSearchParams(location.search).get('still') : '';
+if (STILL) { document.documentElement.dataset.theme = 'light'; document.body.classList.add('still'); }
+const TXT = {
+  green: ['All OK', 'Short green blink. Nothing to do.'],
+  yellow: ['Water test due', 'A year since the last clean test. Test the water, then hold the button 5 s.'],
+  red: ['The cap was lifted', 'Check that the well was disinfected, test the water, then hold the button 5 s after a clean result.'],
+  redDouble: ['Vent loop broken', 'Fix the vent and re-thread the loop, disinfect, test, then hold the button 5 s.'],
+  redFlicker: ['Reset refused', 'Put the cap back and re-thread the vent loop first.']
+};
+const EVT = { capOpened: 'Cap lifted', capClosed: 'Cap put back', ventBroken: 'Vent loop opened', ventRestored: 'Vent loop re-threaded', reset: 'Reset after a clean test', resetRefused: 'Reset refused', testDue: 'Yearly test due' };
+const PAT = {
+  green: { c: 'g', p: 3000, on: [[0, 160]] }, yellow: { c: 'y', p: 2000, on: [[0, 240]] },
+  red: { c: 'r', p: 1200, on: [[0, 380]] }, redDouble: { c: 'r', p: 1500, on: [[0, 180], [320, 180]] },
+  redFlicker: { c: 'r', p: 120, on: [[0, 55]] }, flash: { c: 'g', p: 400, on: [[0, 200]] }
+};
+
+let sim = null;
+let view = null; // the 3D scene, once it loads
+const inputs = (held) => ({ capClosed: sim.capClosed, ventOk: sim.ventOk, buttonHeldMs: held || 0, day: sim.day });
+
+function apply(held) {
+  const o = G.step(sim.st, inputs(held));
+  const now = performance.now();
+  if (o.resetRefused) sim.flickerUntil = now + 1400;
+  if (o.resetDone) sim.flashUntil = now + 1200;
+  sim.light = G.currentLight(sim.st, sim.day);
+  render();
+  return o;
+}
+
+function start() {
+  sim = { capClosed: true, ventOk: true, ventOn: true, day: 0, st: null, light: 'green', flickerUntil: 0, flashUntil: 0 };
+  sim.st = G.init(inputs());
+  // Example history: pump replaced on day 112 (cap lifted, loop snapped), loop re-threaded, clean test on day 119.
+  const at = (d, cap, vent, held) => { sim.day = d; sim.capClosed = cap; sim.ventOk = vent; G.step(sim.st, inputs(held)); };
+  at(112, false, false); at(112, true, false); at(113, true, true);
+  at(119, true, true, G.RESET_HOLD_MS); at(119, true, true); at(200, true, true);
+  sim.light = G.currentLight(sim.st, sim.day);
+  if (view) view.sync(true);
+  render();
+}
+
+let shownKey = '';
+function showStatus(key) {
+  if (key === shownKey) return;
+  shownKey = key;
+  const t = key === 'flash' ? ['Reset done', 'Alerts cleared after a clean test. Next reminder in a year.'] : TXT[key];
+  $('stTitle').textContent = t[0];
+  $('stText').textContent = t[1];
+}
+
+function render() {
+  $('day').textContent = sim.day;
+  $('capBtn').textContent = sim.capClosed ? 'Lift the cap (pump work)' : 'Put the cap back';
+  const vb = $('ventBtn');
+  if (!sim.capClosed) { vb.disabled = true; vb.textContent = sim.ventOn ? 'Re-thread the loop (cap back first)' : 'Fix the vent (cap back first)'; }
+  else if (!sim.ventOn) { vb.disabled = false; vb.textContent = 'Fix the vent + new loop'; }
+  else if (!sim.ventOk) { vb.disabled = false; vb.textContent = 'Re-thread the vent loop'; }
+  else { vb.disabled = false; vb.textContent = 'Knock the vent off'; }
+  const items = G.readLog(sim.st).slice().reverse();
+  $('log').innerHTML = items.map((e) => '<li><time>Day ' + Number(e.day) + '</time><span>' + (EVT[e.type] || '') + '</span></li>').join('');
+  if (view) view.sync(false);
+}
+
+$('capBtn').addEventListener('click', () => {
+  if (sim.capClosed) { sim.capClosed = false; if (sim.ventOn) sim.ventOk = false; } // lifting snaps the thin loop
+  else sim.capClosed = true;
+  apply();
+});
+$('ventBtn').addEventListener('click', () => {
+  if (!sim.capClosed) return;
+  if (sim.ventOn && sim.ventOk) { sim.ventOn = false; sim.ventOk = false; }
+  else { sim.ventOn = true; sim.ventOk = true; }
+  apply();
+});
+$('d30').addEventListener('click', () => { sim.day += 30; apply(); });
+$('y1').addEventListener('click', () => { sim.day += G.TEST_EVERY_DAYS; apply(); });
+$('restart').addEventListener('click', start);
+
+// Press-and-hold reset, from the panel button, the keyboard, or the button on the 3D box.
+let holdT0 = 0, holdTimer = 0;
+function holdStart() {
+  if (holdTimer) return;
+  holdT0 = performance.now();
+  holdTimer = setInterval(() => apply(Math.max(1, performance.now() - holdT0)), 100);
+}
+function holdEnd() {
+  if (!holdTimer) return;
+  clearInterval(holdTimer); holdTimer = 0;
+  apply(0);
+}
+const hb = $('holdBtn');
+hb.addEventListener('pointerdown', (e) => { e.preventDefault(); hb.setPointerCapture?.(e.pointerId); holdStart(); });
+hb.addEventListener('pointerup', holdEnd);
+hb.addEventListener('pointercancel', holdEnd);
+hb.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); holdStart(); } });
+hb.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') holdEnd(); });
+hb.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// Blink engine: one clock for the panel lamp and the 3D LEDs.
+let patKey = '', patT0 = 0;
+function ledNow(now) {
+  const key = now < sim.flickerUntil ? 'redFlicker' : now < sim.flashUntil ? 'flash' : sim.light;
+  if (key !== patKey) { patKey = key; patT0 = now; }
+  showStatus(key);
+  const p = PAT[key], t = (now - patT0) % p.p;
+  return { c: p.c, on: p.on.some(([a, d]) => t >= a && t < a + d) };
+}
+function frame(now) {
+  const led = STILL ? { c: 'g', on: true } : ledNow(now);
+  $('lamp').className = 'lamp ' + led.c + (led.on ? ' on' : '');
+  const fill = holdTimer ? Math.min(1, (now - holdT0) / G.RESET_HOLD_MS) : 0;
+  $('fill').style.width = (fill * 100).toFixed(1) + '%';
+  if (view) view.draw(now, led);
+  requestAnimationFrame(frame);
+}
+
+// Self-check: the same 15 cases as the C++ tests, run on the code this page uses.
+try {
+  const res = window.runGuardTests(G);
+  const ok = res.filter((r) => r.ok).length;
+  $('check').textContent = 'Logic self-check: ' + ok + ' of ' + res.length + ' test cases pass in this browser, the same cases as the C++ tests.';
+  if (ok !== res.length) $('check').classList.add('bad');
+} catch (e) {
+  $('check').textContent = 'Logic self-check could not run.';
+  $('check').classList.add('bad');
+}
+
+window.GuardApp = {
+  get sim() { return sim; },
+  get holding() { return !!holdTimer; },
+  still: STILL, holdStart, holdEnd,
+  attach(v) { view = v; v.sync(true); const m = $('msg'); if (m) m.remove(); if (!STILL) $('hint').hidden = false; },
+  fail(text) { const m = $('msg'); if (m) m.textContent = text; }
+};
+start();
+render();
+requestAnimationFrame(frame);
+}
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
+<script type="module">
+const app = window.GuardApp;
+const NO3D = 'The 3D model could not load here. The panel below still runs the Guard’s real logic.';
+let T = null, OrbitControls, RoundedBoxGeometry, RoomEnvironment;
+try {
+  T = await import('three');
+  const m = await Promise.all([
+    import('three/addons/controls/OrbitControls.js'),
+    import('three/addons/geometries/RoundedBoxGeometry.js'),
+    import('three/addons/environments/RoomEnvironment.js')
+  ]);
+  OrbitControls = m[0].OrbitControls; RoundedBoxGeometry = m[1].RoundedBoxGeometry; RoomEnvironment = m[2].RoomEnvironment;
+} catch (e) { T = null; app.fail(NO3D); }
+if (T) {
+  await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
+  try { app.attach(build()); } catch (e) { console.error(e); app.fail('The 3D model could not start (' + e.message + '). The panel below still runs the Guard’s real logic.'); }
+}
+
+// ---------- 3D scene. Units: inches. Sizes from the parts list; a sketch, not CAD. ----------
+function build() {
+  const $ = (id) => document.getElementById(id);
+  const fig = $('fig');
+  const STILL = app.still;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const D = (d) => d * Math.PI / 180;
+  const V = (x, y, z) => new T.Vector3(x, y, z);
+  const az = (a, r, y) => V(Math.sin(a) * r, y, Math.cos(a) * r); // azimuth 0 = +z, toward +x
+
+  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!STILL });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = .9;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  fig.prepend(renderer.domElement);
+
+  const scene = new T.Scene();
+  const pmrem = new T.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+  pmrem.dispose();
+
+  const camera = new T.PerspectiveCamera(26, 1, 0.5, 900);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, enablePan: false, minDistance: 7, maxDistance: 160, maxPolarAngle: D(86) });
+
+  // Light: one soft shadow-casting key, a cool rim, sky/grass bounce, plus the room environment.
+  scene.add(new T.HemisphereLight(0xe6eef6, 0x4f5e34, 0.45));
+  const key = new T.DirectionalLight(0xfff0dc, 2.6);
+  key.position.set(34, 66, 44); key.target.position.set(0, 8, 0);
+  key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 30, far: 170 });
+  key.shadow.bias = -0.0003; key.shadow.normalBias = 0.02;
+  scene.add(key, key.target);
+  const rim = new T.DirectionalLight(0xd9e6ff, 0.9); rim.position.set(-40, 26, -34); scene.add(rim);
+
+  // ---- procedural textures ----
+  let seed = 20261207;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const aniso = renderer.capabilities.getMaxAnisotropy();
+  function tex(w, h, draw, o = {}) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = o.data ? T.NoColorSpace : T.SRGBColorSpace;
+    t.anisotropy = aniso;
+    if (o.rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(o.rep[0], o.rep[1]); }
+    return t;
+  }
+  const fill = (g, w, h, c) => { g.fillStyle = c; g.fillRect(0, 0, w, h); };
+  function speckle(g, w, h, n, alpha, size, dark) {
+    for (let i = 0; i < n; i++) {
+      const v = !dark && rnd() > 0.5 ? 255 : 0, s = size * (0.5 + rnd());
+      g.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + (rnd() * alpha).toFixed(3) + ')';
+      g.fillRect(rnd() * w, rnd() * h, s, s);
+    }
+  }
+  const circle = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); };
+  const roughMap = tex(256, 256, (g, w, h) => { fill(g, w, h, '#8c8c8c'); speckle(g, w, h, 6000, .12, 2); }, { data: true, rep: [3, 3] });
+
+  // ---- materials ----
+  const std = (o) => new T.MeshStandardMaterial(o);
+  const iron = std({ map: tex(256, 256, (g, w, h) => { fill(g, w, h, '#2c2f33'); speckle(g, w, h, 5000, .08, 2, true); }, { rep: [4, 2] }), roughness: .5, metalness: .45, roughnessMap: roughMap, side: T.DoubleSide });
+  const galv = std({ map: tex(512, 512, (g, w, h) => { fill(g, w, h, '#a3a9ae'); g.filter = 'blur(7px)'; for (let i = 0; i < 260; i++) { const v = rnd() > .5 ? 255 : 0; g.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + (rnd() * .07).toFixed(3) + ')'; circle(g, rnd() * w, rnd() * h, 8 + rnd() * 22); g.fill(); } g.filter = 'none'; speckle(g, w, h, 3000, .025, 2); }, { rep: [3, 2] }), roughness: .42, metalness: .85, roughnessMap: roughMap, side: T.DoubleSide });
+  const zinc = std({ color: 0xc9cdd1, roughness: .3, metalness: .95 });
+  const steel = std({ color: 0xd6dade, roughness: .22, metalness: 1, side: T.DoubleSide });
+  const nylon = std({ color: 0x1d1f22, roughness: .5 });
+  const shell = std({ color: 0xe6e4de, roughness: .62 });          // enclosure body: matte off-white
+  const white = std({ color: 0xf0efeb, roughness: .5 });           // reed switch housings
+  const wireMat = std({ color: 0xe4572e, roughness: .42 });        // 30 AWG wire-wrap
+  const pvc = std({ color: 0x8a9096, roughness: .5 });
+  const band = std({ map: tex(512, 32, (g, w, h) => { fill(g, w, h, '#cfd3d7'); g.fillStyle = '#5f656b'; for (let x = 6; x < w; x += 16) g.fillRect(x, 10, 8, 12); }, { rep: [6, 1] }), roughness: .25, metalness: 1, side: T.DoubleSide });
+
+  function add(geo, mat, parent, o) {
+    const m = new T.Mesh(geo, mat);
+    m.castShadow = !(o && o.noCast); m.receiveShadow = !(o && o.noRecv);
+    (parent || scene).add(m); return m;
+  }
+  const noHit = new Set();
+
+  // ---- ground: grass fading out, concrete pad, contact shadow ----
+  const grass = tex(512, 512, (g, w, h) => {
+    fill(g, w, h, '#4c632e');
+    for (let i = 0; i < 16000; i++) {
+      const x = rnd() * w, y = rnd() * h;
+      g.strokeStyle = 'hsl(' + (70 + rnd() * 30).toFixed(0) + ',' + (22 + rnd() * 24).toFixed(0) + '%,' + (14 + rnd() * 24).toFixed(0) + '%)';
+      g.lineWidth = 0.8 + rnd() * 1.4;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - .5) * 7, y - 4 - rnd() * 11); g.stroke();
+    }
+  }, { rep: [12, 12] });
+  const fade = tex(256, 256, (g, w, h) => { fill(g, w, h, '#000'); const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); r.addColorStop(0, '#fff'); r.addColorStop(.3, '#fff'); r.addColorStop(.62, '#555'); r.addColorStop(.95, '#000'); g.fillStyle = r; g.fillRect(0, 0, w, h); }, { data: true });
+  const ground = add(new T.CircleGeometry(80, 120), std({ map: grass, roughness: 1, alphaMap: fade, transparent: true, depthWrite: false }), scene, { noCast: true });
+  ground.rotation.x = -Math.PI / 2; noHit.add(ground);
+  const conc = tex(512, 512, (g, w, h) => { fill(g, w, h, '#928e86'); speckle(g, w, h, 12000, .12, 2.5); speckle(g, w, h, 500, .06, 22); }, { rep: [2, 2] });
+  add(new RoundedBoxGeometry(30, 3, 30, 3, .8), std({ map: conc, roughness: .95 }), scene, { noCast: true }); // top at 1.5 in.
+  const ao = add(new T.PlaneGeometry(19, 19), new T.MeshBasicMaterial({ map: tex(256, 256, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, w * .17, w / 2, h / 2, w * .5); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(.3, 'rgba(0,0,0,.22)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false, toneMapped: false }), scene, { noCast: true, noRecv: true });
+  ao.rotation.x = -Math.PI / 2; ao.position.y = 1.52; ao.renderOrder = 2; noHit.add(ao);
+
+  // ---- casing: 6-1/4 in. OD steel, 16 in. above grade ----
+  const R = 3.125, TOP = 16;
+  add(new T.CylinderGeometry(R, R, TOP, 96, 1, true), galv).position.y = TOP / 2;
+  const lip = add(new T.RingGeometry(R - .28, R, 96), galv); lip.rotation.x = -Math.PI / 2; lip.position.y = TOP;
+  const holeM = add(new T.CircleGeometry(R - .28, 48), std({ color: 0x070808, roughness: 1 }), scene, { noCast: true });
+  holeM.rotation.x = -Math.PI / 2; holeM.position.y = TOP - 2.8; noHit.add(holeM);
+
+  // Well ID plate on the casing, kept clear of the box.
+  const plateA = D(-38);
+  const plateTex = tex(512, 288, (g, w, h) => {
+    fill(g, w, h, '#c9ccc8'); speckle(g, w, h, 3000, .08, 2);
+    g.strokeStyle = '#6d726f'; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20);
+    g.fillStyle = '#3c403e'; g.textAlign = 'center'; g.font = '700 46px system-ui, sans-serif'; g.fillText('WELL ID PLATE', w / 2, 82);
+    g.font = '500 30px system-ui, sans-serif'; g.textAlign = 'left';
+    ['Contractor', 'Depth', 'Date'].forEach((t, i) => { g.fillText(t, 44, 146 + i * 46); g.fillRect(200, 152 + i * 46, 266, 3); });
+  });
+  const plate = add(new T.CylinderGeometry(R + .02, R + .02, 1.7, 24, 1, true, plateA - .48, .96), std({ map: plateTex, metalness: .6, roughness: .45 }), scene);
+  plate.position.y = 6.4;
+
+  // ---- cap: K2 cast-iron well cap, domed, 3 side bolts ----
+  const cap = new T.Group(); cap.position.y = TOP; scene.add(cap);
+  const prof = [[0, .15], [3.24, .15], [3.24, -2.3], [3.32, -2.4], [3.72, -2.4], [3.8, -2.32], [3.8, -.42], [3.87, -.32], [3.93, -.18], [3.93, .1], [3.86, .22], [3.62, .38], [3.15, .6], [2.45, .84], [1.65, 1.01], [.85, 1.12], [0, 1.16]];
+  add(new T.LatheGeometry(prof.map(([r, y]) => new T.Vector2(r, y)), 128), iron, cap);
+  const dome = prof.slice(9).reverse();
+  const capTopY = (r) => { for (let i = 1; i < dome.length; i++) { const [r0, y0] = dome[i - 1], [r1, y1] = dome[i]; if (r <= r1) return y0 + (y1 - y0) * (r - r0) / (r1 - r0); } return dome[dome.length - 1][1]; };
+  for (const a of [D(60), D(180), D(300)]) {
+    const b = new T.Group(); b.position.copy(az(a, 3.8, -1.35)); b.rotation.y = a; cap.add(b);
+    const boss = add(new T.CylinderGeometry(.36, .42, .3, 24), iron, b); boss.rotation.x = Math.PI / 2; boss.position.z = .1;
+    const washer = add(new T.CylinderGeometry(.34, .34, .04, 24), zinc, b); washer.rotation.x = Math.PI / 2; washer.position.z = .27;
+    const head = add(new T.CylinderGeometry(.28, .28, .22, 6), zinc, b); head.rotation.x = Math.PI / 2; head.position.z = .4;
+  }
+  // Magnet half of the reed switch (Adafruit 375), stuck to the iron skirt right above the box.
+  const magnet = add(new RoundedBoxGeometry(1.06, .55, .31, 2, .05), white, cap);
+  magnet.position.set(0, -2.4 + .275, 3.8 + .155);
+
+  // Conduit entry for the pump wire: boss + fitting on the cap, flexible conduit down to the pad.
+  const condA = D(282), condR = 1.8;
+  const cb = V(Math.sin(condA) * condR, capTopY(condR) - .04, Math.cos(condA) * condR);
+  add(new T.CylinderGeometry(.55, .62, .3, 28), iron, cap).position.copy(cb).add(V(0, .12, 0));
+  add(new T.CylinderGeometry(.5, .5, .32, 6), zinc, cap).position.copy(cb).add(V(0, .42, 0));
+  const condOut = V(Math.sin(condA), 0, Math.cos(condA));
+  const condLocal = [cb.clone().add(V(0, .58, 0)), cb.clone().add(V(0, 1.1, 0)), cb.clone().addScaledVector(condOut, 1.2).add(V(0, 1.35, 0)), condOut.clone().multiplyScalar(4.35).add(V(0, .6, 0))];
+  const condFixed = [condOut.clone().multiplyScalar(4.55).add(V(0, TOP - 3.4, 0)), condOut.clone().multiplyScalar(4.6).add(V(0, 7, 0)), condOut.clone().multiplyScalar(4.65).add(V(0, 1.2, 0))];
+  let conduit = null;
+  function buildConduit() {
+    cap.updateMatrixWorld();
+    const pts = condLocal.map((p) => cap.localToWorld(p.clone())).concat(condFixed);
+    const geo = new T.TubeGeometry(new T.CatmullRomCurve3(pts, false, 'centripetal'), 90, .3, 14, false);
+    if (!conduit) conduit = add(geo, pvc); else { conduit.geometry.dispose(); conduit.geometry = geo; }
+  }
+
+  // ---- screened mushroom vent (posed each frame: on the cap, or knocked onto the pad) ----
+  const vent = new T.Group(); scene.add(vent);
+  const ventA = D(118), ventR = 1.95;
+  const ventLocal = new T.Matrix4().makeTranslation(Math.sin(ventA) * ventR, capTopY(ventR) - .04, Math.cos(ventA) * ventR);
+  add(new T.CylinderGeometry(.6, .7, .26, 32), iron, vent).position.y = .1;
+  add(new T.CylinderGeometry(.42, .42, 1.05, 32), galv, vent).position.y = .7;
+  const screenTex = tex(256, 64, (g, w, h) => { g.strokeStyle = '#fff'; g.lineWidth = 2; for (let x = 0; x < w; x += 6) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 6) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } }, { data: true, rep: [4, 1] });
+  add(new T.CylinderGeometry(.96, .96, .42, 48, 1, true), std({ color: 0x3b3f44, metalness: .7, roughness: .45, alphaMap: screenTex, alphaTest: .5, side: T.DoubleSide }), vent).position.y = 1.36;
+  const sBase = add(new T.RingGeometry(.42, .96, 48), iron, vent); sBase.rotation.x = Math.PI / 2; sBase.position.y = 1.15;
+  const hood = add(new T.SphereGeometry(1.1, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), iron, vent); hood.position.y = 1.57; hood.scale.y = .5;
+  add(new T.CylinderGeometry(1.1, 1.1, .14, 48, 1, true), iron, vent).position.y = 1.5;
+  const under = add(new T.RingGeometry(.4, 1.1, 48), iron, vent); under.rotation.x = Math.PI / 2; under.position.y = 1.43;
+  for (const y of [.5, .58]) { const t = add(new T.TorusGeometry(.445, .022, 8, 48), wireMat, vent); t.rotation.x = Math.PI / 2; t.position.y = y; }
+  const ventGround = { p: V(6.6, 1.5 + 1.05, 7.4), q: new T.Quaternion().setFromEuler(new T.Euler(.25, .7, 1.42)) };
+  const mA = new T.Matrix4(), pA = V(0, 0, 0), qA = new T.Quaternion(), sA = V(1, 1, 1);
+  function placeVent(v) {
+    cap.updateMatrixWorld(); mA.multiplyMatrices(cap.matrixWorld, ventLocal); mA.decompose(pA, qA, sA);
+    if (v <= 0) { vent.position.copy(pA); vent.quaternion.copy(qA); return; }
+    vent.position.lerpVectors(pA, ventGround.p, v); vent.position.y += Math.sin(Math.PI * v) * 2.5;
+    vent.quaternion.slerpQuaternions(qA, ventGround.q, v);
+  }
+
+  // ---- mounting: stainless saddle + two worm-drive hose clamps ----
+  const BOXY = 11.43, BOXZ = R + .25 + .985;
+  add(new T.CylinderGeometry(R + .12, R + .12, 4.4, 32, 1, true, -.5, 1.0), steel).position.y = BOXY;
+  const bandYs = [BOXY + 1.2, BOXY - 1.2];
+  const clampAnchors = [];
+  for (const y of bandYs) {
+    add(new T.CylinderGeometry(R + .03, R + .03, .5, 160, 1, true), band).position.y = y;
+    for (const s of [-1, 1]) { const tab = add(new RoundedBoxGeometry(.42, .7, .1, 2, .03), steel); tab.position.copy(az(s * .5, R + .2, y)); tab.rotation.y = s * .5; }
+    const h = new T.Group(); h.position.copy(az(D(80), R, y)); h.rotation.y = D(80); scene.add(h);
+    add(new RoundedBoxGeometry(.66, .62, .3, 2, .05), steel, h).position.z = .2;
+    const screw = add(new T.CylinderGeometry(.2, .2, .2, 6), zinc, h); screw.rotation.z = Math.PI / 2; screw.position.set(.42, 0, .22);
+    const shaft = add(new T.CylinderGeometry(.1, .1, .5, 12), zinc, h); shaft.rotation.z = Math.PI / 2; shaft.position.set(.1, 0, .22);
+    clampAnchors.push(az(D(-55), R + .05, y));
+  }
+
+  // ---- the Guard box: IP65, 100 x 68 x 50 mm, clear lid ----
+  const box = new T.Group(); box.position.set(0, BOXY, BOXZ); scene.add(box);
+  const BW = 2.68, BH = 3.94;
+  function rr(w, h, r) { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }
+  const wallShape = rr(2.6, 3.86, .22); wallShape.holes.push(rr(2.34, 3.6, .1));
+  add(new T.ExtrudeGeometry(wallShape, { depth: 1.44, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 3, curveSegments: 12 }), shell, box).position.z = -.9;
+  add(new RoundedBoxGeometry(BW, BH, .14, 3, .06), shell, box).position.z = -.92;
+  add(new RoundedBoxGeometry(2.2, 3.4, .14, 2, .04), nylon, box).position.z = -1.05;   // rubber spacer on the saddle
+
+  // Clear lid with four corner screws.
+  const lid = new T.Group(); box.add(lid);
+  const lidMat = new T.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .04, transmission: 1, thickness: .3, ior: 1.5, specularIntensity: 1 });
+  const lidMesh = add(new RoundedBoxGeometry(BW, BH, .34, 3, .14), lidMat, lid, { noCast: true }); lidMesh.position.z = .78; noHit.add(lidMesh);
+  for (const [x, y] of [[-1.08, 1.7], [1.08, 1.7], [-1.08, -1.7], [1.08, -1.7]]) { const s = add(new T.CylinderGeometry(.09, .09, .05, 16), steel, lid); s.rotation.x = Math.PI / 2; s.position.set(x, y, .965); }
+
+  // Printed label card behind the lid: wordmark, LED windows, the meanings, the button hint.
+  const LX = [-.55, 0, .55], LY = .62, CW = 2.3, CH = 3.54, PX = 512 / CW;
+  const cx = (x) => (x + CW / 2) * PX, cy = (y) => (CH / 2 - y) * PX;
+  const cardTex = tex(512, Math.round(CH * PX), (g, w, h) => {
+    const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, '#11405e'); grd.addColorStop(1, '#0a2f47'); g.fillStyle = grd; g.fillRect(0, 0, w, h);
+    g.textAlign = 'center';
+    g.fillStyle = '#eef3f6'; g.font = '700 74px system-ui, sans-serif'; g.fillText('WellCheck', w / 2, 112);
+    g.fillStyle = '#8fb6cf'; g.font = '600 23px system-ui, sans-serif'; g.letterSpacing = '9px'; g.fillText('GUARD', w / 2 + 5, 150); g.letterSpacing = '0px';
+    LX.forEach((x, i) => {
+      g.fillStyle = '#4f7690'; circle(g, cx(x), cy(LY), 37); g.fill();
+      g.globalCompositeOperation = 'destination-out'; circle(g, cx(x), cy(LY), 29); g.fill(); g.globalCompositeOperation = 'source-over';
+      g.fillStyle = '#cfe0ea'; g.font = '600 21px system-ui, sans-serif'; g.letterSpacing = '2px'; g.fillText(['ALERT', 'TEST', 'OK'][i], cx(x) + 1, cy(LY) + 70); g.letterSpacing = '0px';
+    });
+    g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(48, 372, w - 96, 2);
+    g.textAlign = 'left'; g.font = '500 25px system-ui, sans-serif';
+    [['#ff5a4e', 'Red: test the water'], ['#ffc531', 'Yellow: yearly test due'], ['#3ccf7a', 'Green: all OK']].forEach(([c, t], i) => {
+      g.fillStyle = c; circle(g, 74, 424 + i * 46, 9); g.fill();
+      g.fillStyle = '#dbe7ee'; g.fillText(t, 96, 433 + i * 46);
+    });
+    g.textAlign = 'center'; g.fillStyle = '#cfe0ea'; g.font = '600 19px system-ui, sans-serif'; g.letterSpacing = '2px';
+    g.fillText('HOLD 5 s AFTER A CLEAN TEST', w / 2 + 1, cy(-1.28) - 74); g.letterSpacing = '0px';
+    g.strokeStyle = '#4f7690'; g.lineWidth = 3; circle(g, cx(0), cy(-1.28), 62); g.stroke();
+    g.globalCompositeOperation = 'destination-out'; circle(g, cx(0), cy(-1.28), 52); g.fill(); g.globalCompositeOperation = 'source-over';
+  });
+  const cardG = new T.Group(); box.add(cardG);
+  add(new T.PlaneGeometry(CW, CH), std({ map: cardTex, roughness: .7, alphaTest: .5 }), cardG, { noCast: true }).position.z = .5;
+  for (const x of LX) { const ring = add(new T.TorusGeometry(.14, .035, 10, 32), nylon, cardG, { noCast: true }); ring.position.set(x, LY, .51); }
+
+  // Inside: perfboard with the XIAO, LEDs, resistors, capacitors and diode.
+  const pcb = new T.Group(); box.add(pcb);
+  const perf = tex(256, 280, (g, w, h) => { fill(g, w, h, '#c89c5c'); g.fillStyle = '#7d5a2b'; for (let x = 6; x < w; x += 11.6) for (let y = 6; y < h; y += 11.6) { circle(g, x, y, 2.2); g.fill(); } });
+  const board = add(new T.BoxGeometry(2.2, 2.4, .06), std({ map: perf, roughness: .7 }), pcb); board.position.set(0, .35, .02);
+  const xiao = new T.Group(); xiao.position.set(.42, -.05, .08); pcb.add(xiao);
+  add(new T.BoxGeometry(.83, .69, .05), std({ color: 0x1b2333, roughness: .5 }), xiao);
+  add(new T.BoxGeometry(.48, .42, .08), steel, xiao).position.set(.08, .06, .065);
+  add(new T.BoxGeometry(.36, .13, .13), steel, xiao).position.set(-.08, -.31, .09);
+  const resMat = std({ color: 0xd8c39a, roughness: .5 });
+  const resistors = [];
+  for (let i = 0; i < 3; i++) { const r = add(new T.CylinderGeometry(.045, .045, .26, 12), resMat, pcb); r.rotation.z = Math.PI / 2; r.position.set(-.62, .2 - i * .16, .1); resistors.push(r); }
+  for (const x of LX) { const r = add(new T.CylinderGeometry(.045, .045, .26, 12), resMat, pcb); r.rotation.z = Math.PI / 2; r.position.set(x, 1.02, .1); }
+  for (let i = 0; i < 3; i++) { const c = add(new T.CylinderGeometry(.075, .075, .04, 16), std({ color: 0xc98a2b, roughness: .5 }), pcb); c.rotation.x = Math.PI / 2; c.position.set(-.27, .2 - i * .16, .1); }
+  const diode = add(new T.CylinderGeometry(.06, .06, .22, 12), nylon, pcb); diode.rotation.z = Math.PI / 2; diode.position.set(-.5, -.55, .1);
+  const glowTex = tex(128, 128, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.18, 'rgba(255,255,255,.55)'); r.addColorStop(.5, 'rgba(255,255,255,.12)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+  const leds = {};
+  [['r', 0xff3b30], ['y', 0xffb300], ['g', 0x22c55e]].forEach(([k, hex], i) => {
+    const c = new T.Color(hex), x = LX[i];
+    const mat = std({ color: c.clone().multiplyScalar(.5), emissive: c, emissiveIntensity: 0, roughness: .25 });
+    const body = add(new T.CylinderGeometry(.1, .1, .3, 20), mat, pcb); body.rotation.x = Math.PI / 2; body.position.set(x, LY, .3);
+    const tip = add(new T.SphereGeometry(.1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat, pcb); tip.rotation.x = Math.PI / 2; tip.position.set(x, LY, .45);
+    const halo = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: c, blending: T.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }));
+    halo.scale.setScalar(1.6); halo.position.set(x, LY, 1.0); lid.add(halo);
+    const pl = new T.PointLight(c, 0, 18, 2); pl.position.set(x, LY, 1.5); box.add(pl);
+    leds[k] = { mat, halo, pl, tip };
+  });
+
+  // 3xAA lithium cells in their holder, against the back wall.
+  const batt = new T.Group(); batt.position.set(0, -.62, -.52); box.add(batt);
+  add(new RoundedBoxGeometry(1.95, 2.3, .62, 2, .06), nylon, batt);
+  const cells = new T.Group(); batt.add(cells);
+  const cellMat = std({ color: 0x9da3a9, metalness: .6, roughness: .35 });
+  for (const x of [-.62, 0, .62]) { add(new T.CylinderGeometry(.28, .28, 1.97, 24), cellMat, cells).position.set(x, 0, .2); add(new T.CylinderGeometry(.11, .11, .06, 16), steel, cells).position.set(x, 1.0, .2); }
+  // Reed switch half (Adafruit 375) at the top edge, under the magnet on the cap.
+  const reed = add(new RoundedBoxGeometry(1.06, .31, .55, 2, .05), white, box); reed.position.set(0, 1.62, -.42);
+  // Silica-gel pack.
+  const dess = add(new RoundedBoxGeometry(.95, .6, .1, 2, .04), std({ color: 0xf4f1e6, roughness: .85 }), box); dess.position.set(-.55, -1.45, .12);
+  // 12 mm IP67 push button through the lid: knurled nut, raised bezel, recessed cap.
+  const btnG = new T.Group(); btnG.position.set(0, -1.28, 0); box.add(btnG);
+  const nut = add(new T.CylinderGeometry(.32, .32, .07, 32), steel, btnG); nut.rotation.x = Math.PI / 2; nut.position.z = .985;
+  const bezel = add(new T.TorusGeometry(.245, .045, 12, 40), steel, btnG); bezel.position.z = 1.04;
+  const btnCap = add(new T.CylinderGeometry(.2, .2, .1, 32), std({ color: 0xbfc4c9, metalness: 1, roughness: .35 }), btnG); btnCap.rotation.x = Math.PI / 2; btnCap.position.z = 1.0;
+  const btnBody = add(new T.CylinderGeometry(.22, .22, .5, 24), nylon, btnG); btnBody.rotation.x = Math.PI / 2; btnBody.position.z = .62;
+  // PG7 cable gland on the right wall, where the vent loop leaves the box.
+  const gland = new T.Group(); gland.position.set(1.34, 1.15, -.2); gland.rotation.z = -Math.PI / 2; box.add(gland);
+  add(new T.CylinderGeometry(.3, .3, .12, 6), nylon, gland).position.y = .06;
+  add(new T.CylinderGeometry(.25, .2, .3, 24), nylon, gland).position.y = .27;
+  const glandTip = V(1.34 + .46, 1.15, -.2);
+
+  // ---- vent loop: a twisted pair from the gland, up the skirt, over the dome, twice round the vent stem ----
+  scene.updateMatrixWorld(true);
+  const gT = box.localToWorld(glandTip.clone());
+  const ventBase = V(Math.sin(ventA) * ventR, TOP + capTopY(ventR) - .04, Math.cos(ventA) * ventR);
+  const wa = Math.atan2(gT.x, gT.z);
+  const ctrl = [gT, gT.clone().add(V(.16, .42, -.1)), az(wa, 4.05, 13.95), az(wa, 4.04, 15.2), az(wa, 4.03, TOP + .14)];
+  const from = az(wa, 3.5, 0), stemXZ = V(ventBase.x, 0, ventBase.z);
+  const endXZ = stemXZ.clone().add(from.clone().sub(stemXZ).normalize().multiplyScalar(.445));
+  for (let i = 0; i <= 6; i++) { const q = from.clone().lerp(endXZ, i / 6); if (i < 6) ctrl.push(V(q.x, TOP + capTopY(Math.hypot(q.x, q.z)) + .07, q.z)); }
+  ctrl.push(V(endXZ.x, ventBase.y + .54, endXZ.z));
+  const wireCurve = new T.CatmullRomCurve3(ctrl, false, 'centripetal');
+  const WL = wireCurve.getLength(), NF = 300;
+  const frames = wireCurve.computeFrenetFrames(NF, false);
+  let uRim = 0; for (let u = 0; u <= 1; u += .002) if (wireCurve.getPointAt(u).y >= 13.8) { uRim = u; break; }
+  const uCut = 1 - 1.1 / WL;
+  function strandPts(u0, u1, sign, ends, a, local) {
+    const n = Math.max(12, Math.round((u1 - u0) * 220)), pts = [];
+    for (let i = 0; i <= n; i++) {
+      const u = u0 + (u1 - u0) * i / n, s = u * WL, p = wireCurve.getPointAt(u);
+      const fi = Math.min(NF, Math.round(u * NF)), N = frames.normals[fi], B = frames.binormals[fi];
+      let r = .032; const d = V(0, 0, 0);
+      for (const e of ends) { const w = Math.max(0, 1 - Math.abs((e.at === 'end' ? u1 : u0) * WL - s) / 1.4), ww = w * w * a; d.addScaledVector(e.v, ww); r += ww * .12; }
+      const th = s / .5 * Math.PI * 2;
+      p.addScaledVector(N, Math.cos(th) * r * sign).addScaledVector(B, Math.sin(th) * r * sign).add(d);
+      if (local) p.y -= TOP;
+      pts.push(p);
+    }
+    return pts;
+  }
+  const mkWire = (parent) => { const m = new T.Mesh(new T.BufferGeometry(), wireMat); m.castShadow = true; parent.add(m); noHit.add(m); return m; };
+  const wires = { box: [mkWire(scene), mkWire(scene)], cap: [mkWire(cap), mkWire(cap)] };
+  function setStrands(pair, u0, u1, ends, a, local) {
+    pair.forEach((m, i) => { const pts = strandPts(u0, u1, i ? -1 : 1, ends, a, local); m.geometry.dispose(); m.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(pts), pts.length * 2, .021, 6, false); m.visible = true; });
+  }
+  let wireKey = '00', rimSnap = false;
+  function drawWire(a) {
+    const snapped = wireKey[0] === '1', ventGone = wireKey[1] === '1';
+    if (!snapped && !ventGone) { setStrands(wires.box, 0, 1, [], 0, false); wires.cap.forEach((m) => { m.visible = false; }); return; }
+    const uEnd = ventGone ? uCut : 1;
+    if (snapped) {
+      setStrands(wires.box, 0, uRim - .006, [{ at: 'end', v: V(.3, -1.05, .5) }], a, false);
+      setStrands(wires.cap, uRim + .006, uEnd, [{ at: 'start', v: V(.2, -.8, .35) }].concat(ventGone ? [{ at: 'end', v: V(.25, .5, .35) }] : []), a, true);
+    } else {
+      setStrands(wires.box, 0, uEnd, [{ at: 'end', v: V(.4, .6, .45) }], a, false);
+      wires.cap.forEach((m) => { m.visible = false; });
+    }
+  }
+
+  // ---- exploded "Inside" view: lid lifts, parts separate (staggered) ----
+  const parts = [
+    { o: lid, off: V(0, .45, 6.4), rx: -.1, d: 0 },
+    { o: btnG, off: V(0, -.6, 7.9), d: .04 },
+    { o: cardG, off: V(0, .25, 4.7), d: .08 },
+    { o: gland, off: V(1.5, 0, 0), d: .1 },
+    { o: pcb, off: V(0, .1, 2.9), d: .14 },
+    { o: reed, off: V(0, 1.6, .5), d: .18 },
+    { o: dess, off: V(-1.2, -1.1, 1.7), d: .2 },
+    { o: batt, off: V(0, -.25, 1.25), d: .24 },
+    { o: cells, off: V(0, 0, 1.05), d: .3 }
+  ];
+  parts.forEach((p) => { p.base = p.o.position.clone(); p.rx0 = p.o.rotation.x; });
+  function placeParts(e) {
+    for (const p of parts) {
+      let k = Math.min(1, Math.max(0, (e - p.d) / .7)); k = k * k * (3 - 2 * k);
+      p.o.position.copy(p.base).addScaledVector(p.off, k);
+      if (p.rx) p.o.rotation.x = p.rx0 + p.rx * k;
+    }
+  }
+
+  // ---- numbered pins + legend ----
+  const W2 = (o, x, y, z) => () => o.localToWorld(V(x, y, z));
+  const PINS = {
+    outside: [
+      { n: '16', t: 'Cast-iron well cap', s: 'K2 AWC558K', at: W2(cap, Math.sin(D(-40)) * 3.9, -1.3, Math.cos(D(-40)) * 3.9) },
+      { n: 'A', t: 'Screened vent', at: W2(vent, 0, 1.9, 0) },
+      { n: '14', t: 'Vent loop wire', s: 'Snaps if the vent comes off or the cap is lifted', at: () => wireCurve.getPointAt(.62) },
+      { n: '2', t: 'Magnet half of the reed switch', s: 'Adafruit 375, on the cap rim', at: W2(magnet, 0, 0, .17) },
+      { n: '4', t: 'Guard box', s: 'IP65, clear lid', at: W2(box, -1.05, -.45, 1.0) },
+      { n: '10', t: 'Push button', s: 'Hold 5 s after a clean test', at: W2(btnG, 0, 0, 1.06) },
+      { n: '11', t: 'PG7 cable gland', at: W2(gland, 0, .3, 0) },
+      { n: '12', t: 'Stainless hose clamps (2)', s: 'No drilling', at: () => clampAnchors[1] },
+      { n: 'B', t: 'Pump-wire conduit', at: () => condFixed[1].clone() },
+      { n: 'C', t: 'Well ID plate', s: 'Kept clear of the box', at: () => az(plateA, R + .05, 6.4) }
+    ],
+    inside: [
+      { n: '4', t: 'IP65 box, clear lid', at: W2(lid, -1.05, 1.55, .95) },
+      { n: 'L', t: 'Printed label card', s: 'Paper, home printer; not in the parts list', at: W2(cardG, -.85, -.3, .5) },
+      { n: '1', t: 'Seeed XIAO ESP32-C3', at: W2(xiao, .08, .06, .11) },
+      { n: '13', t: 'Perfboard', at: W2(board, .95, 1.05, .03) },
+      { n: '7', t: 'LEDs: red, yellow, green', at: W2(pcb, LX[2], LY, .55) },
+      { n: '8', t: 'Resistors, capacitors, diode', s: 'Items 6, 8 and 9', at: W2(pcb, -.62, .2, .15) },
+      { n: '2', t: 'Reed switch', s: 'Adafruit 375; its magnet is on the cap', at: W2(reed, .4, .16, .1) },
+      { n: '5', t: '3 x AA battery holder', at: W2(batt, -.9, -1.0, .31) },
+      { n: '3', t: 'Lithium AA cells (3)', at: W2(cells, .62, .5, .48) },
+      { n: '10', t: 'Push button, 12 mm, IP67', at: W2(btnG, 0, 0, 1.06) },
+      { n: '11', t: 'PG7 cable gland', at: W2(gland, 0, .3, 0) },
+      { n: '15', t: 'Silica-gel pack', at: W2(dess, 0, 0, .06) }
+    ]
+  };
+  const pinsEl = $('pins'), legendEl = $('legend'), legendList = $('legendList'), partsT = $('partsT');
+  let pinSet = 'outside', pins = [];
+  function buildPins() {
+    pinsEl.textContent = ''; legendList.textContent = '';
+    pins = PINS[pinSet].map((p) => {
+      const el = document.createElement('span'); el.className = 'pin'; el.textContent = p.n; pinsEl.append(el);
+      const li = document.createElement('li'); li.innerHTML = '<b></b><span></span>';
+      li.firstChild.textContent = p.n; li.lastChild.textContent = p.t;
+      if (p.s) { const sm = document.createElement('small'); sm.textContent = p.s; li.lastChild.append(sm); }
+      legendList.append(li);
+      return Object.assign({ el }, p);
+    });
+  }
+  partsT.addEventListener('change', () => { pinsEl.hidden = legendEl.hidden = !partsT.checked; });
+  buildPins();
+
+  // ---- camera views ----
+  const PRESET = {
+    close: { t: V(.2, 12.7, 2.6), az: D(32), el: D(14), dist: 36 },
+    well: { t: V(.4, 9.6, 1.2), az: D(30), el: D(12), dist: 54 },
+    inside: { t: V(-.3, BOXY + .1, BOXZ + 3.7), az: D(52), el: D(13), dist: 21.5 }
+  };
+  let viewName = 'close', userMoved = false, camTw = null;
+  function camFor(name) {
+    const p = PRESET[name], up = name === 'close' && app.sim && !app.sim.capClosed ? 1 : 0;
+    const k = Math.max(1, 1.3 / camera.aspect) ** .85, d = (p.dist + 7 * up) * k;
+    const t = p.t.clone().add(V(0, 2.6 * up, 0));
+    return { t, pos: t.clone().add(V(Math.sin(p.az) * Math.cos(p.el) * d, Math.sin(p.el) * d, Math.cos(p.az) * Math.cos(p.el) * d)) };
+  }
+  const easeIO = (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  const easeOut = (k) => 1 - Math.pow(1 - k, 4);
+  const easeIn = (k) => k * k;
+  const tw = (from, to, ms, ease) => ({ from, to, t0: performance.now(), ms: reduce ? 0 : ms, ease: ease || easeIO });
+  const val = (a, now) => (!a.ms ? a.to : a.from + (a.to - a.from) * a.ease(Math.min(1, (now - a.t0) / a.ms)));
+  const running = (a, now) => a.ms && now - a.t0 < a.ms + 40;
+  const anim = { cap: tw(0, 0, 0), vent: tw(0, 0, 0), expl: tw(0, 0, 0), wire: tw(1, 1, 0) };
+  const cur = { cap: 0, vent: 0, expl: 0 };
+  function setView(name, instant) {
+    viewName = name; userMoved = false;
+    document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
+    const set = name === 'inside' ? 'inside' : 'outside';
+    if (set !== pinSet) { pinSet = set; buildPins(); }
+    anim.expl = tw(cur.expl, name === 'inside' ? 1 : 0, instant ? 0 : 1300, easeIO);
+    const to = camFor(name);
+    if (instant || reduce) { camera.position.copy(to.pos); controls.target.copy(to.t); camTw = null; }
+    else camTw = { fp: camera.position.clone(), ft: controls.target.clone(), to, t0: performance.now(), ms: 1200 };
+  }
+  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+  controls.addEventListener('start', () => { userMoved = true; camTw = null; });
+
+  // ---- the button on the box: press and hold like the real one ----
+  const ray = new T.Raycaster(), ndc = new T.Vector2(), btnHit = [btnCap, bezel, nut];
+  const pick = (e) => { const r = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObjects(btnHit, false).length > 0; };
+  let holding3D = false;
+  renderer.domElement.addEventListener('pointerdown', (e) => { if (pick(e)) { holding3D = true; controls.enabled = false; app.holdStart(); } });
+  renderer.domElement.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !e.buttons) renderer.domElement.style.cursor = pick(e) ? 'pointer' : ''; });
+  addEventListener('pointerup', () => { if (holding3D) { holding3D = false; controls.enabled = true; app.holdEnd(); } });
+
+  // ---- size ----
+  let W = 0, H = 0;
+  new ResizeObserver(() => {
+    W = fig.clientWidth; H = fig.clientHeight;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / Math.max(1, H); camera.updateProjectionMatrix();
+    if (!userMoved && !camTw) { const c = camFor(viewName); camera.position.copy(c.pos); controls.target.copy(c.t); }
+  }).observe(fig);
+
+  // ---- state from the simulation ----
+  function sync(instant) {
+    const s = app.sim;
+    const capTo = s.capClosed ? 0 : 1;
+    if (capTo !== anim.cap.to) {
+      anim.cap = tw(cur.cap, capTo, 1000, easeIO);
+      if (!userMoved && !instant && !reduce) { const to = camFor(viewName); camTw = { fp: camera.position.clone(), ft: controls.target.clone(), to, t0: performance.now(), ms: 1000 }; }
+    }
+    const ventTo = s.ventOn ? 0 : 1;
+    if (ventTo !== anim.vent.to) anim.vent = tw(cur.vent, ventTo, ventTo ? 850 : 500, ventTo ? easeIn : easeIO);
+    const intact = s.capClosed && s.ventOn && s.ventOk;
+    if (!s.capClosed || (s.ventOn && !s.ventOk)) rimSnap = true;
+    if (intact) rimSnap = false;
+    const k = (rimSnap ? '1' : '0') + (s.ventOn ? '0' : '1');
+    if (k !== wireKey) { wireKey = k; anim.wire = tw(0, 1, 700, easeOut); wireDirty = true; }
+    if (instant) for (const n in anim) anim[n].ms = 0;
+  }
+  let wireDirty = true, first = true, lidLoose = false;
+
+  const occluders = [];
+  scene.traverse((o) => { if (o.isMesh && !noHit.has(o)) occluders.push(o); });
+  const pv = V(0, 0, 0), dir = V(0, 0, 0);
+  function draw(now, led) {
+    cur.cap = val(anim.cap, now); cur.vent = val(anim.vent, now); cur.expl = val(anim.expl, now);
+    const c = cur.cap;
+    cap.position.set(-1.1 * c, TOP + 5.5 * c, .4 * c); cap.rotation.set(-.06 * c, 0, .2 * c);
+    placeVent(cur.vent);
+    if (first || running(anim.cap, now)) buildConduit();
+    if (wireDirty || running(anim.wire, now)) { drawWire(val(anim.wire, now)); wireDirty = false; }
+    placeParts(cur.expl);
+    const loose = cur.expl > .02;
+    if (loose !== lidLoose) { lidLoose = loose; Object.assign(lidMat, loose ? { transmission: 0, transparent: true, opacity: .3 } : { transmission: 1, transparent: false, opacity: 1 }); lidMat.needsUpdate = true; }
+    const lit = led && led.on ? led.c : '';
+    for (const k of ['r', 'y', 'g']) {
+      const L = leds[k], on = lit === k;
+      L.mat.emissiveIntensity = on ? 7 : 0;
+      L.halo.material.opacity = on ? .95 * (1 - cur.expl) : 0;
+      L.pl.intensity = on ? 34 : 0;
+    }
+    btnCap.position.z = app.holding ? .965 : 1.0;
+    if (camTw) {
+      const k = easeIO(Math.min(1, (now - camTw.t0) / camTw.ms));
+      camera.position.lerpVectors(camTw.fp, camTw.to.pos, k); controls.target.lerpVectors(camTw.ft, camTw.to.t, k);
+      if (k >= 1) camTw = null;
+    }
+    controls.update();
+    renderer.render(scene, camera);
+    first = false;
+    if (!pinsEl.hidden && W) {
+      for (const p of pins) {
+        const w = p.at();
+        dir.copy(w).sub(camera.position); const dist = dir.length(); dir.normalize();
+        ray.set(camera.position, dir);
+        const hit = ray.intersectObjects(occluders, false)[0];
+        const hidden = hit && hit.distance < dist - .25;
+        pv.copy(w).project(camera);
+        const x = (pv.x + 1) / 2 * W, y = (1 - pv.y) / 2 * H;
+        p.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+        p.el.style.opacity = pv.z > 1 ? 0 : hidden ? .3 : 1;
+      }
+    }
+  }
+
+  if (STILL) setView(STILL === 'hero' ? 'close' : STILL, true);
+  return { sync, draw };
+}
+</script>
+</body>
+</html>

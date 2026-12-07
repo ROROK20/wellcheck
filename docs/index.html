@@ -60,6 +60,11 @@ sup a:hover{text-decoration:underline}
 .kicker{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
 .lede{font-size:clamp(17px,1.6vw,19px);color:var(--ink);max-width:62ch}
 .small{font-size:14px;color:var(--mute)}
+.guard figure{margin:0}
+.guard img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:12px;background:var(--panel)}
+.guard figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+a.gopage{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:650}
+a.gopage::after{content:"→";content:"→"/"";font-weight:400}
 .note{font-size:14px;color:var(--mute);max-width:80ch}
 .skip{position:absolute;left:8px;top:-60px;background:#fff;color:var(--ink);padding:10px 14px;border-radius:6px;z-index:10;font-weight:600}
 .skip:focus{top:8px}
@@ -420,7 +425,7 @@ footer p{max-width:none}
 <div class="wrap">
 <a class="brand" href="#top" aria-label="WellCheck, back to top"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fff"/><path d="M16 6c-4.2 5.6-7 9.4-7 12.8a7 7 0 0 0 14 0C23 15.4 20.2 11.6 16 6z" fill="#0b3a57"/><circle cx="20.5" cy="22.5" r="3.2" fill="#e66100"/></svg>WellCheck</a>
 <nav aria-label="Sections"><ul>
-<li><a href="#problem">Problem</a></li><li><a href="#how">How it works</a></li><li><a href="#evidence">Map</a></li><li><a href="#model-results">Results</a></li><li><a href="#outreach">Health department</a></li><li><a href="#families">Families</a></li><li><a href="#status">Status</a></li>
+<li><a href="#problem">Problem</a></li><li><a href="#how">How it works</a></li><li><a href="#evidence">Map</a></li><li><a href="#model-results">Results</a></li><li><a href="#outreach">Health department</a></li><li><a href="#families">Families</a></li><li><a href="#guard">Guard</a></li><li><a href="#status">Status</a></li>
 </ul></nav>
 </div>
 </header>
@@ -734,7 +739,29 @@ footer p{max-width:none}
 </div>
 </section>
 
-<section class="band alt" id="status" aria-labelledby="status-h">
+<section class="band alt" id="guard" aria-labelledby="guard-h">
+<div class="wrap">
+<h2 id="guard-h">WellCheck Guard: a reminder at the wellhead</h2>
+<div class="why guard">
+<div>
+<p><span class="chip plan">Designed, not built</span></p>
+<p>Gaston County Environmental Health said most bacteria in its wells comes from two things an owner can miss: a pump replaced without disinfecting the well afterward, and a broken-off vent cap. The Guard is a small battery box that clamps to the outside of the well casing and watches for both. Nothing is drilled into the well.</p>
+<ul>
+<li><strong>Cap lifted</strong>, for example for pump work: the light blinks red and stays red until the water tests clean and someone holds the button for 5 seconds.</li>
+<li><strong>Vent knocked off:</strong> a thin wire loop around the vent snaps, and the light double-blinks red.</li>
+<li><strong>Once a year:</strong> a yellow blink says a water test is due.</li>
+</ul>
+<p>It never says the water is safe, only &ldquo;test now.&rdquo; It does nothing for arsenic, which comes from the rock; that stays the job of the map and lab tests.</p>
+<p><a class="gopage" href="guard/">Try the 3D simulation</a><br><span class="small">Its lights follow the same decision rules as the Guard&rsquo;s code, checked against the same 15 test cases.</span></p>
+</div>
+<figure>
+<img src="guard/guard_closeup.webp" width="1400" height="875" loading="lazy" decoding="async" alt="3D model of the Guard: a small white box with three lights and a button, held by two hose clamps to a steel well casing, with a thin orange wire running from the box to the vent on the well cap.">
+<figcaption>Simulation of the v1 design, not a built device. Nothing has been built or bought.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="band" id="status" aria-labelledby="status-h">
 <div class="wrap">
 <h2 id="status-h">What's built, what's in progress, what's planned</h2>
 <div class="status3">
@@ -763,6 +790,7 @@ footer p{max-width:none}
 <li>Interviews with well owners, renters and environmental health staff, with review approval.</li>
 <li>A pilot, if the health department agrees: free testing for top-ranked homes and for a random sample of well homes, comparing how many positives each finds.</li>
 <li>Follow-up tracking for positive households and the 30-day safe-water rate.</li>
+<li>Build and field-test the <a href="#guard">WellCheck Guard</a>. Its design and decision logic are done; no device has been built yet.</li>
 <li>An open toolkit so other North Carolina counties can find their own hidden wells.</li>
 </ul>
 </section>
@@ -770,7 +798,7 @@ footer p{max-width:none}
 </div>
 </section>
 
-<section class="band" id="method" aria-labelledby="method-h">
+<section class="band alt" id="method" aria-labelledby="method-h">
 <div class="wrap">
 <h2 id="method-h">How the numbers are made</h2>
 <details class="more">
